@@ -46,6 +46,10 @@
   color: inherit;
 }
 
+.tab-unresolved-label .variable-source-separator {
+  color: var(--color-text-primary);
+}
+
 .tab-unresolved-problem > :not(.tab-unresolved-label) {
   flex-shrink: 0;
   white-space: nowrap;
