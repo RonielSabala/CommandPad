@@ -223,6 +223,10 @@ export const MonacoCursorSource = {
   MOUSE: "mouse",
 } as const;
 
+export const MonacoEditSource = {
+  INSERT: "commandpad.insert",
+} as const;
+
 export const DragScrollConfig = {
   EDGE_PX: 56,
   RAMP_PX: 56,

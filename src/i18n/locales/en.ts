@@ -495,6 +495,9 @@ export const en: Messages = {
     editVariable: "Edit",
     editVariableTitle: (key) => `Change the key and value of '${key}'.`,
     editValueTitle: (key) => `Change the value of '${key}'.`,
+    fillBlank: "Fill here",
+    fillBlankTitle: (param) =>
+      `Add '${param}=' to this reference in the command and type its value there.`,
   },
   note: {
     styleLabel: {
@@ -1480,8 +1483,8 @@ If something goes wrong, undo it in this order:
       fill: "Mark the blank with `{;param}` inside the variable's value. It works like a fill-in-the-blank sentence: the variable holds the fixed wording, and you drop in the missing word each time you use it. Wherever you reference that variable, fill the blank with `{key;param=param_value}`, and your value lands right where the blank sat.",
       seeExample:
         "If that sounds abstract, don't worry: it clicks the moment you see it. Take a look at the example below before reading on.",
-      unfilled:
-        "A blank nobody fills stays on screen exactly as you wrote it, marked in red, and the rest of the value still resolves around it. Delete `;name=commandpad` from the command above to see at a glance the missing part.",
+      unfilled: (fillBlank: string) =>
+        `A blank nobody fills stays on screen exactly as you wrote it, marked in red, and the rest of the value still resolves around it. Delete \`;name=commandpad\` from the command above to see at a glance the missing part. In the workspace, hovering over a red blank offers **${fillBlank}**, which writes \`;name=\` into the reference that left it empty, with the caret ready for the value.`,
       multiple:
         "A value can have several blanks. Give each one a different name, then fill them all in the same command, separated by semicolons:",
       nested:

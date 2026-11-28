@@ -507,6 +507,9 @@ export const es: Messages = {
     editVariable: "Editar",
     editVariableTitle: (key) => `Cambia la clave y el valor de '${key}'.`,
     editValueTitle: (key) => `Cambia el valor de '${key}'.`,
+    fillBlank: "Rellenar aquí",
+    fillBlankTitle: (param) =>
+      `Agrega '${param}=' a esta referencia en el comando y escribe ahí su valor.`,
   },
   note: {
     styleLabel: {
@@ -1510,8 +1513,8 @@ Si algo sale mal, deshazlo en este orden:
       fill: "Marca el espacio en blanco con `{;param}` dentro del valor de la variable. Funciona como una frase para completar: la variable guarda el texto fijo, y tú pones la palabra que falta cada vez que la usas. Donde referencies esa variable, rellena el hueco con `{clave;param=valor_param}`, y tu valor cae justo donde estaba el espacio en blanco.",
       seeExample:
         "Si suena abstracto, no te preocupes: se entiende al instante en cuanto lo ves. Échale un vistazo al ejemplo de abajo antes de seguir leyendo.",
-      unfilled:
-        "Un hueco que nadie rellena se queda en pantalla tal como lo escribiste, marcado en rojo, y el resto del valor se sigue resolviendo a su alrededor. Borra `;name=commandpad` del comando de arriba para ver de un vistazo la parte falta.",
+      unfilled: (fillBlank: string) =>
+        `Un hueco que nadie rellena se queda en pantalla tal como lo escribiste, marcado en rojo, y el resto del valor se sigue resolviendo a su alrededor. Borra \`;name=commandpad\` del comando de arriba para ver de un vistazo la parte que falta. En el espacio de trabajo, al pasar el cursor sobre un hueco en rojo aparece **${fillBlank}**, que escribe \`;name=\` en la referencia que lo dejó vacío, con el cursor listo para el valor.`,
       multiple:
         "Un valor puede tener varios huecos. Dale a cada uno un nombre distinto y rellénalos todos en el mismo comando, separados por punto y coma:",
       nested:

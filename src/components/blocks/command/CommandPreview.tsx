@@ -8,7 +8,11 @@ import {
 } from "@/common/config";
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { AriaRole, DataAttr } from "@/common/constants/dom";
-import { ClampSurface, TooltipVariant } from "@/common/enums";
+import {
+  ClampSurface,
+  CommandSegmentType,
+  TooltipVariant,
+} from "@/common/enums";
 import type { CommandSegment } from "@/common/types";
 import { ClampToggle } from "@/components/common/codeEditor/ClampToggle";
 import { useDomScrollTarget } from "@/components/common/scrollTarget";
@@ -20,6 +24,7 @@ import { useClampSurface } from "@/hooks/useClampSurface";
 import { useTranslation } from "@/i18n";
 import { isEncryptedValue } from "@/services/vault";
 import {
+  blankFill,
   countCommandLines,
   hasUnresolvedSegments,
   isMaskedSegment,
@@ -28,6 +33,7 @@ import {
   resolveCommandToString,
   resolvedSegmentKeys,
   unresolvedSegmentParts,
+  type BlankFill,
   type VariableMap,
 } from "@/utils/resolution";
 import { classNames, splitLines, stripEnd } from "@/utils/string";
@@ -46,8 +52,8 @@ import {
 import "./CommandPreview.css";
 import { VariableSourceTooltip } from "./VariableSourceTooltip";
 
-/** The tooltip props for a span written by `source`. */
-type SourceProps = (source: string | undefined) => object;
+/** The tooltip props for a span written by `source`, in the `reference`-th reference. */
+type SourceProps = (source: string | undefined, reference?: number) => object;
 
 const plainSourceProps: SourceProps = (source) =>
   tooltip(source, TooltipVariant.CODE);
@@ -90,10 +96,12 @@ function SecretMask() {
 
 function NestedText({
   segment,
+  reference,
   secretKeys,
   sourceProps,
 }: {
   segment: CommandSegment;
+  reference?: number;
   secretKeys: ReadonlySet<string>;
   sourceProps: SourceProps;
 }) {
@@ -115,7 +123,7 @@ function NestedText({
             ? "token-nesting-unresolved"
             : "token-nesting-resolved",
         )}
-        props={sourceProps(span.source ?? segment.key)}
+        props={sourceProps(span.source ?? segment.key, reference)}
       />
     ),
   );
@@ -151,6 +159,8 @@ interface Props {
   actions?: ReactNode;
   /** Offer to jump to the variable behind a span. */
   linkSources?: boolean;
+  /** Offer to fill an unfilled blank in the command's own text. */
+  onFillBlank?: (fill: BlankFill) => void;
 }
 
 export const CommandPreview = memo(function CommandPreview({
@@ -161,6 +171,7 @@ export const CommandPreview = memo(function CommandPreview({
   surfaceRef,
   actions,
   linkSources,
+  onFillBlank,
 }: Props) {
   const t = useTranslation();
   const [copied, setCopied] = useState<CopyWarnings | null>(null);
@@ -171,9 +182,13 @@ export const CommandPreview = memo(function CommandPreview({
   const sourceTip = useRichTooltip();
   const sourceTipProps = sourceTip.props;
   const sourceProps = useCallback<SourceProps>(
-    (source) =>
+    (source, reference) =>
       source
-        ? { ...tooltip(source, TooltipVariant.CODE), ...sourceTipProps }
+        ? {
+            ...tooltip(source, TooltipVariant.CODE),
+            ...sourceTipProps,
+            [DataAttr.REFERENCE_INDEX]: reference,
+          }
         : plainSourceProps(source),
     [sourceTipProps],
   );
@@ -182,10 +197,19 @@ export const CommandPreview = memo(function CommandPreview({
     () => resolveCommandText(text, variableMap),
     [text, variableMap],
   );
+
+  const references = useMemo(() => {
+    let count = 0;
+    return segments.map((segment) =>
+      segment.type === CommandSegmentType.LITERAL ? undefined : count++,
+    );
+  }, [segments]);
+
   const lines = useMemo(
     () => countCommandLines(segments, secretKeys),
     [segments, secretKeys],
   );
+
   const hasUnresolved = useMemo(
     () => hasUnresolvedSegments(segments),
     [segments],
@@ -241,6 +265,7 @@ export const CommandPreview = memo(function CommandPreview({
               <span key={i} className={`token-${seg.type}`}>
                 <NestedText
                   segment={seg}
+                  reference={references[i]}
                   secretKeys={secretKeys}
                   sourceProps={linkSources ? sourceProps : plainSourceProps}
                 />
@@ -296,15 +321,27 @@ export const CommandPreview = memo(function CommandPreview({
       <StickyScrollbar target={previewScrollTarget} deps={[segments]} />
 
       {linkSources &&
-        sourceTip.render((tip) => (
-          <VariableSourceTooltip
-            source={tip.anchor.getAttribute(DataAttr.TOOLTIP) ?? ""}
-            resolved={
-              !tip.anchor.classList.contains("token-nesting-unresolved")
-            }
-            tip={tip}
-          />
-        ))}
+        sourceTip.render((tip) => {
+          const source = tip.anchor.getAttribute(DataAttr.TOOLTIP) ?? "";
+          const resolved = !tip.anchor.classList.contains(
+            "token-nesting-unresolved",
+          );
+
+          const reference = tip.anchor.getAttribute(DataAttr.REFERENCE_INDEX);
+          const fill =
+            onFillBlank && !resolved && reference !== null
+              ? blankFill(text, Number(reference), source)
+              : null;
+
+          return (
+            <VariableSourceTooltip
+              source={source}
+              resolved={resolved}
+              tip={tip}
+              onFill={fill ? () => onFillBlank?.(fill) : undefined}
+            />
+          );
+        })}
     </div>
   );
 });

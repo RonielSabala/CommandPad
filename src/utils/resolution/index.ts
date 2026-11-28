@@ -8,6 +8,8 @@ export {
   resolveCommandToString,
   resolvedBlocksByteLength
 } from "./command";
+export { blankFill } from "./fill";
+export type { BlankFill } from "./fill";
 export { inlineReferences } from "./inline";
 export { extractedVariableKey, uniqueVariableKey } from "./keys";
 export {

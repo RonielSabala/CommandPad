@@ -10,7 +10,7 @@ import {
 } from "@/components/variables/lazyVariableTooltipEditor";
 import { useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
-import { getVariableKey, sourceKey } from "@/utils/resolution";
+import { getVariableKey, sourceKey, sourceParam } from "@/utils/resolution";
 import { displayLabel } from "@/utils/runbook";
 import { classNames } from "@/utils/string";
 import { startTransition, Suspense, useContext, useState } from "react";
@@ -23,9 +23,16 @@ interface Props {
   source: string;
   resolved: boolean;
   tip: RichTooltipControls;
+  /** Fills the blank `source` names in the command's own reference. */
+  onFill?: () => void;
 }
 
-export function VariableSourceTooltip({ source, resolved, tip }: Props) {
+export function VariableSourceTooltip({
+  source,
+  resolved,
+  tip,
+  onFill,
+}: Props) {
   const t = useTranslation();
   const embed = useContext(EmbedScopeContext);
   const readMode = useStore((state) => state.mode === AppMode.READ);
@@ -114,6 +121,20 @@ export function VariableSourceTooltip({ source, resolved, tip }: Props) {
           <span>
             <VariableSourceName source={source} />
           </span>
+
+          {onFill && !readMode && (
+            <button
+              type={ButtonType.BUTTON}
+              className={PLAIN_TOOLTIP_LINK}
+              title={t.command.fillBlankTitle(sourceParam(source) ?? "")}
+              onClick={() => {
+                tip.hide();
+                onFill();
+              }}
+            >
+              {t.command.fillBlank}
+            </button>
+          )}
 
           {hostVariable && (
             <button

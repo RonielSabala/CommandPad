@@ -408,6 +408,8 @@ export interface Messages {
     editVariable: string;
     editVariableTitle: (key: string) => string;
     editValueTitle: (key: string) => string;
+    fillBlank: string;
+    fillBlankTitle: (param: string) => string;
   };
   note: {
     styleLabel: Record<NoteStyle, string>;
@@ -905,7 +907,7 @@ export interface Messages {
       intro: string;
       fill: string;
       seeExample: string;
-      unfilled: string;
+      unfilled: (fillBlank: string) => string;
       multiple: string;
       nested: string;
       chained: string;

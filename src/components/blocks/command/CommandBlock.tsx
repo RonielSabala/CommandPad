@@ -17,9 +17,10 @@ import { useClampSurface, useClampSurfaceStyle } from "@/hooks/useClampSurface";
 import { useEditorActions } from "@/hooks/useEditorActions";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions } from "@/store/store";
-import type { VariableMap } from "@/utils/resolution";
+import type { BlankFill, VariableMap } from "@/utils/resolution";
 import { classNames, countLines } from "@/utils/string";
 import { useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { flushSync } from "react-dom";
 
 import { EditorToggle } from "../EditorToggle";
 import { CompletionsContext } from "../listContext";
@@ -81,6 +82,20 @@ export function CommandBlock({ block, variableMap, secretKeys }: Props) {
     [isEditorCollapsed, toggleEditorLabel, updateBlock, blockId],
   );
 
+  const handleFillBlank = useCallback(
+    ({ at, insert, caret }: BlankFill) => {
+      if (isEditorCollapsed) {
+        // Show the editor to take focus
+        flushSync(() =>
+          updateBlock(blockId, BlockType.COMMAND, { editorCollapsed: false }),
+        );
+      }
+
+      editorRef.current?.insertText(at, insert, caret);
+    },
+    [isEditorCollapsed, updateBlock, blockId],
+  );
+
   const handleLanguageChange = useCallback(
     (language: CodeLanguage) =>
       updateBlock(blockId, BlockType.COMMAND, { language }),
@@ -112,6 +127,7 @@ export function CommandBlock({ block, variableMap, secretKeys }: Props) {
         secretKeys={secretKeys}
         surfaceRef={rootRef}
         linkSources={linkSources}
+        onFillBlank={handleFillBlank}
         actions={previewActions}
       />
 

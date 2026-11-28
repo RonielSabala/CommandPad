@@ -10,3 +10,17 @@
   align-items: center;
   gap: var(--space-1);
 }
+
+.variable-source-tooltip .tooltip-link + .tooltip-link {
+  position: relative;
+}
+
+.variable-source-tooltip .tooltip-link + .tooltip-link::before {
+  content: "";
+  position: absolute;
+  top: 15%;
+  bottom: 15%;
+  left: calc(var(--space-4) / -2);
+  border-left: var(--border-standard);
+  pointer-events: none;
+}
