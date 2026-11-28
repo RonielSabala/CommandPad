@@ -1,3 +1,5 @@
+const FIXED_POSITION = "fixed";
+const UNCLIPPED_OVERFLOW = "visible";
 const SCROLLABLE_OVERFLOW = ["auto", "scroll", "overlay"];
 
 function findScroller(
@@ -40,4 +42,50 @@ export function scrollParentBox(scroller: HTMLElement): {
 
   const { top, bottom, left, right } = scroller.getBoundingClientRect();
   return { top, bottom, left, right };
+}
+
+/** The part of `element`'s box its clipping ancestors leave on screen. */
+export function visibleClientRect(element: Element): DOMRect {
+  const box = element.getBoundingClientRect();
+  let { left, top, right, bottom } = box;
+
+  // Nothing above a fixed box clips it
+  let fixed = getComputedStyle(element).position === FIXED_POSITION;
+
+  // The root's and body's overflow clip the viewport
+  for (
+    let node = element.parentElement;
+    !fixed &&
+    node &&
+    node !== document.body &&
+    node !== document.documentElement;
+    node = node.parentElement
+  ) {
+    const { overflowX, overflowY, position } = getComputedStyle(node);
+    fixed = position === FIXED_POSITION;
+
+    const clipsX = overflowX !== UNCLIPPED_OVERFLOW;
+    const clipsY = overflowY !== UNCLIPPED_OVERFLOW;
+
+    if (!clipsX && !clipsY) {
+      continue;
+    }
+
+    // Content clips at the padding box, scrollbars excluded
+    const outer = node.getBoundingClientRect();
+    if (clipsX) {
+      const start = outer.left + node.clientLeft;
+      left = Math.max(left, start);
+      right = Math.min(right, start + node.clientWidth);
+    }
+    if (clipsY) {
+      const start = outer.top + node.clientTop;
+      top = Math.max(top, start);
+      bottom = Math.min(bottom, start + node.clientHeight);
+    }
+  }
+
+  return right > left && bottom > top
+    ? new DOMRect(left, top, right - left, bottom - top)
+    : box;
 }

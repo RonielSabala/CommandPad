@@ -14,6 +14,7 @@ import {
 } from "@/common/constants/events";
 import type { TooltipVariant } from "@/common/enums";
 import { toPx } from "@/utils/dom";
+import { visibleClientRect } from "@/utils/scrollParent";
 import { classNames } from "@/utils/string";
 import {
   useCallback,
@@ -411,8 +412,9 @@ export function TooltipLayer() {
         return;
       }
 
+      // Centered on what shows of a span scrolled partly out of view
       const next = placeTooltip(
-        active.element.getBoundingClientRect(),
+        visibleClientRect(active.element),
         bubble.getBoundingClientRect(),
         { width: window.innerWidth, height: window.innerHeight },
       );
