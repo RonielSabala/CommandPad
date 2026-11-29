@@ -8,6 +8,7 @@ import {
   LazyVariableTooltipEditor,
   preloadVariableTooltipEditor,
 } from "@/components/variables/lazyVariableTooltipEditor";
+import { VariablesViewContext } from "@/components/variables/variablesViewContext";
 import { useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
 import { getVariableKey, sourceKey, sourceParam } from "@/utils/resolution";
@@ -57,6 +58,9 @@ export function VariableSourceTooltip({
     ? embed.variables.some((v) => getVariableKey(v) === key)
     : !!hostVariable;
 
+  // Only a panel that can show the variables view can go to a definition
+  const canGoTo = useContext(VariablesViewContext) && defined;
+
   const title = embed
     ? t.command.goToEmbeddedDefinitionTitle(
         key,
@@ -88,7 +92,7 @@ export function VariableSourceTooltip({
     }
   };
 
-  const goToText = defined && (
+  const goToText = canGoTo && (
     <button
       type={ButtonType.BUTTON}
       className={PLAIN_TOOLTIP_LINK}
@@ -102,7 +106,7 @@ export function VariableSourceTooltip({
 
   const goToLink = embed
     ? goToText
-    : defined && (
+    : canGoTo && (
         <button
           type={ButtonType.BUTTON}
           className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}

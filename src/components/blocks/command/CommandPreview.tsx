@@ -68,12 +68,6 @@ type SourceProps = (
   reference?: number,
 ) => object;
 
-const plainSourceProps: SourceProps = (source, operations) =>
-  tooltip(
-    operations ? (source ?? "") + operations : source,
-    TooltipVariant.CODE,
-  );
-
 function HighlightedLines({
   text,
   className,
@@ -207,8 +201,6 @@ interface Props {
   secretKeys: ReadonlySet<string>;
   surfaceRef: RefObject<HTMLElement | null>;
   actions?: ReactNode;
-  /** Offer to jump to the variable behind a span. */
-  linkSources?: boolean;
   /** Offer to fill an unfilled blank in the command's own text. */
   onFillBlank?: (fill: BlankFill) => void;
 }
@@ -220,7 +212,6 @@ export const CommandPreview = memo(function CommandPreview({
   secretKeys,
   surfaceRef,
   actions,
-  linkSources,
   onFillBlank,
 }: Props) {
   const t = useTranslation();
@@ -240,7 +231,7 @@ export const CommandPreview = memo(function CommandPreview({
             [DataAttr.REFERENCE_INDEX]: reference,
             [DataAttr.OPERATIONS]: operations,
           }
-        : plainSourceProps(source, operations),
+        : tooltip(operations, TooltipVariant.CODE),
     [sourceTipProps],
   );
 
@@ -318,7 +309,7 @@ export const CommandPreview = memo(function CommandPreview({
                   segment={seg}
                   reference={references[i]}
                   secretKeys={secretKeys}
-                  sourceProps={linkSources ? sourceProps : plainSourceProps}
+                  sourceProps={sourceProps}
                 />
               </span>
             ),
@@ -371,10 +362,9 @@ export const CommandPreview = memo(function CommandPreview({
 
       <StickyScrollbar target={previewScrollTarget} deps={[segments]} />
 
-      {linkSources &&
-        sourceTip.render((tip) => (
-          <SpanSourceTooltip tip={tip} text={text} onFillBlank={onFillBlank} />
-        ))}
+      {sourceTip.render((tip) => (
+        <SpanSourceTooltip tip={tip} text={text} onFillBlank={onFillBlank} />
+      ))}
     </div>
   );
 });

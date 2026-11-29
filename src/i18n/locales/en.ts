@@ -1469,7 +1469,7 @@ If something goes wrong, undo it in this order:
       shadesDemoHint:
         "Here `HOST` is built from `SERVICE`, which is built from `NAME`, so the resolved command wears all three tints at once:",
       shadesHover: (goToDefinition: string, edit: string, create: string) =>
-        `When the tints alone are not enough, hover over any highlighted piece of a resolved command: it names the variable that wrote it, its arrow button (**${goToDefinition}**) takes you to that variable in the variables view, and **${edit}** opens its key and value right there in the tooltip, so you can change them without leaving the command. A reference to a variable that doesn't exist yet offers **${create}** instead, which adds it and opens the same editor with its value ready to type.`,
+        `When the tints alone are not enough, hover over any highlighted piece of a resolved command: it names the variable that wrote it, in the workspace its arrow button (**${goToDefinition}**) takes you to that variable in the variables view, and **${edit}** opens its key and value right there in the tooltip, so you can change them without leaving the command. A reference to a variable that doesn't exist yet offers **${create}** instead, which adds it and opens the same editor with its value ready to type.`,
       shadesUnresolved:
         "A reference that does not resolve is counted the same way, in red instead of green: the rest of the command still resolves and only the broken part is marked, at the depth it sits at. So one glance also tells you how deep a problem is, not just that there is one.",
       shadesUnresolvedDemoHint:
@@ -1484,7 +1484,7 @@ If something goes wrong, undo it in this order:
       seeExample:
         "If that sounds abstract, don't worry: it clicks the moment you see it. Take a look at the example below before reading on.",
       unfilled: (fillBlank: string) =>
-        `A blank nobody fills stays on screen exactly as you wrote it, marked in red, and the rest of the value still resolves around it. Delete \`;name=commandpad\` from the command above to see at a glance the missing part. In the workspace, hovering over a red blank offers **${fillBlank}**, which writes \`;name=\` into the reference that left it empty, with the caret ready for the value.`,
+        `A blank nobody fills stays on screen exactly as you wrote it, marked in red, and the rest of the value still resolves around it. Delete \`;name=commandpad\` from the command above to see at a glance the missing part. Hovering over a red blank offers **${fillBlank}**, which writes \`;name=\` into the reference that left it empty, with the caret ready for the value.`,
       multiple:
         "A value can have several blanks. Give each one a different name, then fill them all in the same command, separated by semicolons:",
       nested:

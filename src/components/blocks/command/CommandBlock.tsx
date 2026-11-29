@@ -12,7 +12,6 @@ import {
   type CodeEditorHandle,
 } from "@/components/common/codeEditor/CodeEditor";
 import { CodeLanguageSelect } from "@/components/common/codeEditor/CodeLanguageSelect";
-import { VariablesViewContext } from "@/components/variables/variablesViewContext";
 import { useClampSurface, useClampSurfaceStyle } from "@/hooks/useClampSurface";
 import { useEditorActions } from "@/hooks/useEditorActions";
 import { useTranslation } from "@/i18n";
@@ -35,7 +34,6 @@ interface Props {
 
 export function CommandBlock({ block, variableMap, secretKeys }: Props) {
   const t = useTranslation();
-  const linkSources = useContext(VariablesViewContext);
   const blockId = block.id;
   const blockText = block.text;
   const isEditorCollapsed = block.editorCollapsed === true;
@@ -126,7 +124,6 @@ export function CommandBlock({ block, variableMap, secretKeys }: Props) {
         variableMap={variableMap}
         secretKeys={secretKeys}
         surfaceRef={rootRef}
-        linkSources={linkSources}
         onFillBlank={handleFillBlank}
         actions={previewActions}
       />

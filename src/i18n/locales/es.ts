@@ -1499,7 +1499,7 @@ Si algo sale mal, deshazlo en este orden:
       shadesDemoHint:
         "Aquí `HOST` se construye a partir de `SERVICE`, que a su vez se construye a partir de `NAME`, así que el comando resuelto luce los tres tonos a la vez:",
       shadesHover: (goToDefinition: string, edit: string, create: string) =>
-        `Cuando los tonos no bastan, pasa el cursor sobre cualquier fragmento resaltado de un comando resuelto: te dice la variable que lo escribió, su botón de flecha (**${goToDefinition}**) te lleva a esa variable en la vista de variables, y **${edit}** abre su clave y su valor ahí mismo en el tooltip, para cambiarlos sin salir del comando. Una referencia a una variable que todavía no existe ofrece **${create}** en su lugar, que la agrega y abre el mismo editor con su valor listo para escribir.`,
+        `Cuando los tonos no bastan, pasa el cursor sobre cualquier fragmento resaltado de un comando resuelto: te dice la variable que lo escribió, en el espacio de trabajo su botón de flecha (**${goToDefinition}**) te lleva a esa variable en la vista de variables, y **${edit}** abre su clave y su valor ahí mismo en el tooltip, para cambiarlos sin salir del comando. Una referencia a una variable que todavía no existe ofrece **${create}** en su lugar, que la agrega y abre el mismo editor con su valor listo para escribir.`,
       shadesUnresolved:
         "Una referencia que no se resuelve se cuenta igual, en rojo en vez de verde: el resto del comando sigue resolviéndose y solo se marca la parte rota, a la profundidad en la que está. Así un vistazo también te dice qué tan hondo está el problema, no solo que lo hay.",
       shadesUnresolvedDemoHint:
@@ -1514,7 +1514,7 @@ Si algo sale mal, deshazlo en este orden:
       seeExample:
         "Si suena abstracto, no te preocupes: se entiende al instante en cuanto lo ves. Échale un vistazo al ejemplo de abajo antes de seguir leyendo.",
       unfilled: (fillBlank: string) =>
-        `Un hueco que nadie rellena se queda en pantalla tal como lo escribiste, marcado en rojo, y el resto del valor se sigue resolviendo a su alrededor. Borra \`;name=commandpad\` del comando de arriba para ver de un vistazo la parte que falta. En el espacio de trabajo, al pasar el cursor sobre un hueco en rojo aparece **${fillBlank}**, que escribe \`;name=\` en la referencia que lo dejó vacío, con el cursor listo para el valor.`,
+        `Un hueco que nadie rellena se queda en pantalla tal como lo escribiste, marcado en rojo, y el resto del valor se sigue resolviendo a su alrededor. Borra \`;name=commandpad\` del comando de arriba para ver de un vistazo la parte que falta. Al pasar el cursor sobre un hueco en rojo aparece **${fillBlank}**, que escribe \`;name=\` en la referencia que lo dejó vacío, con el cursor listo para el valor.`,
       multiple:
         "Un valor puede tener varios huecos. Dale a cada uno un nombre distinto y rellénalos todos en el mismo comando, separados por punto y coma:",
       nested:
