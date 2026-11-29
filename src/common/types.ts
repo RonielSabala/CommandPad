@@ -189,6 +189,8 @@ export interface ResolvedSpan {
   derivedFrom?: readonly string[];
   /** The operations that produced this span. */
   operations?: string;
+  /** The blanks whose fills placed this hole, outermost first. */
+  fill?: string;
 }
 
 export interface CommandSegment {

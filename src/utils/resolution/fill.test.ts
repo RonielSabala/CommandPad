@@ -128,8 +128,35 @@ describe("blankFill", () => {
       [{ D: "{;v}", W: "{D}-{;p}" }, "{W;p={D}}", "D;v", 0, null],
       [{ D: "{;v}", W: "{D}-{;p}" }, "{W;p={D}}", "D;v", 1, "{W;p={D;v=▮}}"],
 
-      // Neighbors the preview shows as one span can't be told apart
-      [{ D: "{;v}", T: "{;y}{;m}" }, "{T;y={D};m={D}}", "D;v", 0, null],
+      // Holes two fills placed side by side are told apart
+      [
+        { D: "{;v}", T: "{;y}{;m}" },
+        "{T;y={D};m={D}}",
+        "D;v",
+        0,
+        "{T;y={D;v=▮};m={D}}",
+      ],
+      [
+        { D: "{;v}", T: "{;y}{;m}" },
+        "{T;y={D};m={D}}",
+        "D;v",
+        1,
+        "{T;y={D};m={D;v=▮}}",
+      ],
+      [
+        { D: "{;v}", X: "{;a}", T: "{;y}{;m}" },
+        "{T;y={X;a={D}};m={X;a={D}}}",
+        "D;v",
+        1,
+        "{T;y={X;a={D}};m={X;a={D;v=▮}}}",
+      ],
+
+      // A candidate filling another of the key's own blanks
+      [{ K: "{;u}{;v}" }, "{K;u={K}}", "K;v", 0, "{K;u={K;v=▮}}"],
+      [{ K: "{;u}{;v}" }, "{K;u={K}}", "K;v", 1, "{K;u={K};v=▮}"],
+
+      // Neighbors one param value wrote can't be told apart
+      [{ D: "{;v}", T: "{;y}" }, "{T;y={D}{D}}", "D;v", 0, null],
 
       // A secret's blank is never masked
       [

@@ -247,10 +247,12 @@ export const RunbookBlockConfig = {
 export const ReferenceConfig = {
   MAX_TEMPLATE_DEPTH: 10,
   MAX_NESTING_DEPTH: 3,
+  /** Joins the blanks in a span's `fill` chain. */
+  FILL_SEPARATOR: "",
 } as const;
 
 export const BlankFillConfig = {
-  /** Joins a key to a candidate's number in a private alias no key can spell. */
+  /** Joins a key to a candidate's number. */
   ALIAS_MARK: "",
 } as const;
 

@@ -77,6 +77,7 @@ function sameSpan(a: ResolvedSpan, b: ResolvedSpan): boolean {
     a.source === b.source &&
     !a.unresolved === !b.unresolved &&
     a.operations === b.operations &&
+    a.fill === b.fill &&
     sameItems(
       a.derivedFrom ?? NO_KEYS,
       b.derivedFrom ?? NO_KEYS,
@@ -99,7 +100,8 @@ export function spansJoin(a: ResolvedSpan, b: ResolvedSpan): boolean {
     a.source === b.source &&
     a.unresolved === b.unresolved &&
     a.derivedFrom === b.derivedFrom &&
-    a.operations === b.operations
+    a.operations === b.operations &&
+    a.fill === b.fill
   );
 }
 
@@ -189,15 +191,29 @@ export function trimSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
   return end > start ? sliceSpans(spans, start, end) : [];
 }
 
-/** Places `spans` under the span that wrote the blank they filled. */
+/**
+ * Places `spans` under the span that wrote the blank they filled. A hole is
+ * tagged with that blank, so it never joins one another fill placed beside it.
+ */
 export function placeSpans(
   spans: readonly ResolvedSpan[],
   depth: number,
   source: string | undefined,
 ): ResolvedSpan[] {
-  return spans.map((span) => ({
-    ...span,
-    depth: span.depth + depth,
-    source: span.depth === 0 ? source : span.source,
-  }));
+  return spans.map((span) => {
+    const placed = {
+      ...span,
+      depth: span.depth + depth,
+      source: span.depth === 0 ? source : span.source,
+    };
+
+    if (span.unresolved && source !== undefined) {
+      placed.fill =
+        span.fill === undefined
+          ? source
+          : `${source}${ReferenceConfig.FILL_SEPARATOR}${span.fill}`;
+    }
+
+    return placed;
+  });
 }

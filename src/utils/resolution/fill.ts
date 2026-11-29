@@ -1,4 +1,4 @@
-import { BlankFillConfig } from "@/common/config";
+import { BlankFillConfig, ReferenceConfig } from "@/common/config";
 import { ReferenceSurface } from "@/common/enums";
 import type { ResolvedSpan } from "@/common/types";
 import { VariableSyntax } from "@/common/variableSyntax";
@@ -174,9 +174,10 @@ function hoveredCandidate(
 
   let token = "";
   let copied = 0;
+  const aliasStart = `${key}${BlankFillConfig.ALIAS_MARK}`;
 
   candidates.forEach(({ keyAt }, i) => {
-    const alias = `${key}${BlankFillConfig.ALIAS_MARK}${i}`;
+    const alias = `${aliasStart}${i}`;
 
     aliasedMap[alias] = {
       text: value.text,
@@ -207,6 +208,19 @@ function hoveredCandidate(
     return span.source === source ? -1 : bySource.get(span.source);
   };
 
+  /** `fill` as the preview spells it, every candidate's blank under `key`. */
+  const unaliasFill = (fill: string | undefined): string | undefined =>
+    fill?.includes(aliasStart)
+      ? fill
+          .split(ReferenceConfig.FILL_SEPARATOR)
+          .map((blank) =>
+            blank.startsWith(aliasStart)
+              ? key + blank.slice(sourceKey(blank).length)
+              : blank,
+          )
+          .join(ReferenceConfig.FILL_SEPARATOR)
+      : fill;
+
   // Neighbors that differed only by alias are one shown span
   const shown: Set<number>[] = [];
   let last: ResolvedSpan | null = null;
@@ -221,7 +235,7 @@ function hoveredCandidate(
       continue;
     }
 
-    const unaliased = { ...span, source };
+    const unaliased = { ...span, source, fill: unaliasFill(span.fill) };
 
     if (last && spansJoin(last, unaliased)) {
       shown[shown.length - 1].add(i);

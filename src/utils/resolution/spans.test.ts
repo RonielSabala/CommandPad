@@ -435,3 +435,45 @@ describe("nesting an unresolved reference", () => {
     ]);
   });
 });
+
+describe("fill chains", () => {
+  const SEP = ReferenceConfig.FILL_SEPARATOR;
+  const book = runbook({
+    N: "x",
+    D: "{;v}",
+    X: "{;a}",
+    T: "{;y}{;m}",
+    TWICE: "{;y}{;y}",
+  });
+
+  it("keeps holes two fills placed side by side apart", () => {
+    expect(spans(book, "{T;y={D};m={D}}")).toEqual([
+      { text: "{;v}", depth: 3, source: "D;v", unresolved: true, fill: "T;y" },
+      { text: "{;v}", depth: 3, source: "D;v", unresolved: true, fill: "T;m" },
+    ]);
+  });
+
+  it("tells fills apart by every blank they went through", () => {
+    expect(
+      spans(book, "{T;y={X;a={D}};m={X;a={D}}}").map((span) => span.fill),
+    ).toEqual([`T;y${SEP}X;a`, `T;m${SEP}X;a`]);
+  });
+
+  it("joins what one fill placed twice", () => {
+    expect(spans(book, "{TWICE;y={D}}")).toEqual([
+      {
+        text: "{;v}{;v}",
+        depth: 3,
+        source: "D;v",
+        unresolved: true,
+        fill: "TWICE;y",
+      },
+    ]);
+  });
+
+  it("joins resolved text two fills placed side by side", () => {
+    expect(spans(book, "{T;y={N};m={N}}")).toEqual([
+      { text: "xx", depth: 3, source: "N" },
+    ]);
+  });
+});
