@@ -35,6 +35,16 @@ describe("blankFill", () => {
     // A param already written only needs its value
     ["{DIR;name}", 0, "DIR;name", "{DIR;name=▮}"],
     ["{DIR;name= }", 0, "DIR;name", "{DIR;name=▮ }"],
+
+    // A blank that came through a reference nested in this one
+    ["{A;p={B}}", 0, "B;q", "{A;p={B;q=▮}}"],
+    ["{\r\n\tA;\r\n\tp={B}\r\n}", 0, "B;q", "{\r\n\tA;\r\n\tp={B;q=▮}\r\n}"],
+    ["{A;p={B;r={C}}}", 0, "C;q", "{A;p={B;r={C;q=▮}}}"],
+    ["{A;p={B;q}}", 0, "B;q", "{A;p={B;q=▮}}"],
+    ["{A;p={B|uppercase}}", 0, "B;q", "{A;p={B;q=▮|uppercase}}"],
+    ["{A|replace(x;{B})}", 0, "B;q", "{A|replace(x;{B;q=▮})}"],
+    ["{A;p={B;q=1};r={B}}", 0, "B;q", "{A;p={B;q=1};r={B;q=▮}}"],
+    ["{A;p={B}}", 0, "A;q", "{A;p={B};q=▮}"],
   ])("%s", (text, index, source, expected) => {
     expect(filled(text, index, source)).toBe(expected);
   });
@@ -43,6 +53,15 @@ describe("blankFill", () => {
     ["{OUTER}", 0, "INNER;name"],
     ["{DIR}", 0, "DIR"],
     ["{DIR}", 1, "DIR;name"],
+
+    // Filled already, so the blank isn't this reference's
+    ["{DIR;name=x}", 0, "DIR;name"],
+
+    // Two candidates can't tell which one the blank came through
+    ["{A;p={B};r={B}}", 0, "B;q"],
+
+    // The key is never resolved
+    ["{{B}}", 0, "B;q"],
   ])("%s can't fill %s", (text, index, source) => {
     expect(blankFill(text, index, source)).toBeNull();
   });
