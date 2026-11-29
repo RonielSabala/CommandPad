@@ -60,12 +60,14 @@ const UNRESOLVED_SPAN_CLASS = "token-nesting-unresolved";
 
 /**
  * The tooltip props for a span written by `source` through `operations`, in the
- * `reference`-th reference.
+ * `reference`-th reference, and which of that reference's unresolved spans
+ * under `source` it is.
  */
 type SourceProps = (
   source: string | undefined,
   operations: string | undefined,
   reference?: number,
+  occurrence?: number,
 ) => object;
 
 function HighlightedLines({
@@ -120,10 +122,22 @@ function NestedText({
     return segment.text;
   }
 
-  return maskSpans(spans, secretKeys).map((span, i) =>
-    !span ? (
-      <SecretMask key={i} />
-    ) : (
+  const occurrences = new Map<string | undefined, number>();
+
+  return maskSpans(spans, secretKeys).map((span, i) => {
+    if (!span) {
+      return <SecretMask key={i} />;
+    }
+
+    const source = span.source ?? segment.key;
+    let occurrence: number | undefined;
+
+    if (span.unresolved) {
+      occurrence = occurrences.get(source) ?? 0;
+      occurrences.set(source, occurrence + 1);
+    }
+
+    return (
       <HighlightedLines
         key={i}
         text={span.text}
@@ -131,36 +145,49 @@ function NestedText({
           `token-nesting-${span.depth}`,
           span.unresolved ? UNRESOLVED_SPAN_CLASS : "token-nesting-resolved",
         )}
-        props={sourceProps(
-          span.source ?? segment.key,
-          span.operations,
-          reference,
-        )}
+        props={sourceProps(source, span.operations, reference, occurrence)}
       />
-    ),
-  );
+    );
+  });
 }
 
 /** The rich tooltip of the hovered span. */
 function SpanSourceTooltip({
   tip,
   text,
+  variableMap,
+  secretKeys,
   onFillBlank,
 }: {
   tip: RichTooltipControls;
   text: string;
+  variableMap: VariableMap;
+  secretKeys: ReadonlySet<string>;
   onFillBlank?: (fill: BlankFill) => void;
 }) {
   const anchor = useLiveAnchor(tip.anchor);
   const source = anchor.getAttribute(DataAttr.TOOLTIP) ?? "";
   const operations = anchor.getAttribute(DataAttr.OPERATIONS) ?? undefined;
   const reference = anchor.getAttribute(DataAttr.REFERENCE_INDEX);
+  const occurrence = anchor.getAttribute(DataAttr.SOURCE_OCCURRENCE);
   const resolved = !anchor.classList.contains(UNRESOLVED_SPAN_CLASS);
 
-  const fill =
-    onFillBlank && !resolved && reference !== null
-      ? blankFill(text, Number(reference), source)
-      : null;
+  // Picking among several candidates resolves the reference again
+  const canFill = onFillBlank !== undefined && !resolved && reference !== null;
+  const fill = useMemo(
+    () =>
+      canFill
+        ? blankFill(
+            text,
+            Number(reference),
+            source,
+            occurrence === null
+              ? undefined
+              : { index: Number(occurrence), variableMap, secretKeys },
+          )
+        : null,
+    [canFill, text, reference, source, occurrence, variableMap, secretKeys],
+  );
 
   return (
     <VariableSourceTooltip
@@ -223,13 +250,14 @@ export const CommandPreview = memo(function CommandPreview({
   const sourceTip = useRichTooltip();
   const sourceTipProps = sourceTip.props;
   const sourceProps = useCallback<SourceProps>(
-    (source, operations, reference) =>
+    (source, operations, reference, occurrence) =>
       source
         ? {
             ...tooltip(source, TooltipVariant.CODE),
             ...sourceTipProps,
             [DataAttr.REFERENCE_INDEX]: reference,
             [DataAttr.OPERATIONS]: operations,
+            [DataAttr.SOURCE_OCCURRENCE]: occurrence,
           }
         : tooltip(operations, TooltipVariant.CODE),
     [sourceTipProps],
@@ -363,7 +391,13 @@ export const CommandPreview = memo(function CommandPreview({
       <StickyScrollbar target={previewScrollTarget} deps={[segments]} />
 
       {sourceTip.render((tip) => (
-        <SpanSourceTooltip tip={tip} text={text} onFillBlank={onFillBlank} />
+        <SpanSourceTooltip
+          tip={tip}
+          text={text}
+          variableMap={variableMap}
+          secretKeys={secretKeys}
+          onFillBlank={onFillBlank}
+        />
       ))}
     </div>
   );

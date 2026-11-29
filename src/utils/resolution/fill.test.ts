@@ -1,12 +1,19 @@
+import { runbook, secret, type VariableSpec } from "@/test";
 import { describe, expect, it } from "vitest";
 
-import { blankFill } from "./fill";
+import { blankFill, type BlankOccurrence } from "./fill";
+import { getVariableMap } from "./variables";
 
 const CARET = "▮";
 
 /** `text` once filled, the caret drawn where it lands. */
-function filled(text: string, index: number, source: string): string | null {
-  const fill = blankFill(text, index, source);
+function filled(
+  text: string,
+  index: number,
+  source: string,
+  occurrence?: BlankOccurrence,
+): string | null {
+  const fill = blankFill(text, index, source, occurrence);
   if (!fill) {
     return null;
   }
@@ -64,5 +71,76 @@ describe("blankFill", () => {
     ["{{B}}", 0, "B;q"],
   ])("%s can't fill %s", (text, index, source) => {
     expect(blankFill(text, index, source)).toBeNull();
+  });
+
+  describe("through the hovered span's occurrence", () => {
+    const ARCHIVE_RUNBOOK = {
+      date: "{;date_value}",
+      project: "commandpad",
+      ARCHIVE: "{;name}_{;year}_{;month}.zip",
+    };
+    const ARCHIVE_COMMAND =
+      "{ARCHIVE;name={project};year={date|slice(;4)};month={date|slice(5;7)}}";
+
+    function at(spec: VariableSpec, index: number): BlankOccurrence {
+      const { variables, secrets } = runbook(spec);
+      return {
+        index,
+        variableMap: getVariableMap(variables),
+        secretKeys: secrets,
+      };
+    }
+
+    it.each<[VariableSpec, string, string, number, string | null]>([
+      [
+        ARCHIVE_RUNBOOK,
+        ARCHIVE_COMMAND,
+        "date;date_value",
+        0,
+        "{ARCHIVE;name={project};year={date;date_value=▮|slice(;4)};month={date|slice(5;7)}}",
+      ],
+      [
+        ARCHIVE_RUNBOOK,
+        ARCHIVE_COMMAND,
+        "date;date_value",
+        1,
+        "{ARCHIVE;name={project};year={date|slice(;4)};month={date;date_value=▮|slice(5;7)}}",
+      ],
+      [ARCHIVE_RUNBOOK, ARCHIVE_COMMAND, "date;date_value", 2, null],
+      [
+        ARCHIVE_RUNBOOK,
+        "{\n\tARCHIVE;\n\tname = {project};\n\tyear = { date |slice(;4)};\n\tmonth = {date|slice(5;7)}\n}",
+        "date;date_value",
+        0,
+        "{\n\tARCHIVE;\n\tname = {project};\n\tyear = { date ;date_value=▮|slice(;4)};\n\tmonth = {date|slice(5;7)}\n}",
+      ],
+
+      // The order is the value's, not the order the params are written in
+      [
+        { D: "{;v}", T: "{;m}_{;y}" },
+        "{T;y={D};m={D}}",
+        "D;v",
+        0,
+        "{T;y={D};m={D;v=▮}}",
+      ],
+
+      // A blank written inside a value has no reference to fill it
+      [{ D: "{;v}", W: "{D}-{;p}" }, "{W;p={D}}", "D;v", 0, null],
+      [{ D: "{;v}", W: "{D}-{;p}" }, "{W;p={D}}", "D;v", 1, "{W;p={D;v=▮}}"],
+
+      // Neighbors the preview shows as one span can't be told apart
+      [{ D: "{;v}", T: "{;y}{;m}" }, "{T;y={D};m={D}}", "D;v", 0, null],
+
+      // A secret's blank is never masked
+      [
+        { D: secret("{;v}"), T: "{;m}_{;y}" },
+        "{T;y={D};m={D}}",
+        "D;v",
+        0,
+        "{T;y={D};m={D;v=▮}}",
+      ],
+    ])("%j: %s at %s #%i", (spec, text, source, index, expected) => {
+      expect(filled(text, 0, source, at(spec, index))).toBe(expected);
+    });
   });
 });

@@ -78,6 +78,8 @@ export const DataAttr = {
   OPERATIONS: "data-operations",
   /** Which of a command's references wrote a span. */
   REFERENCE_INDEX: "data-reference-index",
+  /** Which of its reference's unresolved spans under one source a span is. */
+  SOURCE_OCCURRENCE: "data-source-occurrence",
 } as const;
 
 // Accessibility

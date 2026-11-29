@@ -92,6 +92,17 @@ export function sameSpans(
   return sameItems(a, b, sameSpan);
 }
 
+/** Whether `mergeSpans` joins `b` onto its neighbor `a`. */
+export function spansJoin(a: ResolvedSpan, b: ResolvedSpan): boolean {
+  return (
+    a.depth === b.depth &&
+    a.source === b.source &&
+    a.unresolved === b.unresolved &&
+    a.derivedFrom === b.derivedFrom &&
+    a.operations === b.operations
+  );
+}
+
 /** Joins the neighbors sitting at one depth under one source and drops the empty ones. */
 export function mergeSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
   const merged: ResolvedSpan[] = [];
@@ -102,14 +113,7 @@ export function mergeSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
     }
 
     const last = merged[merged.length - 1];
-    if (
-      last &&
-      last.depth === span.depth &&
-      last.source === span.source &&
-      last.unresolved === span.unresolved &&
-      last.derivedFrom === span.derivedFrom &&
-      last.operations === span.operations
-    ) {
+    if (last && spansJoin(last, span)) {
       last.text += span.text;
       continue;
     }

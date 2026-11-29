@@ -249,6 +249,11 @@ export const ReferenceConfig = {
   MAX_NESTING_DEPTH: 3,
 } as const;
 
+export const BlankFillConfig = {
+  /** Joins a key to a candidate's number in a private alias no key can spell. */
+  ALIAS_MARK: "",
+} as const;
+
 export const ExtractedVariableConfig = {
   DEFAULT_KEY: "VARIABLE",
   MAX_KEY_WORDS: 3,
