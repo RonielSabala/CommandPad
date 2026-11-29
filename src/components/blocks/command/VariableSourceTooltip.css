@@ -1,8 +1,13 @@
 .variable-source-tooltip {
+  /* Between neighbors with no divider. */
+  --source-tooltip-gap: var(--space-2);
+  /* Across a divider. */
+  --source-tooltip-divided: var(--space-6);
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-4);
+  gap: var(--space-1) var(--source-tooltip-gap);
 }
 
 .variable-source-tooltip .tooltip-link {
@@ -11,16 +16,19 @@
   gap: var(--space-1);
 }
 
-.variable-source-tooltip .tooltip-link + .tooltip-link {
+/* A divider left of every action. */
+
+.variable-source-tooltip > * + .tooltip-link {
   position: relative;
+  margin-left: calc(var(--source-tooltip-divided) - var(--source-tooltip-gap));
 }
 
-.variable-source-tooltip .tooltip-link + .tooltip-link::before {
+.variable-source-tooltip > * + .tooltip-link::before {
   content: "";
   position: absolute;
   top: 15%;
   bottom: 15%;
-  left: calc(var(--space-4) / -2);
+  left: calc(var(--source-tooltip-divided) / -2);
   border-left: var(--border-standard);
   pointer-events: none;
 }
