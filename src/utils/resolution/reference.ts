@@ -5,7 +5,7 @@ import { VariableSyntax } from "@/common/variableSyntax";
 
 import type { OperationChunk } from "./operations";
 import { applyOperations } from "./operations";
-import { applyTemplateParams, parseParam, sourceKey } from "./params";
+import { applyTemplateParams, derivedKeys, parseParam } from "./params";
 import {
   flatSpans,
   hasUnresolvedSpans,
@@ -118,41 +118,33 @@ function resolveChunk(
   return { text: spansText(merged), spans: merged, fullyResolved };
 }
 
-/** The span of an operation's output. */
+/**
+ * The span of what `operations` made of `value`, `chain` spelling those
+ * operations as the reference wrote them.
+ */
 function derivedSpans(
   text: string,
   source: string | undefined,
-  inputs: readonly OperationChunk[],
+  value: OperationChunk,
+  operations: readonly OperationChunk[],
+  chain: string,
 ): ResolvedSpan[] {
   if (!text) {
     return [];
   }
 
-  const keys = new Set<string>();
+  const span: ResolvedSpan = { text, depth: 0, source, operations: chain };
+  const keys = derivedKeys(
+    source,
+    value.spans,
+    ...operations.map((operation) => operation.spans),
+  );
 
-  for (const { spans = [] } of inputs) {
-    for (const span of spans) {
-      if (span.unresolved) {
-        continue;
-      }
-
-      if (span.source) {
-        keys.add(sourceKey(span.source));
-      }
-
-      span.derivedFrom?.forEach((key) => keys.add(key));
-    }
+  if (keys.length > 0) {
+    span.derivedFrom = keys;
   }
 
-  if (source) {
-    keys.delete(source);
-  }
-
-  return [
-    keys.size > 0
-      ? { text, depth: 0, source, derivedFrom: [...keys] }
-      : { text, depth: 0, source },
-  ];
+  return [span];
 }
 
 /** Describes a reference that did not resolve. */
@@ -315,6 +307,7 @@ function resolveReferenceAt(
 
   const params: Record<string, ResolvedValue> = {};
   const operations: OperationChunk[] = [];
+  const writtenOperations: string[] = [];
 
   // Where each operation's separator sits
   const operationStarts: number[] = [];
@@ -336,6 +329,7 @@ function resolveReferenceAt(
     if (isOperation) {
       operations.push(literalBraceSpans(resolved));
       operationStarts.push(start);
+      writtenOperations.push(chunk.separator + chunk.text.trim());
       continue;
     }
 
@@ -401,10 +395,13 @@ function resolveReferenceAt(
         text: applied.text,
         spans:
           applied.spans ??
-          derivedSpans(applied.text, source, [
+          derivedSpans(
+            applied.text,
+            source,
             output,
-            ...operations.slice(0, applied.failedAt),
-          ]),
+            operations.slice(0, applied.failedAt),
+            writtenOperations.slice(0, applied.failedAt).join(""),
+          ),
       },
       context.surface,
     );
@@ -436,7 +433,13 @@ function resolveReferenceAt(
       text: applied.text,
       spans:
         applied.spans ??
-        derivedSpans(applied.text, source, [output, ...operations]),
+        derivedSpans(
+          applied.text,
+          source,
+          output,
+          operations,
+          writtenOperations.join(""),
+        ),
     },
     context.surface,
   );

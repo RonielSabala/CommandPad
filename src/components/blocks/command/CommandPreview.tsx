@@ -17,7 +17,11 @@ import type { CommandSegment } from "@/common/types";
 import { ClampToggle } from "@/components/common/codeEditor/ClampToggle";
 import { useDomScrollTarget } from "@/components/common/scrollTarget";
 import { StickyScrollbar } from "@/components/common/StickyScrollbar";
-import { useRichTooltip } from "@/components/common/tooltip/richTooltip";
+import {
+  useLiveAnchor,
+  useRichTooltip,
+  type RichTooltipControls,
+} from "@/components/common/tooltip/richTooltip";
 import { tooltip } from "@/components/common/tooltip/tooltip";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { useClampSurface } from "@/hooks/useClampSurface";
@@ -52,11 +56,23 @@ import {
 import "./CommandPreview.css";
 import { VariableSourceTooltip } from "./VariableSourceTooltip";
 
-/** The tooltip props for a span written by `source`, in the `reference`-th reference. */
-type SourceProps = (source: string | undefined, reference?: number) => object;
+const UNRESOLVED_SPAN_CLASS = "token-nesting-unresolved";
 
-const plainSourceProps: SourceProps = (source) =>
-  tooltip(source, TooltipVariant.CODE);
+/**
+ * The tooltip props for a span written by `source` through `operations`, in the
+ * `reference`-th reference.
+ */
+type SourceProps = (
+  source: string | undefined,
+  operations: string | undefined,
+  reference?: number,
+) => object;
+
+const plainSourceProps: SourceProps = (source, operations) =>
+  tooltip(
+    operations ? (source ?? "") + operations : source,
+    TooltipVariant.CODE,
+  );
 
 function HighlightedLines({
   text,
@@ -119,13 +135,47 @@ function NestedText({
         text={span.text}
         className={classNames(
           `token-nesting-${span.depth}`,
-          span.unresolved
-            ? "token-nesting-unresolved"
-            : "token-nesting-resolved",
+          span.unresolved ? UNRESOLVED_SPAN_CLASS : "token-nesting-resolved",
         )}
-        props={sourceProps(span.source ?? segment.key, reference)}
+        props={sourceProps(
+          span.source ?? segment.key,
+          span.operations,
+          reference,
+        )}
       />
     ),
+  );
+}
+
+/** The rich tooltip of the hovered span. */
+function SpanSourceTooltip({
+  tip,
+  text,
+  onFillBlank,
+}: {
+  tip: RichTooltipControls;
+  text: string;
+  onFillBlank?: (fill: BlankFill) => void;
+}) {
+  const anchor = useLiveAnchor(tip.anchor);
+  const source = anchor.getAttribute(DataAttr.TOOLTIP) ?? "";
+  const operations = anchor.getAttribute(DataAttr.OPERATIONS) ?? undefined;
+  const reference = anchor.getAttribute(DataAttr.REFERENCE_INDEX);
+  const resolved = !anchor.classList.contains(UNRESOLVED_SPAN_CLASS);
+
+  const fill =
+    onFillBlank && !resolved && reference !== null
+      ? blankFill(text, Number(reference), source)
+      : null;
+
+  return (
+    <VariableSourceTooltip
+      source={source}
+      operations={operations}
+      resolved={resolved}
+      tip={tip}
+      onFill={fill ? () => onFillBlank?.(fill) : undefined}
+    />
   );
 }
 
@@ -182,14 +232,15 @@ export const CommandPreview = memo(function CommandPreview({
   const sourceTip = useRichTooltip();
   const sourceTipProps = sourceTip.props;
   const sourceProps = useCallback<SourceProps>(
-    (source, reference) =>
+    (source, operations, reference) =>
       source
         ? {
             ...tooltip(source, TooltipVariant.CODE),
             ...sourceTipProps,
             [DataAttr.REFERENCE_INDEX]: reference,
+            [DataAttr.OPERATIONS]: operations,
           }
-        : plainSourceProps(source),
+        : plainSourceProps(source, operations),
     [sourceTipProps],
   );
 
@@ -321,27 +372,9 @@ export const CommandPreview = memo(function CommandPreview({
       <StickyScrollbar target={previewScrollTarget} deps={[segments]} />
 
       {linkSources &&
-        sourceTip.render((tip) => {
-          const source = tip.anchor.getAttribute(DataAttr.TOOLTIP) ?? "";
-          const resolved = !tip.anchor.classList.contains(
-            "token-nesting-unresolved",
-          );
-
-          const reference = tip.anchor.getAttribute(DataAttr.REFERENCE_INDEX);
-          const fill =
-            onFillBlank && !resolved && reference !== null
-              ? blankFill(text, Number(reference), source)
-              : null;
-
-          return (
-            <VariableSourceTooltip
-              source={source}
-              resolved={resolved}
-              tip={tip}
-              onFill={fill ? () => onFillBlank?.(fill) : undefined}
-            />
-          );
-        })}
+        sourceTip.render((tip) => (
+          <SpanSourceTooltip tip={tip} text={text} onFillBlank={onFillBlank} />
+        ))}
     </div>
   );
 });

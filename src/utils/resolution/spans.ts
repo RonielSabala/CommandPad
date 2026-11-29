@@ -76,6 +76,7 @@ function sameSpan(a: ResolvedSpan, b: ResolvedSpan): boolean {
     a.depth === b.depth &&
     a.source === b.source &&
     !a.unresolved === !b.unresolved &&
+    a.operations === b.operations &&
     sameItems(
       a.derivedFrom ?? NO_KEYS,
       b.derivedFrom ?? NO_KEYS,
@@ -106,7 +107,8 @@ export function mergeSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
       last.depth === span.depth &&
       last.source === span.source &&
       last.unresolved === span.unresolved &&
-      last.derivedFrom === span.derivedFrom
+      last.derivedFrom === span.derivedFrom &&
+      last.operations === span.operations
     ) {
       last.text += span.text;
       continue;

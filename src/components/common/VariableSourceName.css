@@ -3,5 +3,9 @@
 }
 
 .variable-source-param {
+  color: var(--accent-text);
+}
+
+.variable-source-operation {
   color: var(--constant-text);
 }

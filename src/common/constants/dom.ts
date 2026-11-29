@@ -73,6 +73,9 @@ export const DataAttr = {
   TOOLTIP_SIDE: "data-tooltip-side",
 
   // Command preview
+
+  /** The operations that produced a span. */
+  OPERATIONS: "data-operations",
   /** Which of a command's references wrote a span. */
   REFERENCE_INDEX: "data-reference-index",
 } as const;

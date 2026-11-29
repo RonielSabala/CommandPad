@@ -38,7 +38,14 @@ describe("resolveCommandText", () => {
       key: "TOKEN",
       text: "s3cr",
       type: CommandSegmentType.RESOLVED,
-      spans: [{ text: "s3cr", depth: 1, source: "TOKEN" }],
+      spans: [
+        {
+          text: "s3cr",
+          depth: 1,
+          source: "TOKEN",
+          operations: "|slice(0;4)",
+        },
+      ],
     });
   });
 });

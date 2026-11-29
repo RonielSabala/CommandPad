@@ -21,6 +21,7 @@ import "./VariableSourceTooltip.css";
 
 interface Props {
   source: string;
+  operations?: string;
   resolved: boolean;
   tip: RichTooltipControls;
   /** Fills the blank `source` names in the command's own reference. */
@@ -29,6 +30,7 @@ interface Props {
 
 export function VariableSourceTooltip({
   source,
+  operations,
   resolved,
   tip,
   onFill,
@@ -119,7 +121,7 @@ export function VariableSourceTooltip({
       ) : (
         <div className="variable-source-tooltip">
           <span>
-            <VariableSourceName source={source} />
+            <VariableSourceName source={source} operations={operations} />
           </span>
 
           {onFill && !readMode && (

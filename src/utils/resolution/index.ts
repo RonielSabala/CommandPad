@@ -28,7 +28,12 @@ export {
   unresolvedOverrideParts,
   withOverride
 } from "./overrides";
-export { getTemplateParamNames, sourceKey, sourceParam } from "./params";
+export {
+  chainOperations,
+  getTemplateParamNames,
+  sourceKey,
+  sourceParam
+} from "./params";
 export {
   renameAllCommandTokens,
   renameAllValueTokens,

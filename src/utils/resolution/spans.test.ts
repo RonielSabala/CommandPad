@@ -96,13 +96,87 @@ describe("nesting depth", () => {
 
   it("flattens a reference an operation transformed", () => {
     expect(spans(book, "{SERVICE|uppercase}")).toEqual([
-      { text: "SVC-API", depth: 1, source: "SERVICE", derivedFrom: ["NAME"] },
+      {
+        text: "SVC-API",
+        depth: 1,
+        source: "SERVICE",
+        derivedFrom: ["NAME"],
+        operations: "|uppercase",
+      },
+    ]);
+  });
+
+  it("spells a chain as written, so no value it read shows", () => {
+    expect(spans(book, "{ NAME | uppercase | replace(A;{SERVICE}) }")).toEqual([
+      {
+        text: "svc-apiPI",
+        depth: 1,
+        source: "NAME",
+        derivedFrom: ["SERVICE"],
+        operations: "|uppercase|replace(A;{SERVICE})",
+      },
+    ]);
+  });
+
+  it("spells a blank's chain as written", () => {
+    const blanks = runbook({ ARCHIVE: "{;name|snakecase}" });
+
+    expect(spans(blanks, "{ARCHIVE;name=backup.zip}")).toEqual([
+      {
+        text: "backup_zip",
+        depth: 2,
+        source: "ARCHIVE;name",
+        operations: "|snakecase",
+      },
+    ]);
+  });
+
+  it("drops a blank's chain that read another key, and answers for it", () => {
+    const blanks = runbook({
+      KEEP: "{;name|replace(a;{SERVICE})}",
+      LOUD: "{;name|uppercase}",
+      SERVICE: "svc",
+    });
+
+    expect(spans(blanks, "{KEEP;name=abc}")).toEqual([
+      {
+        text: "svcbc",
+        depth: 2,
+        source: "KEEP;name",
+        derivedFrom: ["SERVICE"],
+      },
+    ]);
+    expect(spans(blanks, "{LOUD;name={SERVICE}}")).toEqual([
+      {
+        text: "SVC",
+        depth: 2,
+        source: "LOUD;name",
+        operations: "|uppercase",
+        derivedFrom: ["SERVICE"],
+      },
+    ]);
+  });
+
+  it("spells a blank's chain whose default read another key", () => {
+    const blanks = runbook({
+      LOUD: "{;name={SERVICE}|uppercase}",
+      SERVICE: "svc",
+    });
+
+    expect(spans(blanks, "{LOUD}")).toEqual([
+      {
+        text: "SVC",
+        depth: 2,
+        source: "LOUD;name",
+        operations: "|uppercase",
+        derivedFrom: ["SERVICE"],
+      },
     ]);
   });
 
   it("keeps the level a transformed nested reference sits at", () => {
     expect(spans(book, "{LOUD}")).toEqual([
-      { text: "API", depth: 2, source: "NAME" },
+      { text: "API", depth: 2, source: "NAME", operations: "|uppercase" },
     ]);
   });
 
@@ -145,7 +219,7 @@ describe("nesting depth", () => {
   it("shows what a chain produced before the operation that failed", () => {
     expect(spans(book, "{|calc(1 + 2)|round(a)}")).toEqual([
       { text: "{", depth: 1, unresolved: true },
-      { text: "3", depth: 1 },
+      { text: "3", depth: 1, operations: "|calc(1 + 2)" },
       { text: "|round(a)}", depth: 1, unresolved: true },
     ]);
   });
@@ -155,7 +229,7 @@ describe("nesting depth", () => {
 
     expect(spans(loud, "{VAR|snakecase|round(hi)}")).toEqual([
       { text: "{", depth: 1, source: "VAR", unresolved: true },
-      { text: "hi", depth: 1, source: "VAR" },
+      { text: "hi", depth: 1, source: "VAR", operations: "|snakecase" },
       { text: "|round(hi)}", depth: 1, source: "VAR", unresolved: true },
     ]);
   });
@@ -205,7 +279,7 @@ describe("nesting depth", () => {
   it("paints a reference inside the failed operation one level deeper", () => {
     expect(spans(book, "{NAME|uppercase|slice({MISSING})}")).toEqual([
       { text: "{", depth: 1, source: "NAME", unresolved: true },
-      { text: "API", depth: 1, source: "NAME" },
+      { text: "API", depth: 1, source: "NAME", operations: "|uppercase" },
       { text: "|slice(", depth: 1, source: "NAME", unresolved: true },
       { text: "{MISSING}", depth: 2, source: "MISSING", unresolved: true },
       { text: ")}", depth: 1, source: "NAME", unresolved: true },
@@ -293,7 +367,12 @@ describe("nesting through an IF branch", () => {
 
   it("flattens a branch a later operation transformed", () => {
     expect(spans(book, "{|IF(true;{SERVICE};{NAME})|uppercase}")).toEqual([
-      { text: "SVC-API", depth: 1, derivedFrom: ["SERVICE", "NAME"] },
+      {
+        text: "SVC-API",
+        depth: 1,
+        derivedFrom: ["SERVICE", "NAME"],
+        operations: "|IF(true;{SERVICE};{NAME})|uppercase",
+      },
     ]);
   });
 

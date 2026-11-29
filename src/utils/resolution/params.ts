@@ -27,6 +27,8 @@ interface TemplateBlank {
   fallback?: string;
   fallbackAt?: number;
   operations: OperationChunk[];
+  /** Where the operations start in the blank's body. */
+  operationsAt: number;
 }
 
 interface ResolvedTemplate {
@@ -87,7 +89,7 @@ function parseBlank(body: string): TemplateBlank | null {
     operations.push({ text: chunk.text });
   }
 
-  return { ...declaration, operations };
+  return { ...declaration, operations, operationsAt: nameChunk.text.length };
 }
 
 /** How a blank names itself, `key` being the variable whose value declares it. */
@@ -107,6 +109,71 @@ export function sourceParam(source: string): string | undefined {
   return separator === -1
     ? undefined
     : source.slice(separator + VariableSyntax.PARAM_SEPARATOR.length);
+}
+
+/** The keys other than `owner` whose text reached any of `inputs`. */
+export function derivedKeys(
+  owner: string | undefined,
+  ...inputs: (readonly ResolvedSpan[] | undefined)[]
+): string[] {
+  const keys = new Set<string>();
+
+  for (const spans of inputs) {
+    for (const span of spans ?? []) {
+      if (span.unresolved) {
+        continue;
+      }
+
+      if (span.source) {
+        keys.add(sourceKey(span.source));
+      }
+
+      span.derivedFrom?.forEach((key) => keys.add(key));
+    }
+  }
+
+  if (owner !== undefined) {
+    keys.delete(owner);
+  }
+
+  return [...keys];
+}
+
+/** The operations a span's `operations` chain ran. */
+export function chainOperations(chain: string): string[] {
+  return splitReferenceBody(chain)
+    .slice(1)
+    .map((chunk) => chunk.text);
+}
+
+/**
+ * The span a blank's operations made of `value`. `chain` holds what the
+ * template gives those operations, already resolved, so the chain is spelled
+ * only when no other key wrote into it.
+ */
+function derivedBlankSpan(
+  text: string,
+  depth: number,
+  source: string | undefined,
+  blank: TemplateBlank,
+  value: readonly ResolvedSpan[] | undefined,
+  chain: readonly ResolvedSpan[],
+): ResolvedSpan {
+  const owner = source && sourceKey(source);
+  const span: ResolvedSpan = { text, depth, source };
+
+  if (derivedKeys(owner, chain).length === 0) {
+    span.operations = blank.operations
+      .map((op) => VariableSyntax.OPERATION_SEPARATOR + op.text.trim())
+      .join("");
+  }
+
+  const keys = derivedKeys(owner, value, chain);
+  if (keys.length > 0) {
+    span.derivedFrom = keys;
+  }
+
+  return span;
 }
 
 /** Every blank opens with this. */
@@ -278,7 +345,7 @@ function fillBlanks(
   let lastEnd = 0;
   const pieces: ResolvedSpan[] = [];
 
-  for (const { blank, escaped, foreign, start, end } of blanks) {
+  for (const { blank, escaped, foreign, bodyStart, start, end } of blanks) {
     text += template.slice(lastEnd, start);
     pieces.push(...sliceSpans(spans, lastEnd, start));
     lastEnd = end;
@@ -324,7 +391,20 @@ function fillBlanks(
     pieces.push(
       ...(produced
         ? placeSpans(produced, depth, source)
-        : [{ text: applied.text, depth, source }]),
+        : [
+            derivedBlankSpan(
+              applied.text,
+              depth,
+              source,
+              blank,
+              value?.spans,
+              sliceSpans(
+                spans,
+                bodyStart + blank.operationsAt,
+                end - VariableSyntax.BRACE_CLOSE.length,
+              ),
+            ),
+          ]),
     );
   }
 
