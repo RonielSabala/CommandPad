@@ -1,13 +1,5 @@
 .variable-source-tooltip {
-  /* Between neighbors with no divider. */
-  --source-tooltip-gap: var(--space-2);
-  /* Across a divider. */
-  --source-tooltip-divided: var(--space-6);
-
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--source-tooltip-gap);
 }
 
 .variable-source-tooltip .tooltip-link {
@@ -16,28 +8,12 @@
   gap: var(--space-1);
 }
 
-/* A divider left of every action, which is everything after the path. */
-
-.variable-source-tooltip > * + * {
-  position: relative;
-  margin-left: calc(var(--source-tooltip-divided) - var(--source-tooltip-gap));
-}
-
-.variable-source-tooltip > * + *::before {
-  content: "";
-  position: absolute;
-  top: 15%;
-  bottom: 15%;
-  left: calc(var(--source-tooltip-divided) / -2);
-  border-left: var(--border-standard);
-  pointer-events: none;
-}
-
 /* Variable source path */
 
 .variable-source-path {
   display: inline-flex;
   flex-wrap: wrap;
+  align-content: center;
   align-items: baseline;
   column-gap: var(--space-2);
   min-width: 0;

@@ -164,3 +164,40 @@
 .tooltip-link.tooltip-link-plain {
   border-bottom: none;
 }
+
+/* A row with a divider left of every item after the first. */
+
+.tooltip-divided {
+  /* Between neighbors with no divider. */
+  --tooltip-divided-gap: var(--space-2);
+  /* Across a divider. */
+  --tooltip-divided-space: var(--space-6);
+
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1) var(--tooltip-divided-gap);
+}
+
+.tooltip-divided > * + * {
+  position: relative;
+  margin-left: calc(var(--tooltip-divided-space) - var(--tooltip-divided-gap));
+}
+
+.tooltip-divided > * + *::before {
+  content: "";
+  position: absolute;
+  top: 15%;
+  bottom: 15%;
+  left: calc(var(--tooltip-divided-space) / -2);
+  border-left: var(--border-standard);
+  pointer-events: none;
+}
+
+.tooltip-divided > .btn-flat-icon {
+  color: var(--accent);
+}
+
+.tooltip-divided > .btn-flat-icon:hover,
+.tooltip-divided > .btn-flat-icon:focus-visible {
+  color: var(--accent-text);
+}

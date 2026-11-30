@@ -57,10 +57,4 @@
 
 .tab-unresolved-problem .btn-flat-icon {
   padding: 0;
-  color: var(--accent);
-}
-
-.tab-unresolved-problem .btn-flat-icon:hover,
-.tab-unresolved-problem .btn-flat-icon:focus-visible {
-  color: var(--accent-text);
 }

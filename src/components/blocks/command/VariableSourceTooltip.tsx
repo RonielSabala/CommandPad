@@ -141,7 +141,12 @@ export function VariableSourceTooltip({
       {editedId ? (
         <LazyVariableTooltipEditor variableId={editedId} header={goToText} />
       ) : (
-        <div className="variable-source-tooltip">
+        <div
+          className={classNames(
+            "variable-source-tooltip",
+            CssClass.TOOLTIP_DIVIDED,
+          )}
+        >
           <span className="variable-source-path">
             {path.map((link, i) => {
               const name = (

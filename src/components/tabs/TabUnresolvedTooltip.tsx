@@ -271,6 +271,13 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
     );
   };
 
+  const actions = (problem: Problem) => {
+    const content = action(problem);
+    return (
+      content && <span className={CssClass.TOOLTIP_DIVIDED}>{content}</span>
+    );
+  };
+
   if (edited) {
     return (
       <Suspense>
@@ -337,7 +344,7 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
                         problem.shortLabel
                       )}
                     </code>
-                    {action(problem)}
+                    {actions(problem)}
                   </div>
 
                   <BlockLinks

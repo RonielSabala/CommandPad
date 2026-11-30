@@ -86,6 +86,7 @@ export const CssClass = {
   TOOLTIP_PANEL: "tooltip-panel",
   TOOLTIP_TITLE: "tooltip-title",
   TOOLTIP_SCROLL: "tooltip-scroll",
+  TOOLTIP_DIVIDED: "tooltip-divided",
 
   // Modals
   MODAL_BACKDROP: "modal-backdrop",
