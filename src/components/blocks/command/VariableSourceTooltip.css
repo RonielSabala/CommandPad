@@ -10,16 +10,34 @@
 
 /* Variable source path */
 
+.variable-source-names {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
 .variable-source-path {
   --variable-source-link-pad: var(--space-1);
+  --variable-source-gap: calc(var(--space-2) - var(--variable-source-link-pad));
 
   display: inline-flex;
   flex-wrap: wrap;
-  align-content: center;
   align-items: baseline;
-  column-gap: calc(var(--space-2) - var(--variable-source-link-pad));
+  column-gap: var(--variable-source-gap);
   min-width: 0;
   max-width: 100%;
+}
+
+.variable-source-from {
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+}
+
+.variable-source-from ~ .variable-source-separator {
+  margin-inline-start: calc(-1 * var(--variable-source-gap));
 }
 
 .variable-source-name {

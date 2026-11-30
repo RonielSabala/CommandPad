@@ -74,6 +74,7 @@ export const DataAttr = {
 
   // Command preview
   SOURCE_VIA: "data-source-via",
+  DERIVED_FROM: "data-derived-from",
   OPERATIONS: "data-operations",
   REFERENCE_INDEX: "data-reference-index",
   SOURCE_OCCURRENCE: "data-source-occurrence",

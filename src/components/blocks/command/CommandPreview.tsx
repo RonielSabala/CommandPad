@@ -5,6 +5,7 @@ import {
   LINE_BREAK,
   NON_BREAKING_SPACE,
   PREVIEW_SECRET_MASK,
+  ReferenceConfig,
 } from "@/common/config";
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { AriaRole, DataAttr } from "@/common/constants/dom";
@@ -66,7 +67,7 @@ const UNRESOLVED_SPAN_CLASS = "token-nesting-unresolved";
  */
 type SourceProps = (
   source: string | undefined,
-  span: Pick<ResolvedSpan, "operations" | "via">,
+  span: Pick<ResolvedSpan, "operations" | "via" | "derivedFrom">,
   reference?: number,
   occurrence?: number,
 ) => object;
@@ -170,11 +171,16 @@ function SpanSourceTooltip({
   const source = anchor.getAttribute(DataAttr.TOOLTIP) ?? "";
   const operations = anchor.getAttribute(DataAttr.OPERATIONS) ?? undefined;
   const via = anchor.getAttribute(DataAttr.SOURCE_VIA) ?? undefined;
+  const derived = anchor.getAttribute(DataAttr.DERIVED_FROM);
   const reference = anchor.getAttribute(DataAttr.REFERENCE_INDEX);
   const occurrence = anchor.getAttribute(DataAttr.SOURCE_OCCURRENCE);
 
   const path = useMemo(() => sourcePath(source, via), [source, via]);
   const resolved = !anchor.classList.contains(UNRESOLVED_SPAN_CLASS);
+  const derivedFrom = useMemo(
+    () => derived?.split(ReferenceConfig.CHAIN_SEPARATOR),
+    [derived],
+  );
 
   // Picking among several candidates resolves the reference again
   const canFill = onFillBlank !== undefined && !resolved && reference !== null;
@@ -197,6 +203,7 @@ function SpanSourceTooltip({
     <VariableSourceTooltip
       source={source}
       path={path}
+      derivedFrom={derivedFrom}
       operations={operations}
       resolved={resolved}
       tip={tip}
@@ -255,7 +262,7 @@ export const CommandPreview = memo(function CommandPreview({
   const sourceTip = useRichTooltip();
   const sourceTipProps = sourceTip.props;
   const sourceProps = useCallback<SourceProps>(
-    (source, { operations, via }, reference, occurrence) =>
+    (source, { operations, via, derivedFrom }, reference, occurrence) =>
       source
         ? {
             ...tooltip(source, TooltipVariant.CODE),
@@ -263,6 +270,9 @@ export const CommandPreview = memo(function CommandPreview({
             [DataAttr.REFERENCE_INDEX]: reference,
             [DataAttr.OPERATIONS]: operations,
             [DataAttr.SOURCE_VIA]: via,
+            [DataAttr.DERIVED_FROM]: derivedFrom?.join(
+              ReferenceConfig.CHAIN_SEPARATOR,
+            ),
             [DataAttr.SOURCE_OCCURRENCE]: occurrence,
           }
         : tooltip(operations, TooltipVariant.CODE),

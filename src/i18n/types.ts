@@ -411,6 +411,7 @@ export interface Messages {
     fillBlank: string;
     fillBlankTitle: (param: string) => string;
     pickSourceTitle: (key: string) => string;
+    derivedFrom: string;
   };
   note: {
     styleLabel: Record<NoteStyle, string>;

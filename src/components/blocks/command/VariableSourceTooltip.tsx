@@ -23,6 +23,7 @@ import {
   startTransition,
   Suspense,
   useContext,
+  useMemo,
   useState,
 } from "react";
 import { BoxArrowUpRight } from "react-bootstrap-icons";
@@ -30,10 +31,14 @@ import { BoxArrowUpRight } from "react-bootstrap-icons";
 import { EmbedScopeContext } from "../runbook/embedContext";
 import "./VariableSourceTooltip.css";
 
+const NO_KEYS: readonly string[] = [];
+
 interface Props {
   source: string;
   /** The sources the span came through. */
   path: readonly string[];
+  /** The other keys whose text an operation worked the span out from. */
+  derivedFrom?: readonly string[];
   operations?: string;
   resolved: boolean;
   tip: RichTooltipControls;
@@ -44,6 +49,7 @@ interface Props {
 export function VariableSourceTooltip({
   source,
   path,
+  derivedFrom = NO_KEYS,
   operations,
   resolved,
   tip,
@@ -56,13 +62,19 @@ export function VariableSourceTooltip({
   const { revealVariable, revealEmbeddedVariable, defineVariable } =
     useStoreActions();
 
+  // The path, then the keys it doesn't already name
+  const choices = useMemo(() => {
+    const named = new Set(path.map(sourceKey));
+    return [...path, ...derivedFrom.filter((key) => !named.has(key))];
+  }, [path, derivedFrom]);
+
   // The source the actions act on
   const [picked, setPicked] = useState<{
-    path: readonly string[];
+    choices: readonly string[];
     at: number;
   }>();
-  const pickedAt = picked?.path === path ? picked.at : path.length - 1;
-  const pickedKey = sourceKey(path[pickedAt] ?? source);
+  const pickedAt = picked?.choices === choices ? picked.at : path.length - 1;
+  const pickedKey = sourceKey(choices[pickedAt] ?? source);
 
   // Pinned while editing
   const [editingId, setEditingId] = useState<string>();
@@ -141,6 +153,47 @@ export function VariableSourceTooltip({
         </button>
       );
 
+  // The choices from `start` to `end`, each a button when there is a choice
+  const links = (start: number, end: number, separator: string) =>
+    choices.slice(start, end).map((link, i) => {
+      const at = start + i;
+      const name = (
+        <span className="variable-source-name">
+          <VariableSourceName
+            source={link}
+            operations={at === path.length - 1 ? operations : undefined}
+          />
+        </span>
+      );
+
+      return (
+        <Fragment key={at}>
+          {i > 0 && (
+            <span className="variable-source-separator" aria-hidden>
+              {separator}
+            </span>
+          )}
+
+          {choices.length === 1 ? (
+            name
+          ) : (
+            <button
+              type={ButtonType.BUTTON}
+              className={classNames(
+                "variable-source-link",
+                at === pickedAt && CssClass.IS_SELECTED,
+              )}
+              aria-pressed={at === pickedAt}
+              title={t.command.pickSourceTitle(titleName(sourceKey(link)))}
+              onClick={() => setPicked({ choices, at })}
+            >
+              {name}
+            </button>
+          )}
+        </Fragment>
+      );
+    });
+
   return (
     <Suspense>
       {editedId ? (
@@ -152,46 +205,24 @@ export function VariableSourceTooltip({
             CssClass.TOOLTIP_DIVIDED,
           )}
         >
-          <span className="variable-source-path">
-            {path.map((link, i) => {
-              const name = (
-                <span className="variable-source-name">
-                  <VariableSourceName
-                    source={link}
-                    operations={i === path.length - 1 ? operations : undefined}
-                  />
+          <span className="variable-source-names">
+            <span className="variable-source-path">
+              {links(0, path.length, ReferenceConfig.SHOWN_PATH_SEPARATOR)}
+            </span>
+
+            {choices.length > path.length && (
+              <span className="variable-source-path">
+                <span className="variable-source-from">
+                  {t.command.derivedFrom}
                 </span>
-              );
 
-              return (
-                <Fragment key={i}>
-                  {i > 0 && (
-                    <span className="variable-source-separator" aria-hidden>
-                      {ReferenceConfig.SHOWN_PATH_SEPARATOR}
-                    </span>
-                  )}
-
-                  {path.length === 1 ? (
-                    name
-                  ) : (
-                    <button
-                      type={ButtonType.BUTTON}
-                      className={classNames(
-                        "variable-source-link",
-                        i === pickedAt && CssClass.IS_SELECTED,
-                      )}
-                      aria-pressed={i === pickedAt}
-                      title={t.command.pickSourceTitle(
-                        titleName(sourceKey(link)),
-                      )}
-                      onClick={() => setPicked({ path, at: i })}
-                    >
-                      {name}
-                    </button>
-                  )}
-                </Fragment>
-              );
-            })}
+                {links(
+                  path.length,
+                  choices.length,
+                  ReferenceConfig.SHOWN_KEY_SEPARATOR,
+                )}
+              </span>
+            )}
           </span>
 
           {onFill && !readMode && (

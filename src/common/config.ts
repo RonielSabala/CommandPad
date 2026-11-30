@@ -248,7 +248,7 @@ export const ReferenceConfig = {
   MAX_TEMPLATE_DEPTH: 10,
   MAX_NESTING_DEPTH: 3,
   SHOWN_PATH_SEPARATOR: "->",
-  /** Joins the sources in a span's `via` chain. */
+  SHOWN_KEY_SEPARATOR: ",",
   CHAIN_SEPARATOR: "",
 } as const;
 
