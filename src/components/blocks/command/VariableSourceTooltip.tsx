@@ -166,7 +166,7 @@ export function VariableSourceTooltip({
               return (
                 <Fragment key={i}>
                   {i > 0 && (
-                    <span className="variable-source-separator">
+                    <span className="variable-source-separator" aria-hidden>
                       {ReferenceConfig.SHOWN_PATH_SEPARATOR}
                     </span>
                   )}

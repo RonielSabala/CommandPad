@@ -11,11 +11,13 @@
 /* Variable source path */
 
 .variable-source-path {
+  --variable-source-link-pad: var(--space-1);
+
   display: inline-flex;
   flex-wrap: wrap;
   align-content: center;
   align-items: baseline;
-  column-gap: var(--space-2);
+  column-gap: calc(var(--space-2) - var(--variable-source-link-pad));
   min-width: 0;
   max-width: 100%;
 }
@@ -26,6 +28,7 @@
 
 .variable-source-path > .variable-source-separator {
   cursor: default;
+  user-select: none;
 }
 
 .variable-source-path > * {
@@ -35,20 +38,22 @@
 /* Source link */
 
 .variable-source-link {
-  padding: 0;
+  padding: 0 var(--variable-source-link-pad);
   border: none;
+  border-radius: var(--radius-sm);
   background: none;
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
-  text-underline-offset: var(--space-1);
+  transition: background-color var(--transition-fast);
 }
 
-.variable-source-link:hover {
-  text-decoration: underline dotted var(--space-1);
+.variable-source-link:hover,
+.variable-source-link:focus-visible {
+  background: var(--color-surface-hover-bg);
 }
 
 .variable-source-link.is-selected {
-  text-decoration: underline;
+  background: var(--color-surface-alt);
 }
