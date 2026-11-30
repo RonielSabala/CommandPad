@@ -32,7 +32,8 @@ export {
   chainOperations,
   getTemplateParamNames,
   sourceKey,
-  sourceParam
+  sourceParam,
+  sourcePath
 } from "./params";
 export {
   renameAllCommandTokens,

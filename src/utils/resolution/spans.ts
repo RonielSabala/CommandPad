@@ -22,8 +22,9 @@ export function unresolvedSpans(
   text: string,
   depth = 0,
   source?: string,
+  via?: string,
 ): ResolvedSpan[] {
-  return text ? [{ text, depth, source, unresolved: true }] : [];
+  return text ? [{ text, depth, source, unresolved: true, via }] : [];
 }
 
 export function hasUnresolvedSpans(
@@ -52,8 +53,34 @@ export function hasUnresolvedOutside(
   return false;
 }
 
-export function nestSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
-  return spans.map((span) => ({ ...span, depth: span.depth + 1 }));
+/** `tail` with `head` in front, either one possibly missing. */
+export function chainVia(
+  head: string | undefined,
+  tail: string | undefined,
+): string | undefined {
+  return head && tail
+    ? `${head}${ReferenceConfig.CHAIN_SEPARATOR}${tail}`
+    : head || tail;
+}
+
+/** `span` one level down inside `key`'s. */
+function nestedSpan(
+  span: ResolvedSpan,
+  key: string,
+  depth: number,
+): ResolvedSpan {
+  // Only a span past its first level came through `key`
+  return span.depth > 0
+    ? { ...span, depth, via: chainVia(key, span.via) }
+    : { ...span, depth };
+}
+
+/** The spans of the reference to `key`, one level down. */
+export function nestSpans(
+  spans: readonly ResolvedSpan[],
+  key: string,
+): ResolvedSpan[] {
+  return spans.map((span) => nestedSpan(span, key, span.depth + 1));
 }
 
 export function spansText(spans: readonly ResolvedSpan[]): string {
@@ -77,7 +104,7 @@ function sameSpan(a: ResolvedSpan, b: ResolvedSpan): boolean {
     a.source === b.source &&
     !a.unresolved === !b.unresolved &&
     a.operations === b.operations &&
-    a.fill === b.fill &&
+    a.via === b.via &&
     sameItems(
       a.derivedFrom ?? NO_KEYS,
       b.derivedFrom ?? NO_KEYS,
@@ -101,7 +128,7 @@ export function spansJoin(a: ResolvedSpan, b: ResolvedSpan): boolean {
     a.unresolved === b.unresolved &&
     a.derivedFrom === b.derivedFrom &&
     a.operations === b.operations &&
-    a.fill === b.fill
+    a.via === b.via
   );
 }
 
@@ -126,12 +153,19 @@ export function mergeSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
   return merged;
 }
 
-export function previewSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
+/** The spans of a command's reference to `key`, as its preview shows them. */
+export function previewSpans(
+  spans: readonly ResolvedSpan[],
+  key: string,
+): ResolvedSpan[] {
   return mergeSpans(
-    spans.map((span) => ({
-      ...span,
-      depth: Math.min(span.depth + 1, ReferenceConfig.MAX_NESTING_DEPTH),
-    })),
+    spans.map((span) =>
+      nestedSpan(
+        span,
+        key,
+        Math.min(span.depth + 1, ReferenceConfig.MAX_NESTING_DEPTH),
+      ),
+    ),
   );
 }
 
@@ -192,28 +226,21 @@ export function trimSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
 }
 
 /**
- * Places `spans` under the span that wrote the blank they filled. A hole is
- * tagged with that blank, so it never joins one another fill placed beside it.
+ * Places `spans` under the blank `source` names, which sits `depth` levels in
+ * and came through `via`.
  */
 export function placeSpans(
   spans: readonly ResolvedSpan[],
   depth: number,
   source: string | undefined,
+  via: string | undefined,
 ): ResolvedSpan[] {
-  return spans.map((span) => {
-    const placed = {
-      ...span,
-      depth: span.depth + depth,
-      source: span.depth === 0 ? source : span.source,
-    };
+  const below = chainVia(via, source);
 
-    if (span.unresolved && source !== undefined) {
-      placed.fill =
-        span.fill === undefined
-          ? source
-          : `${source}${ReferenceConfig.FILL_SEPARATOR}${span.fill}`;
-    }
-
-    return placed;
-  });
+  // Only a span past its first level came through the blank
+  return spans.map((span) =>
+    span.depth === 0
+      ? { ...span, depth, source, via }
+      : { ...span, depth: span.depth + depth, via: chainVia(below, span.via) },
+  );
 }

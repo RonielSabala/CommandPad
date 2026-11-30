@@ -49,7 +49,7 @@ export function* resolveCommandSegments(
       type: resolved
         ? CommandSegmentType.RESOLVED
         : CommandSegmentType.UNRESOLVED,
-      spans: previewSpans(spans),
+      spans: previewSpans(spans, key),
     };
 
     lastEnd = match.end;

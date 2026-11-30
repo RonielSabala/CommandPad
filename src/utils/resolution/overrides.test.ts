@@ -4,6 +4,7 @@ import type { VariableSpec } from "@/test";
 import {
   buildVariables,
   commandBlock,
+  nesting,
   noteBlock,
   runbook,
   secret,
@@ -92,7 +93,7 @@ describe("applyOverrides", () => {
     const host = { B: "hi from {C}", C: "x" };
     const [segment] = embed({ A: "" }, { A: "{B}" }, host).resolve("{A}");
 
-    expect(segment.spans).toEqual([
+    expect(nesting(segment.spans)).toEqual([
       { text: "hi from ", depth: 2, source: "B" },
       { text: "x", depth: 3, source: "C" },
     ]);
@@ -108,7 +109,9 @@ describe("applyOverrides", () => {
         key: "A",
         text: "{B}",
         type: CommandSegmentType.RESOLVED,
-        spans: [{ text: "{B}", depth: 2, source: "B", unresolved: true }],
+        spans: [
+          { text: "{B}", depth: 2, source: "B", unresolved: true, via: "A" },
+        ],
       },
     ]);
   });
@@ -121,7 +124,7 @@ describe("applyOverrides", () => {
     );
 
     expect(values).toEqual({ placeholder: "hello {world}" });
-    expect(resolve("{placeholder}")[0].spans).toEqual([
+    expect(nesting(resolve("{placeholder}")[0].spans)).toEqual([
       { text: "hello ", depth: 1, source: "placeholder" },
       { text: "{world}", depth: 2, source: "world", unresolved: true },
     ]);
@@ -135,7 +138,7 @@ describe("applyOverrides", () => {
 
     expect(segment.type).toBe(CommandSegmentType.UNRESOLVED);
     expect(segment.text).toBe("{|IF(hi from {missing}; x; y)}");
-    expect(segment.spans).toEqual([
+    expect(nesting(segment.spans)).toEqual([
       { text: "{|IF(", depth: 1, unresolved: true },
       { text: "hi from ", depth: 2, source: "condition" },
       { text: "{missing}", depth: 3, source: "missing", unresolved: true },
@@ -152,7 +155,7 @@ describe("applyOverrides", () => {
 
     expect(segment.type).toBe(CommandSegmentType.UNRESOLVED);
     expect(segment.text).toBe("{|IF(hi from my app; x; y)}");
-    expect(segment.spans).toEqual([
+    expect(nesting(segment.spans)).toEqual([
       { text: "{|IF(", depth: 1, unresolved: true },
       { text: "hi from ", depth: 2, source: "condition" },
       { text: "my app", depth: 3, source: "missing" },

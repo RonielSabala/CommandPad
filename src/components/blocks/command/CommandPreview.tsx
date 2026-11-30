@@ -13,7 +13,7 @@ import {
   CommandSegmentType,
   TooltipVariant,
 } from "@/common/enums";
-import type { CommandSegment } from "@/common/types";
+import type { CommandSegment, ResolvedSpan } from "@/common/types";
 import { ClampToggle } from "@/components/common/codeEditor/ClampToggle";
 import { useDomScrollTarget } from "@/components/common/scrollTarget";
 import { StickyScrollbar } from "@/components/common/StickyScrollbar";
@@ -36,6 +36,7 @@ import {
   resolveCommandText,
   resolveCommandToString,
   resolvedSegmentKeys,
+  sourcePath,
   unresolvedSegmentParts,
   type BlankFill,
   type VariableMap,
@@ -59,13 +60,13 @@ import { VariableSourceTooltip } from "./VariableSourceTooltip";
 const UNRESOLVED_SPAN_CLASS = "token-nesting-unresolved";
 
 /**
- * The tooltip props for a span written by `source` through `operations`, in the
- * `reference`-th reference, and which of that reference's unresolved spans
- * under `source` it is.
+ * The tooltip props for `span`, written by `source`, in the `reference`-th
+ * reference, and which of that reference's unresolved spans under `source` it
+ * is.
  */
 type SourceProps = (
   source: string | undefined,
-  operations: string | undefined,
+  span: Pick<ResolvedSpan, "operations" | "via">,
   reference?: number,
   occurrence?: number,
 ) => object;
@@ -145,7 +146,7 @@ function NestedText({
           `token-nesting-${span.depth}`,
           span.unresolved ? UNRESOLVED_SPAN_CLASS : "token-nesting-resolved",
         )}
-        props={sourceProps(source, span.operations, reference, occurrence)}
+        props={sourceProps(source, span, reference, occurrence)}
       />
     );
   });
@@ -168,8 +169,11 @@ function SpanSourceTooltip({
   const anchor = useLiveAnchor(tip.anchor);
   const source = anchor.getAttribute(DataAttr.TOOLTIP) ?? "";
   const operations = anchor.getAttribute(DataAttr.OPERATIONS) ?? undefined;
+  const via = anchor.getAttribute(DataAttr.SOURCE_VIA) ?? undefined;
   const reference = anchor.getAttribute(DataAttr.REFERENCE_INDEX);
   const occurrence = anchor.getAttribute(DataAttr.SOURCE_OCCURRENCE);
+
+  const path = useMemo(() => sourcePath(source, via), [source, via]);
   const resolved = !anchor.classList.contains(UNRESOLVED_SPAN_CLASS);
 
   // Picking among several candidates resolves the reference again
@@ -192,6 +196,7 @@ function SpanSourceTooltip({
   return (
     <VariableSourceTooltip
       source={source}
+      path={path}
       operations={operations}
       resolved={resolved}
       tip={tip}
@@ -250,13 +255,14 @@ export const CommandPreview = memo(function CommandPreview({
   const sourceTip = useRichTooltip();
   const sourceTipProps = sourceTip.props;
   const sourceProps = useCallback<SourceProps>(
-    (source, operations, reference, occurrence) =>
+    (source, { operations, via }, reference, occurrence) =>
       source
         ? {
             ...tooltip(source, TooltipVariant.CODE),
             ...sourceTipProps,
             [DataAttr.REFERENCE_INDEX]: reference,
             [DataAttr.OPERATIONS]: operations,
+            [DataAttr.SOURCE_VIA]: via,
             [DataAttr.SOURCE_OCCURRENCE]: occurrence,
           }
         : tooltip(operations, TooltipVariant.CODE),

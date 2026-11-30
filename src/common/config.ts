@@ -247,8 +247,9 @@ export const RunbookBlockConfig = {
 export const ReferenceConfig = {
   MAX_TEMPLATE_DEPTH: 10,
   MAX_NESTING_DEPTH: 3,
-  /** Joins the blanks in a span's `fill` chain. */
-  FILL_SEPARATOR: "",
+  SHOWN_PATH_SEPARATOR: "/",
+  /** Joins the sources in a span's `via` chain. */
+  CHAIN_SEPARATOR: "",
 } as const;
 
 export const BlankFillConfig = {

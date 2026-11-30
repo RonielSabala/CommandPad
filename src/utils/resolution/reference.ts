@@ -111,7 +111,7 @@ function resolveChunk(
       fullyResolved = false;
     }
 
-    spans.push(...nestSpans(reference.spans));
+    spans.push(...nestSpans(reference.spans, reference.key));
   }
 
   const merged = mergeSpans(spans);
@@ -197,7 +197,7 @@ function failedBodySpans(
 
     spans.push(
       ...(shown
-        ? nestSpans(nested.spans)
+        ? nestSpans(nested.spans, nested.key)
         : unresolvedSpans(
             part.match.token,
             0,
@@ -255,7 +255,7 @@ function resolveFilledTemplate(
       fullyResolved = false;
     }
 
-    spans.push(...nestSpans(reference.spans));
+    spans.push(...nestSpans(reference.spans, reference.key));
   }
 
   const merged = mergeSpans(spans);
@@ -411,7 +411,7 @@ function resolveReferenceAt(
     const shown = !keepsBody
       ? produced.spans
       : value.text
-        ? nestSpans(flatSpans(keyText, key))
+        ? nestSpans(flatSpans(keyText, key), key)
         : unresolvedSpans(keyText, 1, key);
 
     return brokenChain(

@@ -510,6 +510,8 @@ export const es: Messages = {
     fillBlank: "Rellenar aquí",
     fillBlankTitle: (param) =>
       `Agrega '${param}=' a esta referencia en el comando y escribe ahí su valor.`,
+    pickSourceTitle: (key) =>
+      `Elige '${key}' para editarla o ir a su definición.`,
   },
   note: {
     styleLabel: {
@@ -1499,7 +1501,7 @@ Si algo sale mal, deshazlo en este orden:
       shadesDemoHint:
         "Aquí `HOST` se construye a partir de `SERVICE`, que a su vez se construye a partir de `NAME`, así que el comando resuelto luce los tres tonos a la vez:",
       shadesHover: (goToDefinition: string, edit: string, create: string) =>
-        `Cuando los tonos no bastan, pasa el cursor sobre cualquier fragmento resaltado de un comando resuelto: te dice la variable que lo escribió, en el espacio de trabajo su botón de flecha (**${goToDefinition}**) te lleva a esa variable en la vista de variables, y **${edit}** abre su clave y su valor ahí mismo en el tooltip, para cambiarlos sin salir del comando. Una referencia a una variable que todavía no existe ofrece **${create}** en su lugar, que la agrega y abre el mismo editor con su valor listo para escribir.`,
+        `Cuando los tonos no bastan, pasa el cursor sobre cualquier fragmento resaltado de un comando resuelto: te dice la variable que lo escribió, después de cada variable por la que pasó. Las acciones del tooltip trabajan sobre la subrayada, la última hasta que hagas clic en otra. En el espacio de trabajo su botón de flecha (**${goToDefinition}**) te lleva a esa variable en la vista de variables, y **${edit}** abre su clave y su valor ahí mismo en el tooltip, para cambiarlos sin salir del comando. Una referencia a una variable que todavía no existe ofrece **${create}** en su lugar, que la agrega y abre el mismo editor con su valor listo para escribir.`,
       shadesUnresolved:
         "Una referencia que no se resuelve se cuenta igual, en rojo en vez de verde: el resto del comando sigue resolviéndose y solo se marca la parte rota, a la profundidad en la que está. Así un vistazo también te dice qué tan hondo está el problema, no solo que lo hay.",
       shadesUnresolvedDemoHint:

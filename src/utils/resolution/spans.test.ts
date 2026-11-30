@@ -1,13 +1,19 @@
 import { ReferenceConfig } from "@/common/config";
 import type { ResolvedSpan } from "@/common/types";
-import { runbook } from "@/test";
+import { nesting, runbook } from "@/test";
 import { describe, expect, it } from "vitest";
 
-function spans(
+import { sourcePath } from "./params";
+
+function allSpans(
   book: ReturnType<typeof runbook>,
   command: string,
 ): ResolvedSpan[] {
   return book.segments(command).flatMap((segment) => segment.spans ?? []);
+}
+
+function spans(book: ReturnType<typeof runbook>, command: string) {
+  return nesting(allSpans(book, command));
 }
 
 describe("nesting depth", () => {
@@ -436,9 +442,13 @@ describe("nesting an unresolved reference", () => {
   });
 });
 
-describe("fill chains", () => {
-  const SEP = ReferenceConfig.FILL_SEPARATOR;
+describe("source paths", () => {
   const book = runbook({
+    NAME: "api",
+    SERVICE: "svc-{NAME}",
+    HOST: "{SERVICE}.example.com",
+    DEEP: "a-{HOST}-z",
+    LOUD: "{NAME|uppercase}",
     N: "x",
     D: "{;v}",
     X: "{;a}",
@@ -446,34 +456,59 @@ describe("fill chains", () => {
     TWICE: "{;y}{;y}",
   });
 
-  it("keeps holes two fills placed side by side apart", () => {
-    expect(spans(book, "{T;y={D};m={D}}")).toEqual([
-      { text: "{;v}", depth: 3, source: "D;v", unresolved: true, fill: "T;y" },
-      { text: "{;v}", depth: 3, source: "D;v", unresolved: true, fill: "T;m" },
+  /** Each span's text and path. */
+  function paths(command: string): [string, string[]][] {
+    return allSpans(book, command).map((span) => [
+      span.text,
+      sourcePath(span.source ?? "", span.via),
+    ]);
+  }
+
+  it("names every variable a span came through", () => {
+    expect(paths("{HOST}")).toEqual([
+      ["svc-", ["HOST", "SERVICE"]],
+      ["api", ["HOST", "SERVICE", "NAME"]],
+      [".example.com", ["HOST"]],
     ]);
   });
 
-  it("tells fills apart by every blank they went through", () => {
-    expect(
-      spans(book, "{T;y={X;a={D}};m={X;a={D}}}").map((span) => span.fill),
-    ).toEqual([`T;y${SEP}X;a`, `T;m${SEP}X;a`]);
+  it("keeps the whole path past the deepest level the palette colors", () => {
+    expect(paths("{DEEP}")[2]).toEqual([
+      "api",
+      ["DEEP", "HOST", "SERVICE", "NAME"],
+    ]);
+  });
+
+  it("names a variable that an operation read inside another", () => {
+    expect(paths("{LOUD}")).toEqual([["API", ["LOUD", "NAME"]]]);
+  });
+
+  it("names a blank once, under its own key", () => {
+    expect(paths("{D}")).toEqual([["{;v}", ["D;v"]]]);
+  });
+
+  it("keeps holes two fills placed side by side apart", () => {
+    expect(paths("{T;y={D};m={D}}")).toEqual([
+      ["{;v}", ["T;y", "D;v"]],
+      ["{;v}", ["T;m", "D;v"]],
+    ]);
+  });
+
+  it("goes through every blank a fill went through", () => {
+    expect(paths("{T;y={X;a={D}};m={X;a={D}}}")).toEqual([
+      ["{;v}", ["T;y", "X;a", "D;v"]],
+      ["{;v}", ["T;m", "X;a", "D;v"]],
+    ]);
   });
 
   it("joins what one fill placed twice", () => {
-    expect(spans(book, "{TWICE;y={D}}")).toEqual([
-      {
-        text: "{;v}{;v}",
-        depth: 3,
-        source: "D;v",
-        unresolved: true,
-        fill: "TWICE;y",
-      },
-    ]);
+    expect(paths("{TWICE;y={D}}")).toEqual([["{;v}{;v}", ["TWICE;y", "D;v"]]]);
   });
 
-  it("joins resolved text two fills placed side by side", () => {
-    expect(spans(book, "{T;y={N};m={N}}")).toEqual([
-      { text: "xx", depth: 3, source: "N" },
+  it("keeps text two fills placed side by side apart", () => {
+    expect(paths("{T;y={N};m={N}}")).toEqual([
+      ["x", ["T;y", "N"]],
+      ["x", ["T;m", "N"]],
     ]);
   });
 });

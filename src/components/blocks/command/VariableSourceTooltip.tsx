@@ -1,3 +1,4 @@
+import { ReferenceConfig } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
 import { ButtonType } from "@/common/constants/dom";
 import { AppMode, RevealTone } from "@/common/enums";
@@ -14,7 +15,13 @@ import { getActiveTab, useStore, useStoreActions } from "@/store/store";
 import { getVariableKey, sourceKey, sourceParam } from "@/utils/resolution";
 import { displayLabel } from "@/utils/runbook";
 import { classNames } from "@/utils/string";
-import { startTransition, Suspense, useContext, useState } from "react";
+import {
+  Fragment,
+  startTransition,
+  Suspense,
+  useContext,
+  useState,
+} from "react";
 import { BoxArrowUpRight } from "react-bootstrap-icons";
 
 import { EmbedScopeContext } from "../runbook/embedContext";
@@ -22,6 +29,8 @@ import "./VariableSourceTooltip.css";
 
 interface Props {
   source: string;
+  /** The sources the span came through. */
+  path: readonly string[];
   operations?: string;
   resolved: boolean;
   tip: RichTooltipControls;
@@ -31,6 +40,7 @@ interface Props {
 
 export function VariableSourceTooltip({
   source,
+  path,
   operations,
   resolved,
   tip,
@@ -43,6 +53,14 @@ export function VariableSourceTooltip({
   const { revealVariable, revealEmbeddedVariable, defineVariable } =
     useStoreActions();
 
+  // The source the actions act on
+  const [picked, setPicked] = useState<{
+    path: readonly string[];
+    at: number;
+  }>();
+  const pickedAt = picked?.path === path ? picked.at : path.length - 1;
+  const pickedKey = sourceKey(path[pickedAt] ?? source);
+
   // Pinned while editing
   const [editingId, setEditingId] = useState<string>();
   const editedId = tip.pinned ? editingId : undefined;
@@ -50,10 +68,10 @@ export function VariableSourceTooltip({
     const variables = embed ? undefined : getActiveTab(state)?.variables;
     return editedId
       ? variables?.find((v) => v.id === editedId)
-      : variables?.find((v) => getVariableKey(v) === sourceKey(source));
+      : variables?.find((v) => getVariableKey(v) === pickedKey);
   });
 
-  const key = hostVariable ? getVariableKey(hostVariable) : sourceKey(source);
+  const key = hostVariable ? getVariableKey(hostVariable) : pickedKey;
   const defined = embed
     ? embed.variables.some((v) => getVariableKey(v) === key)
     : !!hostVariable;
@@ -124,8 +142,44 @@ export function VariableSourceTooltip({
         <LazyVariableTooltipEditor variableId={editedId} header={goToText} />
       ) : (
         <div className="variable-source-tooltip">
-          <span>
-            <VariableSourceName source={source} operations={operations} />
+          <span className="variable-source-path">
+            {path.map((link, i) => {
+              const name = (
+                <span className="variable-source-name">
+                  <VariableSourceName
+                    source={link}
+                    operations={i === path.length - 1 ? operations : undefined}
+                  />
+                </span>
+              );
+
+              return (
+                <Fragment key={i}>
+                  {i > 0 && (
+                    <span className="variable-source-separator">
+                      {ReferenceConfig.SHOWN_PATH_SEPARATOR}
+                    </span>
+                  )}
+
+                  {path.length === 1 ? (
+                    name
+                  ) : (
+                    <button
+                      type={ButtonType.BUTTON}
+                      className={classNames(
+                        "variable-source-link",
+                        i === pickedAt && CssClass.IS_SELECTED,
+                      )}
+                      aria-pressed={i === pickedAt}
+                      title={t.command.pickSourceTitle(sourceKey(link))}
+                      onClick={() => setPicked({ path, at: i })}
+                    >
+                      {name}
+                    </button>
+                  )}
+                </Fragment>
+              );
+            })}
           </span>
 
           {onFill && !readMode && (

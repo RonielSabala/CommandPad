@@ -1,3 +1,4 @@
+import { ReferenceConfig } from "@/common/config";
 import { ESCAPE_CHAR } from "@/common/regex";
 import type { ResolvedSpan } from "@/common/types";
 import { VariableSyntax } from "@/common/variableSyntax";
@@ -5,6 +6,7 @@ import { VariableSyntax } from "@/common/variableSyntax";
 import { applyOperations } from "./operations";
 import type { OperationChunk, OperationContext } from "./operations/types";
 import {
+  chainVia,
   flatSpans,
   mergeSpans,
   placeSpans,
@@ -111,6 +113,19 @@ export function sourceParam(source: string): string | undefined {
     : source.slice(separator + VariableSyntax.PARAM_SEPARATOR.length);
 }
 
+/** The sources a span came through. */
+export function sourcePath(source: string, via: string | undefined): string[] {
+  const links =
+    via === undefined
+      ? [source]
+      : [...via.split(ReferenceConfig.CHAIN_SEPARATOR), source];
+
+  return links.filter((link, i) => {
+    const next = links[i + 1];
+    return next === undefined || (next !== link && sourceKey(next) !== link);
+  });
+}
+
 /** The keys other than `owner` whose text reached any of `inputs`. */
 export function derivedKeys(
   owner: string | undefined,
@@ -155,12 +170,13 @@ function derivedBlankSpan(
   text: string,
   depth: number,
   source: string | undefined,
+  via: string | undefined,
   blank: TemplateBlank,
   value: readonly ResolvedSpan[] | undefined,
   chain: readonly ResolvedSpan[],
 ): ResolvedSpan {
   const owner = source && sourceKey(source);
-  const span: ResolvedSpan = { text, depth, source };
+  const span: ResolvedSpan = { text, depth, source, via };
 
   if (derivedKeys(owner, chain).length === 0) {
     span.operations = blank.operations
@@ -357,10 +373,11 @@ function fillBlanks(
       continue;
     }
 
-    // How deep the blank sits and which variable declares it
+    // How deep the blank sits, what it came through and which variable declares it
     const wrote = spanAt(spans, start);
     const source = blankSource(wrote?.source ?? scope.context.key, blank.name);
     const depth = (wrote?.depth ?? 0) + 1;
+    const via = wrote?.depth ? chainVia(wrote.via, wrote.source) : undefined;
 
     const value = foreign ? undefined : blankValue(blank.name, scope);
     const applied =
@@ -374,7 +391,7 @@ function fillBlanks(
       text += raw;
       pieces.push(
         ...(scope.final
-          ? unresolvedSpans(raw, depth, source)
+          ? unresolvedSpans(raw, depth, source, via)
           : sliceSpans(spans, start, end)),
       );
 
@@ -390,12 +407,13 @@ function fillBlanks(
 
     pieces.push(
       ...(produced
-        ? placeSpans(produced, depth, source)
+        ? placeSpans(produced, depth, source, via)
         : [
             derivedBlankSpan(
               applied.text,
               depth,
               source,
+              via,
               blank,
               value?.spans,
               sliceSpans(

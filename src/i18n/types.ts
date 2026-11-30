@@ -410,6 +410,7 @@ export interface Messages {
     editValueTitle: (key: string) => string;
     fillBlank: string;
     fillBlankTitle: (param: string) => string;
+    pickSourceTitle: (key: string) => string;
   };
   note: {
     styleLabel: Record<NoteStyle, string>;

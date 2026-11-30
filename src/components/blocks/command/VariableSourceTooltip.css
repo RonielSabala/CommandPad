@@ -32,3 +32,47 @@
   border-left: var(--border-standard);
   pointer-events: none;
 }
+
+/* Variable source path */
+
+.variable-source-path {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.variable-source-name {
+  overflow-wrap: anywhere;
+}
+
+.variable-source-path > .variable-source-separator {
+  cursor: default;
+}
+
+.variable-source-path > * {
+  min-width: 0;
+}
+
+/* Source link */
+
+.variable-source-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  text-underline-offset: var(--space-1);
+}
+
+.variable-source-link:hover {
+  text-decoration: underline dotted var(--space-1);
+}
+
+.variable-source-link.is-selected {
+  text-decoration: underline;
+}

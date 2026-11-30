@@ -208,18 +208,18 @@ function hoveredCandidate(
     return span.source === source ? -1 : bySource.get(span.source);
   };
 
-  /** `fill` as the preview spells it, every candidate's blank under `key`. */
-  const unaliasFill = (fill: string | undefined): string | undefined =>
-    fill?.includes(aliasStart)
-      ? fill
-          .split(ReferenceConfig.FILL_SEPARATOR)
-          .map((blank) =>
-            blank.startsWith(aliasStart)
-              ? key + blank.slice(sourceKey(blank).length)
-              : blank,
+  /** `via` as the preview spells it, every candidate under `key`. */
+  const unaliasVia = (via: string | undefined): string | undefined =>
+    via?.includes(aliasStart)
+      ? via
+          .split(ReferenceConfig.CHAIN_SEPARATOR)
+          .map((link) =>
+            link.startsWith(aliasStart)
+              ? key + link.slice(sourceKey(link).length)
+              : link,
           )
-          .join(ReferenceConfig.FILL_SEPARATOR)
-      : fill;
+          .join(ReferenceConfig.CHAIN_SEPARATOR)
+      : via;
 
   // Neighbors that differed only by alias are one shown span
   const shown: Set<number>[] = [];
@@ -235,7 +235,7 @@ function hoveredCandidate(
       continue;
     }
 
-    const unaliased = { ...span, source, fill: unaliasFill(span.fill) };
+    const unaliased = { ...span, source, via: unaliasVia(span.via) };
 
     if (last && spansJoin(last, unaliased)) {
       shown[shown.length - 1].add(i);
