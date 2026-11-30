@@ -16,14 +16,14 @@
   gap: var(--space-1);
 }
 
-/* A divider left of every action. */
+/* A divider left of every action, which is everything after the path. */
 
-.variable-source-tooltip > * + .tooltip-link {
+.variable-source-tooltip > * + * {
   position: relative;
   margin-left: calc(var(--source-tooltip-divided) - var(--source-tooltip-gap));
 }
 
-.variable-source-tooltip > * + .tooltip-link::before {
+.variable-source-tooltip > * + *::before {
   content: "";
   position: absolute;
   top: 15%;
