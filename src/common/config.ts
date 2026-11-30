@@ -281,6 +281,7 @@ export const TooltipConfig = {
   GAP: 8,
   VIEWPORT_MARGIN: 8,
   ARROW_INSET: 14,
+  MAX_TITLE_NAME_CHARS: 32,
 } as const;
 
 export const InfoConfig = {

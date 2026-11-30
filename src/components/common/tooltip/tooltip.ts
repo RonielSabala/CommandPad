@@ -1,7 +1,8 @@
+import { TooltipConfig } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
 import { DataAttr } from "@/common/constants/dom";
 import { TooltipVariant } from "@/common/enums";
-import { classNames } from "@/utils/string";
+import { abbreviate, classNames } from "@/utils/string";
 
 const TOOLTIP_SELECTOR = `[${DataAttr.TOOLTIP}], [${DataAttr.TOOLTIP_RICH}]`;
 
@@ -11,6 +12,11 @@ export const PLAIN_TOOLTIP_LINK = classNames(
   CssClass.TOOLTIP_LINK,
   "tooltip-link-plain",
 );
+
+/** A name as a rich tooltip button's native title spells it. */
+export function titleName(name: string): string {
+  return abbreviate(name, TooltipConfig.MAX_TITLE_NAME_CHARS);
+}
 
 /** The props that give an element a tooltip. */
 export function tooltip(

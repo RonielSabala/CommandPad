@@ -12,7 +12,10 @@ import { VariableSyntax } from "@/common/variableSyntax";
 import { FramedSection } from "@/components/common/FramedSection";
 import { BlockLinks } from "@/components/common/tooltip/BlockLinks";
 import type { RichTooltipControls } from "@/components/common/tooltip/richTooltip";
-import { PLAIN_TOOLTIP_LINK } from "@/components/common/tooltip/tooltip";
+import {
+  PLAIN_TOOLTIP_LINK,
+  titleName,
+} from "@/components/common/tooltip/tooltip";
 import { VariableSourceName } from "@/components/common/VariableSourceName";
 import {
   LazyVariableTooltipEditor,
@@ -215,7 +218,7 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
           <button
             type={ButtonType.BUTTON}
             className={PLAIN_TOOLTIP_LINK}
-            title={t.tabs.defineVariableTitle(key)}
+            title={t.tabs.defineVariableTitle(titleName(key))}
             onPointerEnter={preloadVariableTooltipEditor}
             onFocus={preloadVariableTooltipEditor}
             onClick={() => {
@@ -247,8 +250,8 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
               className={PLAIN_TOOLTIP_LINK}
               title={
                 readMode
-                  ? t.command.editValueTitle(key)
-                  : t.command.editVariableTitle(key)
+                  ? t.command.editValueTitle(titleName(key))
+                  : t.command.editVariableTitle(titleName(key))
               }
               onPointerEnter={preloadVariableTooltipEditor}
               onFocus={preloadVariableTooltipEditor}
@@ -261,7 +264,7 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
             type={ButtonType.BUTTON}
             className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
             aria-label={t.command.goToDefinition}
-            title={t.command.goToDefinitionTitle(key)}
+            title={t.command.goToDefinitionTitle(titleName(key))}
             onClick={() => goToVariable(variableId)}
           >
             <BoxArrowUpRight className={CssClass.ICON_SM} />
@@ -287,7 +290,7 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
             <button
               type={ButtonType.BUTTON}
               className={PLAIN_TOOLTIP_LINK}
-              title={t.command.goToDefinitionTitle(edited.key)}
+              title={t.command.goToDefinitionTitle(titleName(edited.key))}
               onClick={() => goToVariable(edited.id)}
             >
               {t.command.goToDefinition}

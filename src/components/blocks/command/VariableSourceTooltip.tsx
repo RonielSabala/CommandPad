@@ -3,7 +3,10 @@ import { CssClass } from "@/common/constants/css";
 import { ButtonType } from "@/common/constants/dom";
 import { AppMode, RevealTone } from "@/common/enums";
 import type { RichTooltipControls } from "@/components/common/tooltip/richTooltip";
-import { PLAIN_TOOLTIP_LINK } from "@/components/common/tooltip/tooltip";
+import {
+  PLAIN_TOOLTIP_LINK,
+  titleName,
+} from "@/components/common/tooltip/tooltip";
 import { VariableSourceName } from "@/components/common/VariableSourceName";
 import {
   LazyVariableTooltipEditor,
@@ -81,12 +84,14 @@ export function VariableSourceTooltip({
 
   const title = embed
     ? t.command.goToEmbeddedDefinitionTitle(
-        key,
-        embed.source.local
-          ? displayLabel(embed.source.local.label, t)
-          : embed.source.cloud.path,
+        titleName(key),
+        titleName(
+          embed.source.local
+            ? displayLabel(embed.source.local.label, t)
+            : embed.source.cloud.path,
+        ),
       )
-    : t.command.goToDefinitionTitle(key);
+    : t.command.goToDefinitionTitle(titleName(key));
 
   const goToDefinition = () => {
     const tone = resolved ? RevealTone.RESOLVED : RevealTone.UNRESOLVED;
@@ -176,7 +181,9 @@ export function VariableSourceTooltip({
                         i === pickedAt && CssClass.IS_SELECTED,
                       )}
                       aria-pressed={i === pickedAt}
-                      title={t.command.pickSourceTitle(sourceKey(link))}
+                      title={t.command.pickSourceTitle(
+                        titleName(sourceKey(link)),
+                      )}
                       onClick={() => setPicked({ path, at: i })}
                     >
                       {name}
@@ -191,7 +198,9 @@ export function VariableSourceTooltip({
             <button
               type={ButtonType.BUTTON}
               className={PLAIN_TOOLTIP_LINK}
-              title={t.command.fillBlankTitle(sourceParam(source) ?? "")}
+              title={t.command.fillBlankTitle(
+                titleName(sourceParam(source) ?? ""),
+              )}
               onClick={() => {
                 tip.hide();
                 onFill();
@@ -207,8 +216,8 @@ export function VariableSourceTooltip({
               className={PLAIN_TOOLTIP_LINK}
               title={
                 readMode
-                  ? t.command.editValueTitle(key)
-                  : t.command.editVariableTitle(key)
+                  ? t.command.editValueTitle(titleName(key))
+                  : t.command.editVariableTitle(titleName(key))
               }
               onPointerEnter={preloadVariableTooltipEditor}
               onFocus={preloadVariableTooltipEditor}
@@ -222,7 +231,7 @@ export function VariableSourceTooltip({
             <button
               type={ButtonType.BUTTON}
               className={PLAIN_TOOLTIP_LINK}
-              title={t.tabs.defineVariableTitle(key)}
+              title={t.tabs.defineVariableTitle(titleName(key))}
               onPointerEnter={preloadVariableTooltipEditor}
               onFocus={preloadVariableTooltipEditor}
               onClick={create}
