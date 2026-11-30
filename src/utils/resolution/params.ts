@@ -16,6 +16,7 @@ import {
   trimSpans,
   unresolvedSpans,
 } from "./spans";
+import type { ReferenceBodyChunk } from "./token";
 import { scanBraces, splitReferenceBody } from "./token";
 import type { ResolvedValue } from "./types";
 
@@ -111,6 +112,22 @@ export function sourceParam(source: string): string | undefined {
   return separator === -1
     ? undefined
     : source.slice(separator + VariableSyntax.PARAM_SEPARATOR.length);
+}
+
+/** The blank a param chunk names. */
+export function paramChunkName(chunk: string): string {
+  const at = chunk.indexOf(VariableSyntax.PARAM_ASSIGNMENT);
+  return (at === -1 ? chunk : chunk.slice(0, at)).trim();
+}
+
+/** The blanks the param chunks among a reference's `chunks` name. */
+export function namedParams(chunks: readonly ReferenceBodyChunk[]): string[] {
+  return chunks.flatMap(({ separator, text }) => {
+    const name =
+      separator === VariableSyntax.PARAM_SEPARATOR && paramChunkName(text);
+
+    return name ? [name] : [];
+  });
 }
 
 /** The sources a span came through. */

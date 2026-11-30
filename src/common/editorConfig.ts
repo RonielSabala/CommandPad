@@ -266,7 +266,7 @@ export const MonacoSuggest = {
 export const VariableCompletionConfig = {
   /** The snippet parks the caret inside a call's parentheses. */
   SNIPPET_CARET: "$0",
-  /** How far back a reference laid out over several lines is read. */
+  /** How far a reference laid out over several lines is read on each side of the caret. */
   MAX_REFERENCE_LINES: 20,
   /** How much of a runbook's name a suggestion shows. */
   MAX_ORIGIN_LENGTH: 16,

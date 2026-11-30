@@ -1,7 +1,8 @@
 import { checkResolution, checkValues, partial } from "@/test";
 import { describe, expect, it } from "vitest";
 
-import { getTemplateParamNames } from "./params";
+import { getTemplateParamNames, namedParams } from "./params";
+import { splitReferenceBody } from "./token";
 
 checkResolution("filling a template blank", {
   variables: {
@@ -186,5 +187,25 @@ describe("getTemplateParamNames", () => {
 
   it("ignores a brace group that is not a blank", () => {
     expect(getTemplateParamNames("awk '{;a;b}'")).toEqual([]);
+  });
+});
+
+describe("namedParams", () => {
+  const named = (raw: string) => namedParams(splitReferenceBody(raw));
+
+  it("names every blank a param chunk writes, filled or not", () => {
+    expect(named("HOST;env=prod; region ;zone=")).toEqual([
+      "env",
+      "region",
+      "zone",
+    ]);
+  });
+
+  it("reads past operations and inside no nested reference", () => {
+    expect(named("HOST;a={X;b=1}|uppercase;c=2")).toEqual(["a", "c"]);
+  });
+
+  it("skips a chunk that names nothing", () => {
+    expect(named("HOST;;=x")).toEqual([]);
   });
 });

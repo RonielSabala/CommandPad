@@ -10,6 +10,7 @@ import {
   escapeBraces,
   getTokenKey,
   openReferenceAt,
+  referenceEndAt,
   scanReferences,
   splitReferenceBody,
 } from "./token";
@@ -127,6 +128,24 @@ describe("openReferenceAt", () => {
     expect(
       openReferenceAt(String.raw`\{US`, 4, ReferenceSurface.COMMAND),
     ).toBeNull();
+  });
+});
+
+describe("referenceEndAt", () => {
+  it("returns where the reference closes", () => {
+    expect(referenceEndAt("ssh {US} x", 4)).toBe(8);
+  });
+
+  it("skips the references nested inside it", () => {
+    expect(referenceEndAt("{A;b={C}} x", 0)).toBe(9);
+  });
+
+  it("pairs an escaped brace inside it", () => {
+    expect(referenceEndAt(String.raw`{A;b=\{x}}`, 0)).toBe(10);
+  });
+
+  it("is null while the reference is still open", () => {
+    expect(referenceEndAt("{A;b={C}", 0)).toBeNull();
   });
 });
 

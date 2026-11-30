@@ -4,7 +4,7 @@ import type { ResolvedSpan } from "@/common/types";
 import { VariableSyntax } from "@/common/variableSyntax";
 
 import { resolveCommandText } from "./command";
-import { sourceKey, sourceParam } from "./params";
+import { paramChunkName, sourceKey, sourceParam } from "./params";
 import { maskSpans } from "./segments";
 import { spansJoin } from "./spans";
 import {
@@ -106,14 +106,11 @@ function referenceFills(
       continue;
     }
 
-    const assignment = chunkText.indexOf(VariableSyntax.PARAM_ASSIGNMENT);
-    const written =
-      assignment === -1 ? chunkText : chunkText.slice(0, assignment);
-
-    if (own !== undefined || written.trim() !== name) {
+    if (own !== undefined || paramChunkName(chunkText) !== name) {
       continue;
     }
 
+    const assignment = chunkText.indexOf(VariableSyntax.PARAM_ASSIGNMENT);
     const value =
       assignment === -1
         ? ""

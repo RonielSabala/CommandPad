@@ -31,6 +31,7 @@ export {
 export {
   chainOperations,
   getTemplateParamNames,
+  namedParams,
   sourceKey,
   sourceParam,
   sourcePath
@@ -57,9 +58,14 @@ export {
   escapeBraces,
   getTokenKey,
   openReferenceAt,
+  referenceEndAt,
   splitReferenceBody
 } from "./token";
-export type { OpenReference, ReferenceMatch } from "./token";
+export type {
+  OpenReference,
+  ReferenceBodyChunk,
+  ReferenceMatch
+} from "./token";
 export type {
   ResolvedValue,
   VariableLookup,

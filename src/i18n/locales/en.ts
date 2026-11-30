@@ -1488,7 +1488,7 @@ If something goes wrong, undo it in this order:
       unfilled: (fillBlank: string) =>
         `A blank nobody fills stays on screen exactly as you wrote it, marked in red, and the rest of the value still resolves around it. Delete \`;name=commandpad\` from the command above to see at a glance the missing part. Hovering over a red blank offers **${fillBlank}**, which writes \`;name=\` into the reference that left it empty, with the caret ready for the value.`,
       multiple:
-        "A value can have several blanks. Give each one a different name, then fill them all in the same command, separated by semicolons:",
+        "A value can have several blanks. Give each one a name, then fill them all in the same command, separated by semicolons.",
       nested:
         "A blank can even be filled with another variable. That way the same value can fill a blank in one command and be used on its own in another:",
       chained:
