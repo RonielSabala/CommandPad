@@ -58,15 +58,29 @@ checkResolution("a blank carries operations of its own", {
   ],
 });
 
+checkResolution("a blank's operation never reads a fill that holds a failure", {
+  variables: {
+    SHOUT: "x{;p|uppercase}y",
+    HALF: "cp {missing}",
+    TWO: "{;a}/{;p|uppercase}",
+  },
+  cases: [
+    ["{SHOUT;p={HALF}}", partial("x{cp {missing}|uppercase}y")],
+    ["{TWO;a=z;p={HALF}}", partial("z/{cp {missing}|uppercase}")],
+  ],
+});
+
 checkResolution("filling a blank resolves what the fill produced", {
   variables: {
     TARGET: "projects/{;name}/src",
     OUTER: "{TARGET;name={;b_param}}",
     ESCAPED: String.raw`\{TARGET;name={;b_param}}`,
+    HALF: "cp {missing}",
   },
   cases: [
     ["{OUTER;b_param=test}", "projects/test/src"],
     ["{ESCAPED;b_param=test}", "{TARGET;name=test}"],
+    ["{TARGET;name={HALF}}", partial("projects/cp {missing}/src")],
   ],
 });
 

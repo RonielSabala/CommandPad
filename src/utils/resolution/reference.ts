@@ -5,6 +5,7 @@ import { VariableSyntax } from "@/common/variableSyntax";
 
 import type { OperationChunk } from "./operations";
 import { applyOperations } from "./operations";
+import type { ResolvedTemplate } from "./params";
 import { applyTemplateParams, derivedKeys, parseParam } from "./params";
 import {
   flatSpans,
@@ -12,6 +13,7 @@ import {
   literalGroupSpans,
   mergeSpans,
   nestSpans,
+  sliceSpans,
   spansText,
   unresolvedSpans,
 } from "./spans";
@@ -19,9 +21,9 @@ import type { ReferenceBodyChunk } from "./token";
 import {
   escapeLiteralBraceSpans,
   literalBraceSpans,
+  scanBraces,
   splitReferenceBody,
   splitReferenceParts,
-  splitTemplateParts,
   unescapeBraceSpans,
   unescapeBraces,
 } from "./token";
@@ -211,10 +213,12 @@ function failedBodySpans(
 
 /**
  * Resolves the references a filled template produced, so a value that is itself
- * a template resolves rather than being emitted as literal text.
+ * a template resolves rather than being emitted as literal text. Only a brace
+ * group a fill reached can spell a new reference, and one that already failed
+ * fails the same again.
  */
 function resolveFilledTemplate(
-  template: ResolvedValue,
+  template: ResolvedTemplate,
   context: ReferenceContext,
   key: string,
   refilling: readonly string[],
@@ -231,16 +235,39 @@ function resolveFilledTemplate(
   const inner = [...refilling, key];
   const spans: ResolvedSpan[] = [];
   let fullyResolved = true;
+  let lastEnd = 0;
 
-  for (const part of splitTemplateParts(template.text)) {
-    if (!part.match) {
-      spans.push(...flatSpans(part.text, source));
+  // The text from `start` to `end` as it is
+  const keep = (start: number, end: number): void => {
+    spans.push(
+      ...literalBraceSpans({
+        text: template.text.slice(start, end),
+        spans: sliceSpans(template.spans, start, end),
+      }).spans,
+    );
+  };
+
+  for (const match of scanBraces(template.text, true)) {
+    keep(lastEnd, match.start);
+    lastEnd = match.end;
+
+    const reached = template.fills.some(
+      (fill) => fill.start < match.end && fill.end > match.start,
+    );
+
+    if (
+      !reached ||
+      sliceSpans(template.spans, match.start, match.end).every(
+        (span) => span.unresolved,
+      )
+    ) {
+      keep(match.start, match.end);
       continue;
     }
 
     const reference = resolveReferenceAt(
-      part.match.token,
-      part.match.raw,
+      match.token,
+      match.raw,
       context,
       inner,
     );
@@ -258,6 +285,7 @@ function resolveFilledTemplate(
     spans.push(...nestSpans(reference.spans, reference.key));
   }
 
+  keep(lastEnd, template.text.length);
   const merged = mergeSpans(spans);
   const text = spansText(merged);
 
@@ -352,9 +380,10 @@ function resolveReferenceAt(
   });
 
   // A refill drops the backslashes it carries on its way through
-  const output = template.filled
-    ? resolveFilledTemplate(template, context, key, refilling)
-    : unescapeBraceSpans(template, context.surface);
+  const output =
+    template.fills.length > 0
+      ? resolveFilledTemplate(template, context, key, refilling)
+      : unescapeBraceSpans(template, context.surface);
 
   // A chain that broke shows `shown` in place of what precedes `restStart
   const brokenChain = (

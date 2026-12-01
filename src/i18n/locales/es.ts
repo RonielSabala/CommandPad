@@ -1664,7 +1664,7 @@ Si algo sale mal, deshazlo en este orden:
     },
     transformedPlaceholders: {
       intro:
-        "El hueco de un marcador parametrizado puede transformar lo que lo rellena, igual que hace el propio valor de una variable. Una operación puede ir justo después del nombre del hueco, `{;nombre|operación}`, y lo que rellene el hueco se reescribe al entrar, antes de llegar siquiera al comando.",
+        "El hueco de un marcador parametrizado puede transformar lo que lo rellena, igual que hace el propio valor de una variable. Una operación puede ir justo después del nombre del hueco, `{;nombre|operación}`, y lo que rellene el hueco se reescribe al entrar, antes de llegar siquiera al comando. Igual que las operaciones de una referencia, nunca leen un relleno que contenga una referencia sin resolver.",
       demoHint:
         "Esto funciona con todas las operaciones de las secciones anteriores.",
     },

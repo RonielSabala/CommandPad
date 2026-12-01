@@ -8,6 +8,7 @@ import type { OperationChunk, OperationContext } from "./operations/types";
 import {
   chainVia,
   flatSpans,
+  hasUnresolvedSpans,
   mergeSpans,
   placeSpans,
   sliceSpans,
@@ -34,11 +35,16 @@ interface TemplateBlank {
   operationsAt: number;
 }
 
-interface ResolvedTemplate {
+interface FilledRange {
+  start: number;
+  end: number;
+}
+
+export interface ResolvedTemplate {
   text: string;
   fullyResolved: boolean;
-  /** Whether a blank was actually filled. */
-  filled: boolean;
+  /** The text each blank actually filled wrote, in order. */
+  fills: FilledRange[];
   spans: ResolvedSpan[];
 }
 
@@ -209,6 +215,26 @@ function derivedBlankSpan(
   return span;
 }
 
+/**
+ * The spans of `[start, end)` of a blank shown as written, `own` being the
+ * level of the template text it sits in.
+ */
+function writtenBlankSpans(
+  spans: readonly ResolvedSpan[],
+  start: number,
+  end: number,
+  own: number,
+  depth: number,
+  source: string | undefined,
+  via: string | undefined,
+): ResolvedSpan[] {
+  return sliceSpans(spans, start, end).flatMap((span) =>
+    span.depth === own && !span.unresolved
+      ? unresolvedSpans(span.text, depth, source, via)
+      : [span],
+  );
+}
+
 /** Every blank opens with this. */
 const BLANK_OPEN = `${VariableSyntax.BRACE_OPEN}${VariableSyntax.PARAM_SEPARATOR}`;
 
@@ -367,13 +393,13 @@ function fillBlanks(
     return {
       text: template,
       fullyResolved: true,
-      filled: false,
+      fills: [],
       spans: [...spans],
     };
   }
 
   let fullyResolved = true;
-  let filled = false;
+  const fills: FilledRange[] = [];
   let text = "";
   let lastEnd = 0;
   const pieces: ResolvedSpan[] = [];
@@ -397,25 +423,52 @@ function fillBlanks(
     const via = wrote?.depth ? chainVia(wrote.via, wrote.source) : undefined;
 
     const value = foreign ? undefined : blankValue(blank.name, scope);
+    const chainStart = bodyStart + blank.operationsAt;
+    const written = (from: number) =>
+      writtenBlankSpans(
+        spans,
+        from,
+        end,
+        wrote?.depth ?? 0,
+        depth,
+        source,
+        via,
+      );
+
+    // An operation never reads a fill that holds something unresolved
+    if (
+      value &&
+      blank.operations.length > 0 &&
+      hasUnresolvedSpans(value.spans)
+    ) {
+      fullyResolved = false;
+      text += VariableSyntax.BRACE_OPEN + value.text;
+      text += template.slice(chainStart, end);
+      pieces.push(
+        ...unresolvedSpans(VariableSyntax.BRACE_OPEN, depth, source, via),
+        ...placeSpans(value.spans, depth, source, via),
+        ...written(chainStart),
+      );
+
+      continue;
+    }
+
     const applied =
       value === undefined
         ? null
         : applyOperations(value.text, blank.operations, scope.context);
 
     if (!applied?.ok) {
-      const raw = template.slice(start, end);
       fullyResolved = false;
-      text += raw;
+      text += template.slice(start, end);
       pieces.push(
-        ...(scope.final
-          ? unresolvedSpans(raw, depth, source, via)
-          : sliceSpans(spans, start, end)),
+        ...(scope.final ? written(start) : sliceSpans(spans, start, end)),
       );
 
       continue;
     }
 
-    filled = true;
+    fills.push({ start: text.length, end: text.length + applied.text.length });
     text += applied.text;
 
     // The filling text keeps its own nesting, unless an operation rewrote it
@@ -435,7 +488,7 @@ function fillBlanks(
               value?.spans,
               sliceSpans(
                 spans,
-                bodyStart + blank.operationsAt,
+                chainStart,
                 end - VariableSyntax.BRACE_CLOSE.length,
               ),
             ),
@@ -447,7 +500,7 @@ function fillBlanks(
   return {
     text: text + template.slice(lastEnd),
     fullyResolved,
-    filled,
+    fills,
     spans: mergeSpans(pieces),
   };
 }

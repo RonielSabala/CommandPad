@@ -454,6 +454,10 @@ describe("source paths", () => {
     X: "{;a}",
     T: "{;y}{;m}",
     TWICE: "{;y}{;y}",
+    HALF: "cp {MISSING}",
+    FOLDER: "~/{;name}",
+    LOUD_FOLDER: "~/{;name|uppercase}",
+    FULL: "{LOUD_FOLDER;name={HALF}}/src",
   });
 
   /** Each span's text and path. */
@@ -509,6 +513,25 @@ describe("source paths", () => {
     expect(paths("{T;y={N};m={N}}")).toEqual([
       ["x", ["T;y", "N"]],
       ["x", ["T;m", "N"]],
+    ]);
+  });
+
+  it("keeps the path of a fill that holds a red reference", () => {
+    expect(paths("{FOLDER;name={HALF}}")).toEqual([
+      ["~/", ["FOLDER"]],
+      ["cp ", ["FOLDER;name", "HALF"]],
+      ["{MISSING}", ["FOLDER;name", "HALF", "MISSING"]],
+    ]);
+  });
+
+  it("runs no blank operation over a fill that holds a red reference", () => {
+    expect(paths("{FULL}")).toEqual([
+      ["~/", ["FULL", "LOUD_FOLDER"]],
+      ["{", ["FULL", "LOUD_FOLDER;name"]],
+      ["cp ", ["FULL", "LOUD_FOLDER;name", "HALF"]],
+      ["{MISSING}", ["FULL", "LOUD_FOLDER;name", "HALF", "MISSING"]],
+      ["|uppercase}", ["FULL", "LOUD_FOLDER;name"]],
+      ["/src", ["FULL"]],
     ]);
   });
 });

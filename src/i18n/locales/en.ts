@@ -1634,7 +1634,7 @@ If something goes wrong, undo it in this order:
     },
     transformedPlaceholders: {
       intro:
-        "A parameterized placeholder's blank can transform whatever fills it, the same way a variable's own value does. An operation can go right after the blank's name, `{;name|operation}`, and whatever fills the blank is respelled on its way in before it ever reaches the command.",
+        "A parameterized placeholder's blank can transform whatever fills it, the same way a variable's own value does. An operation can go right after the blank's name, `{;name|operation}`, and whatever fills the blank is respelled on its way in before it ever reaches the command. Like a reference's operations, they never read a fill that holds a reference that did not resolve.",
       demoHint: "This works with every operation from the sections above.",
     },
     unnamedReferences: {

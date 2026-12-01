@@ -389,11 +389,6 @@ export function replaceReferences(
   );
 }
 
-/** Splits a filled template into its literal runs. */
-export function splitTemplateParts(text: string): ReferencePart[] {
-  return splitMatches(text, scanBraces(text, true), dropBraceEscapes);
-}
-
 /** Splits a reference body into its key, its params and its operations. */
 export function splitReferenceBody(raw: string): ReferenceBodyChunk[] {
   const chunks: ReferenceBodyChunk[] = [];
