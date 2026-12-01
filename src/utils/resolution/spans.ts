@@ -61,6 +61,19 @@ export function chainVia(
     : head || tail;
 }
 
+/** Whether `via` is `chain` or runs on past it. */
+export function viaRunsThrough(
+  via: string | undefined,
+  chain: string,
+): boolean {
+  return (
+    !!via &&
+    via.startsWith(chain) &&
+    (via.length === chain.length ||
+      via.startsWith(ReferenceConfig.CHAIN_SEPARATOR, chain.length))
+  );
+}
+
 /** `span` one level down inside `key`'s. */
 function nestedSpan(
   span: ResolvedSpan,

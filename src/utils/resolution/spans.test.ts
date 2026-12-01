@@ -4,6 +4,7 @@ import { nesting, runbook } from "@/test";
 import { describe, expect, it } from "vitest";
 
 import { sourcePath } from "./params";
+import { chainVia, viaRunsThrough } from "./spans";
 
 function allSpans(
   book: ReturnType<typeof runbook>,
@@ -533,5 +534,20 @@ describe("source paths", () => {
       ["|uppercase}", ["FULL", "LOUD_FOLDER;name"]],
       ["/src", ["FULL"]],
     ]);
+  });
+});
+
+describe("viaRunsThrough", () => {
+  const chain = chainVia("A", "B") ?? "";
+
+  it("holds for the chain and anything past it", () => {
+    expect(viaRunsThrough(chain, chain)).toBe(true);
+    expect(viaRunsThrough(chainVia(chain, "C"), chain)).toBe(true);
+  });
+
+  it("fails for a key that only starts like the chain's last one", () => {
+    expect(viaRunsThrough(chainVia("A", "BC"), chain)).toBe(false);
+    expect(viaRunsThrough("A", chain)).toBe(false);
+    expect(viaRunsThrough(undefined, chain)).toBe(false);
   });
 });

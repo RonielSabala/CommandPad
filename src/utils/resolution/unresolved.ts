@@ -1,12 +1,16 @@
 import { getBlockCommandTexts } from "@/blocks";
-import { ReferenceConfig } from "@/common/config";
 import { CommandSegmentType, UnresolvedCause } from "@/common/enums";
 import type { Block, CommandSegment, ResolvedSpan } from "@/common/types";
 
 import { findUnresolvedOffset, resolveCommandSegments } from "./command";
 import { sourceKey } from "./params";
 import { maskedText } from "./segments";
-import { chainVia, hasUnresolvedSpans, spansText } from "./spans";
+import {
+  chainVia,
+  hasUnresolvedSpans,
+  spansText,
+  viaRunsThrough,
+} from "./spans";
 import { braceToken } from "./token";
 import type { VariableMap } from "./types";
 
@@ -97,10 +101,7 @@ function* spanFailures(
     const below = chainVia(span.via, span.source);
     const inside = (candidate: ResolvedSpan): boolean =>
       candidate.depth > span.depth ||
-      (!!below &&
-        !!candidate.via &&
-        (candidate.via === below ||
-          candidate.via.startsWith(below + ReferenceConfig.CHAIN_SEPARATOR)));
+      (!!below && viaRunsThrough(candidate.via, below));
 
     for (
       let next = start + 1;

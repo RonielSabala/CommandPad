@@ -237,8 +237,16 @@ function resolveFilledTemplate(
   let fullyResolved = true;
   let lastEnd = 0;
 
+  // Fills come in text order, like the groups, so one pass pairs them
+  const { fills } = template;
+  let fill = 0;
+
   // The text from `start` to `end` as it is
   const keep = (start: number, end: number): void => {
+    if (end <= start) {
+      return;
+    }
+
     spans.push(
       ...literalBraceSpans({
         text: template.text.slice(start, end),
@@ -251,11 +259,11 @@ function resolveFilledTemplate(
     keep(lastEnd, match.start);
     lastEnd = match.end;
 
-    const reached = template.fills.some(
-      (fill) => fill.start < match.end && fill.end > match.start,
-    );
+    while (fill < fills.length && fills[fill].end <= match.start) {
+      fill += 1;
+    }
 
-    if (!reached) {
+    if (fill === fills.length || fills[fill].start >= match.end) {
       keep(match.start, match.end);
       continue;
     }
@@ -283,10 +291,7 @@ function resolveFilledTemplate(
       continue;
     }
 
-    if (!reference.resolved || hasUnresolvedSpans(reference.spans)) {
-      fullyResolved = false;
-    }
-
+    fullyResolved &&= resolved;
     spans.push(...nestSpans(reference.spans, reference.key));
   }
 
