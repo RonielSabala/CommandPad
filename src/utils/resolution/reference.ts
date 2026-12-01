@@ -6,7 +6,13 @@ import { VariableSyntax } from "@/common/variableSyntax";
 import type { OperationChunk } from "./operations";
 import { applyOperations } from "./operations";
 import type { ResolvedTemplate } from "./params";
-import { applyTemplateParams, derivedKeys, parseParam } from "./params";
+import {
+  applyTemplateParams,
+  derivedKeys,
+  holdsBlank,
+  openBlanksUnresolved,
+  parseParam,
+} from "./params";
 import {
   flatSpans,
   hasUnresolvedSpans,
@@ -74,6 +80,77 @@ function unnamedValue(chunks: ReferenceBodyChunk[]): ResolvedValue | undefined {
     : undefined;
 }
 
+/** The part of `carried` covering `[start, end)`, when there is one. */
+function sliceCarried(
+  carried: readonly ResolvedSpan[] | undefined,
+  start: number,
+  end: number,
+): ResolvedSpan[] | undefined {
+  return carried && sliceSpans(carried, start, end);
+}
+
+/**
+ * The spans of `[start, end)` of a filled template, as its fills from `first` on
+ * and the template wrote it.
+ */
+function filledSpans(
+  template: ResolvedTemplate,
+  first: number,
+  start: number,
+  end: number,
+): ResolvedSpan[] {
+  const { text, fills } = template;
+  const spans: ResolvedSpan[] = [];
+  let at = start;
+
+  for (
+    let next = first;
+    next < fills.length && fills[next].start < end;
+    next++
+  ) {
+    const { start: from, end: to, spans: filled } = fills[next];
+    const upTo = Math.min(to, end);
+
+    spans.push(
+      ...flatSpans(text.slice(at, from)),
+      ...sliceSpans(filled, at - from, upTo - from),
+    );
+
+    at = Math.max(at, upTo);
+  }
+
+  spans.push(...flatSpans(text.slice(at, end)));
+  return spans;
+}
+
+/**
+ * The spans of `text`, which starts at `start` of what `carried` describes. What
+ * a fill wrote keeps the keys it came from and whether it failed; `own` gives
+ * the rest.
+ */
+function carriedSpans(
+  text: string,
+  start: number,
+  carried: readonly ResolvedSpan[] | undefined,
+  own: (text: string) => ResolvedSpan[],
+): ResolvedSpan[] {
+  if (!carried) {
+    return own(text);
+  }
+
+  return mergeSpans(
+    sliceSpans(carried, start, start + text.length).flatMap((span) => {
+      if (span.depth > 0 && span.source) {
+        return [span];
+      }
+
+      return span.derivedFrom
+        ? own(span.text).map((mine) => ({ ...span, ...mine }))
+        : own(span.text);
+    }),
+  );
+}
+
 /**
  * Resolves the references written inside a param value or an operation, before
  * either is parsed. It reports the spans of what it resolved too.
@@ -84,21 +161,42 @@ function resolveChunk(
   key: string,
   refilling: readonly string[],
   consumesEscapes: boolean,
+  carried?: readonly ResolvedSpan[],
 ): ResolvedChunk {
   let fullyResolved = true;
   const source = key || undefined;
-  const literal = (raw: string): string =>
-    consumesEscapes ? unescapeBraces(raw, context.surface) : raw;
+  const own = (literal: string) => flatSpans(literal, source);
 
   if (!text.includes(VariableSyntax.BRACE_OPEN)) {
-    return { text, spans: flatSpans(text, source), fullyResolved };
+    return {
+      text,
+      spans: carriedSpans(text, 0, carried, own),
+      fullyResolved,
+    };
   }
 
   const spans: ResolvedSpan[] = [];
+  let at = 0;
 
   for (const part of splitReferenceParts(text, context.surface)) {
+    const start = at;
+    at += part.text.length;
+
     if (!part.match) {
-      spans.push(...flatSpans(literal(part.text), source));
+      const literal = consumesEscapes
+        ? unescapeBraces(part.text, context.surface)
+        : part.text;
+
+      // Dropping a backslash moves what follows off the carried spans
+      spans.push(
+        ...carriedSpans(
+          literal,
+          start,
+          literal === part.text ? carried : undefined,
+          own,
+        ),
+      );
+
       continue;
     }
 
@@ -107,6 +205,7 @@ function resolveChunk(
       part.match.raw,
       context,
       refilling,
+      sliceCarried(carried, start + 1, at - 1),
     );
 
     if (!reference.resolved) {
@@ -156,15 +255,16 @@ function failedSpans(
   context: ReferenceContext,
   refilling: readonly string[],
   source: string | undefined,
+  carried?: readonly ResolvedSpan[],
 ): ResolvedSpan[] {
-  if (!raw.includes(VariableSyntax.BRACE_OPEN)) {
+  if (!carried && !raw.includes(VariableSyntax.BRACE_OPEN)) {
     return unresolvedSpans(token, 0, source);
   }
 
   const keyEnd = splitReferenceBody(raw)[0].text.length;
   return mergeSpans([
     ...unresolvedSpans(VariableSyntax.BRACE_OPEN, 0, source),
-    ...failedBodySpans(raw, keyEnd, context, refilling, source),
+    ...failedBodySpans(raw, keyEnd, context, refilling, source, carried),
     ...unresolvedSpans(VariableSyntax.BRACE_CLOSE, 0, source),
   ]);
 }
@@ -178,12 +278,20 @@ function failedBodySpans(
   context: ReferenceContext,
   refilling: readonly string[],
   source: string | undefined,
+  carried?: readonly ResolvedSpan[],
 ): ResolvedSpan[] {
   const spans: ResolvedSpan[] = [];
+  const failed = (from: string | undefined) => (text: string) =>
+    unresolvedSpans(text, 0, from);
+
+  let at = 0;
 
   for (const part of splitReferenceParts(raw, context.surface)) {
+    const start = at;
+    at += part.text.length;
+
     if (!part.match) {
-      spans.push(...unresolvedSpans(part.text, 0, source));
+      spans.push(...carriedSpans(part.text, start, carried, failed(source)));
       continue;
     }
 
@@ -192,6 +300,7 @@ function failedBodySpans(
       part.match.raw,
       context,
       refilling,
+      sliceCarried(carried, start + 1, at - 1),
     );
 
     const shown =
@@ -200,10 +309,11 @@ function failedBodySpans(
     spans.push(
       ...(shown
         ? nestSpans(nested.spans, nested.key)
-        : unresolvedSpans(
+        : carriedSpans(
             part.match.token,
-            0,
-            nested.isReference ? source : undefined,
+            start,
+            carried,
+            failed(nested.isReference ? source : undefined),
           )),
     );
   }
@@ -273,6 +383,7 @@ function resolveFilledTemplate(
       match.raw,
       context,
       inner,
+      filledSpans(template, fill, match.start + 1, match.end - 1),
     );
 
     const resolved =
@@ -314,11 +425,13 @@ export function resolveReference(
   return resolveReferenceAt(token, raw, context, []);
 }
 
+/** `carried` describes `raw` when a fill wrote some of it. */
 function resolveReferenceAt(
   token: string,
   raw: string,
   context: ReferenceContext,
   refilling: readonly string[],
+  carried?: readonly ResolvedSpan[],
 ): ResolvedReference {
   const [keyChunk, ...rest] = splitReferenceBody(raw);
   const keyText = keyChunk.text;
@@ -326,7 +439,7 @@ function resolveReferenceAt(
   const source = key || undefined;
 
   const rawReference = (isReference: boolean): ResolvedReference => {
-    const spans = failedSpans(token, raw, context, refilling, source);
+    const spans = failedSpans(token, raw, context, refilling, source, carried);
     return { key, text: spansText(spans), resolved: false, isReference, spans };
   };
   const unresolvedReference = (): ResolvedReference => rawReference(true);
@@ -343,6 +456,7 @@ function resolveReferenceAt(
     return rawReference(!!key);
   }
 
+  const final = BLANKS_ARE_FINAL[context.surface];
   const params: Record<string, ResolvedValue> = {};
   const operations: OperationChunk[] = [];
   const writtenOperations: string[] = [];
@@ -353,19 +467,25 @@ function resolveReferenceAt(
 
   for (const chunk of rest) {
     const isOperation = chunk.separator === VariableSyntax.OPERATION_SEPARATOR;
+    const start = chunkStart;
+    const textStart = start + chunk.separator.length;
+    chunkStart = textStart + chunk.text.length;
+
     const resolved = resolveChunk(
       chunk.text,
       context,
       key,
       refilling,
       isOperation,
+      sliceCarried(carried, textStart, chunkStart),
     );
 
-    const start = chunkStart;
-    chunkStart += chunk.separator.length + chunk.text.length;
-
     if (isOperation) {
-      operations.push(literalBraceSpans(resolved));
+      // A blank passing through stays open, so an operation reads it unresolved
+      operations.push(
+        literalBraceSpans(final ? resolved : openBlanksUnresolved(resolved)),
+      );
+
       operationStarts.push(start);
       writtenOperations.push(chunk.separator + chunk.text.trim());
       continue;
@@ -381,7 +501,6 @@ function resolveReferenceAt(
     }
   }
 
-  const final = BLANKS_ARE_FINAL[context.surface];
   const template = applyTemplateParams(value.text, {
     params,
     context: { key },
@@ -403,7 +522,14 @@ function resolveReferenceAt(
     const spans = mergeSpans([
       ...unresolvedSpans(VariableSyntax.BRACE_OPEN, 0, source),
       ...shown,
-      ...failedBodySpans(raw.slice(restStart), 0, context, refilling, source),
+      ...failedBodySpans(
+        raw.slice(restStart),
+        0,
+        context,
+        refilling,
+        source,
+        sliceCarried(carried, restStart, raw.length),
+      ),
       ...unresolvedSpans(VariableSyntax.BRACE_CLOSE, 0, source),
     ]);
 
@@ -416,8 +542,12 @@ function resolveReferenceAt(
     };
   };
 
-  // An operation never reads a value that holds something unresolved
-  if (operations.length > 0 && hasUnresolvedSpans(output.spans)) {
+  // An operation never reads a value that holds something unresolved, nor a
+  // blank that passes through it unfilled
+  if (
+    operations.length > 0 &&
+    (hasUnresolvedSpans(output.spans) || (!final && holdsBlank(output.text)))
+  ) {
     return brokenChain(output.spans, operationStarts[0]);
   }
 

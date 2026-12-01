@@ -165,6 +165,46 @@ checkValues("an escaped blank keeps its backslash until a command reads it", {
   },
 });
 
+checkValues("an operation never reads a blank that passes through", {
+  variables: {
+    PROJECT: "x{;p}y",
+    SHOUT: "{;p|uppercase}",
+    MEASURED: "{PROJECT|len}",
+    LOUD: "{SHOUT;p={PROJECT}}",
+    REPLACED: "{HOST|replace(o;{PROJECT})}",
+    HOST: "host",
+    FORWARDED: "{SHOUT;p={;q}}",
+  },
+  expected: {
+    PROJECT: "x{;p}y",
+    SHOUT: "{;p|uppercase}",
+    MEASURED: "{x{;p}y|len}",
+    LOUD: "{x{;p}y|uppercase}",
+    REPLACED: "{HOST|replace(o;x{;p}y)}",
+    HOST: "host",
+    FORWARDED: "{SHOUT;p={;q}}",
+  },
+});
+
+checkResolution(
+  "a value's operation over a passing blank fails as in a command",
+  {
+    variables: {
+      PROJECT: "x{;p}y",
+      MEASURED: "{PROJECT|len}",
+      FORWARDED: "{;q|uppercase}",
+      LOUD: "{FORWARDED;q={;r}}",
+      PICKED: "{|IF(true;{PROJECT};no)}",
+    },
+    cases: [
+      ["{PICKED}", partial("x{;p}y")],
+      ["{MEASURED}", partial("{x{;p}y|len}")],
+      ["{MEASURED;p=z}", partial("{x{;p}y|len}")],
+      ["{LOUD;r=z}", "Z"],
+    ],
+  },
+);
+
 checkValues("a blank stays a blank until something fills it", {
   variables: {
     PROJECT: "projects/{;name}/src",

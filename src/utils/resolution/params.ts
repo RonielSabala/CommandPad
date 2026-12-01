@@ -38,6 +38,8 @@ interface TemplateBlank {
 interface FilledRange {
   start: number;
   end: number;
+  /** The spans of what filled it. */
+  spans: ResolvedSpan[];
 }
 
 export interface ResolvedTemplate {
@@ -345,6 +347,43 @@ function addBlankNames(template: string, names: Set<string>): void {
   }
 }
 
+/** The blanks in `template` nothing filled. */
+function openBlanks(template: string): BlankMatch[] {
+  return readBlanks(template).filter(({ escaped }) => !escaped);
+}
+
+/** Whether `template` still holds a blank nothing filled. */
+export function holdsBlank(template: string): boolean {
+  return openBlanks(template).length > 0;
+}
+
+/** `value` with each blank nothing filled marked unresolved, as a command shows it. */
+export function openBlanksUnresolved(value: ResolvedValue): ResolvedValue {
+  const blanks = openBlanks(value.text);
+  if (blanks.length === 0) {
+    return value;
+  }
+
+  const spans: ResolvedSpan[] = [];
+  let lastEnd = 0;
+
+  for (const { blank, start, end } of blanks) {
+    spans.push(
+      ...sliceSpans(value.spans, lastEnd, start),
+      ...sliceSpans(value.spans, start, end).map((span) => ({
+        ...span,
+        source: span.source && blankSource(sourceKey(span.source), blank.name),
+        unresolved: true,
+      })),
+    );
+
+    lastEnd = end;
+  }
+
+  spans.push(...sliceSpans(value.spans, lastEnd, value.text.length));
+  return { text: value.text, spans };
+}
+
 export function getTemplateParamNames(template: string): string[] {
   const names = new Set<string>();
   addBlankNames(template, names);
@@ -441,11 +480,13 @@ function fillBlanks(
         via,
       );
 
-    // An operation never reads a fill that holds something unresolved
+    // An operation never reads a fill that holds something unresolved, nor a
+    // blank that passes through it unfilled
     if (
       value &&
       blank.operations.length > 0 &&
-      hasUnresolvedSpans(value.spans)
+      (hasUnresolvedSpans(value.spans) ||
+        (!scope.final && holdsBlank(value.text)))
     ) {
       fullyResolved = false;
       text += VariableSyntax.BRACE_OPEN + value.text;
@@ -474,32 +515,43 @@ function fillBlanks(
       continue;
     }
 
-    fills.push({ start: text.length, end: text.length + applied.text.length });
-    text += applied.text;
-
     // The filling text keeps its own nesting, unless an operation rewrote it
     const produced =
       applied.spans ?? (blank.operations.length > 0 ? undefined : value?.spans);
 
-    pieces.push(
-      ...(produced
-        ? placeSpans(produced, depth, source, via)
-        : [
-            derivedBlankSpan(
-              applied.text,
-              depth,
-              source,
-              via,
-              blank,
-              value?.spans,
-              sliceSpans(
-                spans,
-                chainStart,
-                end - VariableSyntax.BRACE_CLOSE.length,
-              ),
+    const placed = produced
+      ? placeSpans(produced, depth, source, via)
+      : [
+          derivedBlankSpan(
+            applied.text,
+            depth,
+            source,
+            via,
+            blank,
+            value?.spans,
+            sliceSpans(
+              spans,
+              chainStart,
+              end - VariableSyntax.BRACE_CLOSE.length,
             ),
-          ]),
-    );
+          ),
+        ];
+
+    fills.push({
+      start: text.length,
+      end: text.length + applied.text.length,
+      spans:
+        produced ??
+        placed.map((span) => ({
+          ...span,
+          depth: 0,
+          source: undefined,
+          via: undefined,
+        })),
+    });
+
+    text += applied.text;
+    pieces.push(...placed);
   }
 
   pieces.push(...sliceSpans(spans, lastEnd, template.length));
