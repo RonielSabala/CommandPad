@@ -31,6 +31,7 @@ const SPEC: VariableSpec = {
   LOUD: "{;p|uppercase}",
   DEEP: "{LOUD;p={HALF}}",
   KEYED: "{;p|replace(a;{TOKEN})}",
+  FORWARDING: "{TEMPLATE;p={;q}}",
 };
 
 describe("unresolvedParts", () => {
@@ -102,6 +103,22 @@ describe("unresolvedParts", () => {
         cause: UnresolvedCause.BLANK,
         source: "KEYED;p",
         text: `{;p|replace(a;${SECRET_MASK})}`,
+      },
+    ]);
+  });
+
+  it("reports a forwarded blank left unfilled as that blank", () => {
+    expect(partsOf(SPEC, "{FORWARDING}")).toEqual([
+      { cause: UnresolvedCause.BLANK, source: "FORWARDING;q", text: "{;q}" },
+    ]);
+  });
+
+  it("reports braces that spell no reference as part of what failed", () => {
+    expect(partsOf(SPEC, "{TEMPLATE;p={}}")).toEqual([
+      {
+        cause: UnresolvedCause.FAILED,
+        source: "TEMPLATE",
+        text: "{TEMPLATE;p={}}",
       },
     ]);
   });

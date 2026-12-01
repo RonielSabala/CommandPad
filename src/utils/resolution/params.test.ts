@@ -31,6 +31,7 @@ checkResolution("a blank declares its own default", {
     BRANCH: "feature/{;name=none|kebabcase}",
     NESTED: "{;a} {;b={;a|uppercase}}",
     SELF: "{;a={;a}}",
+    CHAINED: "{;a={;b=z}}",
   },
   cases: [
     ["{GREETING}", "Hi Sam"],
@@ -42,6 +43,9 @@ checkResolution("a blank declares its own default", {
     ["{NESTED;a=hi}", "hi HI"],
     // A default that reads itself resolves to nothing
     ["{SELF}", partial("{;a={;a}}")],
+    // A default's own blanks fall back on their defaults too
+    ["{CHAINED}", "z"],
+    ["{CHAINED;b=y}", "y"],
   ],
 });
 
@@ -63,9 +67,11 @@ checkResolution("a blank's operation never reads a fill that holds a failure", {
     SHOUT: "x{;p|uppercase}y",
     HALF: "cp {missing}",
     TWO: "{;a}/{;p|uppercase}",
+    DEFAULTED: "x{;p={HALF}|uppercase}y",
   },
   cases: [
     ["{SHOUT;p={HALF}}", partial("x{cp {missing}|uppercase}y")],
+    ["{DEFAULTED}", partial("x{cp {missing}|uppercase}y")],
     ["{TWO;a=z;p={HALF}}", partial("z/{cp {missing}|uppercase}")],
   ],
 });
@@ -115,6 +121,7 @@ checkResolution("only the variable that declares a blank can fill it", {
     WRAPPED_DEFAULT: "{DEFAULTED}",
     FORWARDED: "{TEMPLATE;x={;y}}",
     SAME_NAME: "{TEMPLATE;x={;x}}",
+    FORWARDED_DEFAULT: "{TEMPLATE;x={;y=d}}",
   },
   cases: [
     ["{TEMPLATE;x=z}", "a z"],
@@ -125,6 +132,8 @@ checkResolution("only the variable that declares a blank can fill it", {
     ["{WRAPPED_DEFAULT;x=z}", "d"],
     ["{FORWARDED;y=z}", "a z"],
     ["{SAME_NAME;x=z}", "a z"],
+    ["{FORWARDED_DEFAULT}", "a d"],
+    ["{FORWARDED_DEFAULT;y=z}", "a z"],
   ],
 });
 

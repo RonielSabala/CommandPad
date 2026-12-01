@@ -112,7 +112,9 @@ function* spanFailures(
         continue;
       }
 
-      if (candidate.source !== span.source) {
+      // Braces that spell no reference are text the failing reference wrote
+      const written = !candidate.source && candidate.depth === span.depth;
+      if (candidate.source !== span.source && !written) {
         break;
       }
 

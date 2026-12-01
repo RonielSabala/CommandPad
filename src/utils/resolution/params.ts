@@ -229,7 +229,7 @@ function writtenBlankSpans(
   via: string | undefined,
 ): ResolvedSpan[] {
   return sliceSpans(spans, start, end).flatMap((span) =>
-    span.depth === own && !span.unresolved
+    span.depth === own && (!span.unresolved || !span.source)
       ? unresolvedSpans(span.text, depth, source, via)
       : [span],
   );
@@ -303,23 +303,29 @@ function readBlanks(template: string): BlankMatch[] {
   return blanks;
 }
 
-/** Each name's first default, with the spans the template gives it. */
+/** Each name's first default, its own defaults included, with the spans the template gives it. */
 function collectBlankDefaults(
   blanks: BlankMatch[],
   spans: readonly ResolvedSpan[],
+  defaults: Record<string, ResolvedValue> = {},
 ): Record<string, ResolvedValue> {
-  const defaults: Record<string, ResolvedValue> = {};
-
   for (const { blank, escaped, foreign, bodyStart } of blanks) {
     const { name, fallback, fallbackAt = 0 } = blank;
-
-    if (!escaped && !foreign && fallback !== undefined && !(name in defaults)) {
-      const start = bodyStart + fallbackAt;
-      defaults[name] = {
-        text: fallback,
-        spans: sliceSpans(spans, start, start + fallback.length),
-      };
+    if (escaped || foreign || fallback === undefined) {
+      continue;
     }
+
+    const start = bodyStart + fallbackAt;
+    const value = {
+      text: fallback,
+      spans: sliceSpans(spans, start, start + fallback.length),
+    };
+
+    if (!(name in defaults)) {
+      defaults[name] = value;
+    }
+
+    collectBlankDefaults(readBlanks(fallback), value.spans, defaults);
   }
 
   return defaults;

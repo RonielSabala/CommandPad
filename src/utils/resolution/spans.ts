@@ -12,9 +12,7 @@ export function literalGroupSpans(
   source?: string,
 ): ResolvedSpan[] {
   return spans.map((span) =>
-    span.depth === 0 || span.unresolved
-      ? { text: span.text, depth: 0, source }
-      : span,
+    span.depth === 0 ? { text: span.text, depth: 0, source } : span,
   );
 }
 

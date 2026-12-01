@@ -214,8 +214,8 @@ function failedBodySpans(
 /**
  * Resolves the references a filled template produced, so a value that is itself
  * a template resolves rather than being emitted as literal text. Only a brace
- * group a fill reached can spell a new reference, and one that already failed
- * fails the same again.
+ * group a fill reached can spell a new reference; one that fails as it was
+ * written keeps the spans it had, which name the path it came through.
  */
 function resolveFilledTemplate(
   template: ResolvedTemplate,
@@ -255,12 +255,7 @@ function resolveFilledTemplate(
       (fill) => fill.start < match.end && fill.end > match.start,
     );
 
-    if (
-      !reached ||
-      sliceSpans(template.spans, match.start, match.end).every(
-        (span) => span.unresolved,
-      )
-    ) {
+    if (!reached) {
       keep(match.start, match.end);
       continue;
     }
@@ -271,6 +266,16 @@ function resolveFilledTemplate(
       context,
       inner,
     );
+
+    const resolved =
+      reference.isReference &&
+      reference.resolved &&
+      !hasUnresolvedSpans(reference.spans);
+
+    if (!resolved && reference.text === match.token) {
+      keep(match.start, match.end);
+      continue;
+    }
 
     // Braces that spell no reference are text the fill produced
     if (!reference.isReference) {
