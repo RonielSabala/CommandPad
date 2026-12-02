@@ -240,6 +240,7 @@ export function VariableSourceTooltip({
   const derivedRows = (
     nodes: readonly DerivedNode[],
     nested: boolean,
+    followed: boolean,
   ): ReactNode => {
     // Keys side by side
     if (!nested && nodes.every((node) => node.children.length === 0)) {
@@ -249,10 +250,10 @@ export function VariableSourceTooltip({
       );
     }
 
-    // Each key gets its own line
+    // Each key gets its own line, and the last line of every sibling
     return (
       <span className="variable-source-rows">
-        {nodes.map((node) => {
+        {nodes.map((node, i) => {
           const line = [node];
           let last = node;
 
@@ -262,6 +263,7 @@ export function VariableSourceTooltip({
           }
 
           const { children } = last;
+          const comma = followed || i < nodes.length - 1;
 
           return (
             <Fragment key={node.at}>
@@ -272,9 +274,13 @@ export function VariableSourceTooltip({
                   line.map((link) => link.at),
                   ReferenceConfig.SHOWN_PATH_SEPARATOR,
                 )}
+
+                {comma &&
+                  children.length === 0 &&
+                  separator(ReferenceConfig.SHOWN_KEY_SEPARATOR)}
               </span>
 
-              {children.length > 0 && derivedRows(children, true)}
+              {children.length > 0 && derivedRows(children, true, comma)}
             </Fragment>
           );
         })}
@@ -307,7 +313,7 @@ export function VariableSourceTooltip({
                   {t.command.derivedFrom}
                 </span>
 
-                {derivedRows(derived, false)}
+                {derivedRows(derived, false, false)}
               </span>
             )}
           </span>
