@@ -8,7 +8,7 @@ import { applyOperations } from "./operations";
 import type { ResolvedTemplate } from "./params";
 import {
   applyTemplateParams,
-  derivedKeys,
+  derivedPaths,
   holdsBlank,
   openBlanksUnresolved,
   parseParam,
@@ -235,14 +235,14 @@ function derivedSpans(
   }
 
   const span: ResolvedSpan = { text, depth: 0, source, operations: chain };
-  const keys = derivedKeys(
+  const paths = derivedPaths(
     source,
     value.spans,
     ...operations.map((operation) => operation.spans),
   );
 
-  if (keys.length > 0) {
-    span.derivedFrom = keys;
+  if (paths.length > 0) {
+    span.derivedFrom = paths;
   }
 
   return [span];

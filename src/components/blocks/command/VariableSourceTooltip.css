@@ -40,6 +40,18 @@
   margin-inline-start: calc(-1 * var(--variable-source-gap));
 }
 
+/* Derived keys that hold others. */
+.variable-source-rows {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.variable-source-rows .variable-source-rows {
+  padding-inline-start: var(--space-4);
+}
+
 .variable-source-name {
   overflow-wrap: anywhere;
 }

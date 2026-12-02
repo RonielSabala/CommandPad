@@ -16,6 +16,7 @@ import {
   spansText,
   trimSpans,
   unresolvedSpans,
+  viaRunsThrough,
 } from "./spans";
 import type { ReferenceBodyChunk } from "./token";
 import { scanBraces, splitReferenceBody } from "./token";
@@ -151,12 +152,32 @@ export function sourcePath(source: string, via: string | undefined): string[] {
   });
 }
 
-/** The keys other than `owner` whose text reached any of `inputs`. */
-export function derivedKeys(
+/** The keys a span came through, ending at the one that wrote it. */
+function keyPath(source: string, via: string | undefined): string {
+  return sourcePath(source, via)
+    .map(sourceKey)
+    .filter((key, i, keys) => key !== keys[i - 1])
+    .join(ReferenceConfig.CHAIN_SEPARATOR);
+}
+
+/** How the text of keys other than `owner` reached any of `inputs`. */
+export function derivedPaths(
   owner: string | undefined,
   ...inputs: (readonly ResolvedSpan[] | undefined)[]
 ): string[] {
-  const keys = new Set<string>();
+  const paths = new Set<string>();
+
+  // Paths start below `owner`
+  const add = (path: string | undefined): void => {
+    const below =
+      path && owner && viaRunsThrough(path, owner)
+        ? path.slice(owner.length + ReferenceConfig.CHAIN_SEPARATOR.length)
+        : path;
+
+    if (below) {
+      paths.add(below);
+    }
+  };
 
   for (const spans of inputs) {
     for (const span of spans ?? []) {
@@ -164,19 +185,16 @@ export function derivedKeys(
         continue;
       }
 
-      if (span.source) {
-        keys.add(sourceKey(span.source));
-      }
+      const base = span.source && keyPath(span.source, span.via);
+      add(base);
 
-      span.derivedFrom?.forEach((key) => keys.add(key));
+      for (const path of span.derivedFrom ?? []) {
+        add(chainVia(base, path));
+      }
     }
   }
 
-  if (owner !== undefined) {
-    keys.delete(owner);
-  }
-
-  return [...keys];
+  return [...paths];
 }
 
 /** The operations a span's `operations` chain ran. */
@@ -203,15 +221,15 @@ function derivedBlankSpan(
   const owner = source && sourceKey(source);
   const span: ResolvedSpan = { text, depth, source, via };
 
-  if (derivedKeys(owner, chain).length === 0) {
+  if (derivedPaths(owner, chain).length === 0) {
     span.operations = blank.operations
       .map((op) => VariableSyntax.OPERATION_SEPARATOR + op.text.trim())
       .join("");
   }
 
-  const keys = derivedKeys(owner, value, chain);
-  if (keys.length > 0) {
-    span.derivedFrom = keys;
+  const paths = derivedPaths(owner, value, chain);
+  if (paths.length > 0) {
+    span.derivedFrom = paths;
   }
 
   return span;

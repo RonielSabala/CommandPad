@@ -104,6 +104,7 @@ describe("maskedText", () => {
     ["{FORWARD;to=api.{TOKEN}}", `https://api.${MASK}/x`],
     ["{FORWARD;to={TOKEN|slice(0;2)}}", `https://${MASK}/x`],
     ["{FORWARD_LOUD;to={TOKEN}}", `https://${MASK}/x`],
+    ["{FORWARD_LOUD;to={WRAPPED}}", `https://${MASK}/x`],
     ["{FORWARD;to={HOST}}", "https://example.com/x"],
   ])("masks the secret inside %s", (command, expected) => {
     expect(shown(command)).toBe(expected);

@@ -20,6 +20,7 @@ import { displayLabel } from "@/utils/runbook";
 import { classNames } from "@/utils/string";
 import {
   Fragment,
+  type ReactNode,
   startTransition,
   Suspense,
   useContext,
@@ -33,11 +34,48 @@ import "./VariableSourceTooltip.css";
 
 const NO_KEYS: readonly string[] = [];
 
+/** A key the span was worked out from. */
+interface DerivedNode {
+  key: string;
+  at: number;
+  children: DerivedNode[];
+}
+
+/** The `derivedFrom` paths as a tree, appending each key to `choices`. */
+function derivedTree(
+  paths: readonly string[],
+  named: ReadonlySet<string>,
+  choices: string[],
+): DerivedNode[] {
+  const roots: DerivedNode[] = [];
+
+  for (const path of paths) {
+    const keys = path.split(ReferenceConfig.CHAIN_SEPARATOR);
+    if (keys.length === 1 && named.has(keys[0])) {
+      continue;
+    }
+
+    let level = roots;
+    for (const key of keys) {
+      let node = level.find((child) => child.key === key);
+      if (!node) {
+        node = { key, at: choices.length, children: [] };
+        choices.push(key);
+        level.push(node);
+      }
+
+      level = node.children;
+    }
+  }
+
+  return roots;
+}
+
 interface Props {
   source: string;
   /** The sources the span came through. */
   path: readonly string[];
-  /** The other keys whose text an operation worked the span out from. */
+  /** How the other keys an operation worked the span out from reached it. */
   derivedFrom?: readonly string[];
   operations?: string;
   resolved: boolean;
@@ -62,10 +100,11 @@ export function VariableSourceTooltip({
   const { revealVariable, revealEmbeddedVariable, defineVariable } =
     useStoreActions();
 
-  // The path, then the keys it doesn't already name
-  const choices = useMemo(() => {
+  // The path, then the keys it was worked out from
+  const { choices, derived } = useMemo(() => {
+    const choices = [...path];
     const named = new Set(path.map(sourceKey));
-    return [...path, ...derivedFrom.filter((key) => !named.has(key))];
+    return { choices, derived: derivedTree(derivedFrom, named, choices) };
   }, [path, derivedFrom]);
 
   // The source the actions act on
@@ -153,46 +192,95 @@ export function VariableSourceTooltip({
         </button>
       );
 
-  // The choices from `start` to `end`, each a button when there is a choice
-  const links = (start: number, end: number, separator: string) =>
-    choices.slice(start, end).map((link, i) => {
-      const at = start + i;
-      const name = (
-        <span className="variable-source-name">
-          <VariableSourceName
-            source={link}
-            operations={at === path.length - 1 ? operations : undefined}
-          />
-        </span>
-      );
+  const separator = (text: string) => (
+    <span className="variable-source-separator" aria-hidden>
+      {text}
+    </span>
+  );
 
-      return (
-        <Fragment key={at}>
-          {i > 0 && (
-            <span className="variable-source-separator" aria-hidden>
-              {separator}
-            </span>
-          )}
+  // The choice at `at`, a button when there is a choice
+  const choice = (at: number) => {
+    const link = choices[at];
+    const name = (
+      <span className="variable-source-name">
+        <VariableSourceName
+          source={link}
+          operations={at === path.length - 1 ? operations : undefined}
+        />
+      </span>
+    );
 
-          {choices.length === 1 ? (
-            name
-          ) : (
-            <button
-              type={ButtonType.BUTTON}
-              className={classNames(
-                "variable-source-link",
-                at === pickedAt && CssClass.IS_SELECTED,
-              )}
-              aria-pressed={at === pickedAt}
-              title={t.command.pickSourceTitle(titleName(sourceKey(link)))}
-              onClick={() => setPicked({ choices, at })}
-            >
-              {name}
-            </button>
-          )}
-        </Fragment>
+    return choices.length === 1 ? (
+      name
+    ) : (
+      <button
+        type={ButtonType.BUTTON}
+        className={classNames(
+          "variable-source-link",
+          at === pickedAt && CssClass.IS_SELECTED,
+        )}
+        aria-pressed={at === pickedAt}
+        title={t.command.pickSourceTitle(titleName(sourceKey(link)))}
+        onClick={() => setPicked({ choices, at })}
+      >
+        {name}
+      </button>
+    );
+  };
+
+  // The keys at `at` joined by `text`
+  const joined = (at: readonly number[], text: string) =>
+    at.map((link, i) => (
+      <Fragment key={link}>
+        {i > 0 && separator(text)}
+        {choice(link)}
+      </Fragment>
+    ));
+
+  const derivedRows = (
+    nodes: readonly DerivedNode[],
+    nested: boolean,
+  ): ReactNode => {
+    // Keys side by side
+    if (!nested && nodes.every((node) => node.children.length === 0)) {
+      return joined(
+        nodes.map((node) => node.at),
+        ReferenceConfig.SHOWN_KEY_SEPARATOR,
       );
-    });
+    }
+
+    // Each key gets its own line
+    return (
+      <span className="variable-source-rows">
+        {nodes.map((node) => {
+          const line = [node];
+          let last = node;
+
+          while (last.children.length === 1) {
+            last = last.children[0];
+            line.push(last);
+          }
+
+          const { children } = last;
+
+          return (
+            <Fragment key={node.at}>
+              <span className="variable-source-path">
+                {nested && separator(ReferenceConfig.SHOWN_PATH_SEPARATOR)}
+
+                {joined(
+                  line.map((link) => link.at),
+                  ReferenceConfig.SHOWN_PATH_SEPARATOR,
+                )}
+              </span>
+
+              {children.length > 0 && derivedRows(children, true)}
+            </Fragment>
+          );
+        })}
+      </span>
+    );
+  };
 
   return (
     <Suspense>
@@ -207,20 +295,19 @@ export function VariableSourceTooltip({
         >
           <span className="variable-source-names">
             <span className="variable-source-path">
-              {links(0, path.length, ReferenceConfig.SHOWN_PATH_SEPARATOR)}
+              {joined(
+                path.map((_, at) => at),
+                ReferenceConfig.SHOWN_PATH_SEPARATOR,
+              )}
             </span>
 
-            {choices.length > path.length && (
+            {derived.length > 0 && (
               <span className="variable-source-path">
                 <span className="variable-source-from">
                   {t.command.derivedFrom}
                 </span>
 
-                {links(
-                  path.length,
-                  choices.length,
-                  ReferenceConfig.SHOWN_KEY_SEPARATOR,
-                )}
+                {derivedRows(derived, false)}
               </span>
             )}
           </span>

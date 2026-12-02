@@ -61,6 +61,14 @@ export function chainVia(
     : head || tail;
 }
 
+/** The key that wrote the text a `derivedFrom` path ends at. */
+export function pathWriter(path: string): string {
+  const at = path.lastIndexOf(ReferenceConfig.CHAIN_SEPARATOR);
+  return at === -1
+    ? path
+    : path.slice(at + ReferenceConfig.CHAIN_SEPARATOR.length);
+}
+
 /** Whether `via` is `chain` or runs on past it. */
 export function viaRunsThrough(
   via: string | undefined,

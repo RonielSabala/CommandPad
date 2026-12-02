@@ -4,7 +4,7 @@ import type { CommandSegment, ResolvedSpan } from "@/common/types";
 import { countLines } from "@/utils/string";
 
 import { sourceKey } from "./params";
-import { hasUnresolvedSpans } from "./spans";
+import { hasUnresolvedSpans, pathWriter } from "./spans";
 
 export function hasUnresolvedSegments(
   segments: readonly CommandSegment[],
@@ -47,7 +47,7 @@ export function resolvedSegmentKeys(
         keys.add(sourceKey(span.source));
       }
 
-      span.derivedFrom?.forEach((key) => keys.add(key));
+      span.derivedFrom?.forEach((path) => keys.add(pathWriter(path)));
     }
   }
 
@@ -62,7 +62,7 @@ function isSecretSpan(
   return (
     !span.unresolved &&
     ((!!span.source && secretKeys.has(sourceKey(span.source))) ||
-      !!span.derivedFrom?.some((key) => secretKeys.has(key)))
+      !!span.derivedFrom?.some((path) => secretKeys.has(pathWriter(path))))
   );
 }
 

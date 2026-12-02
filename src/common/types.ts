@@ -185,7 +185,10 @@ export interface ResolvedSpan {
   depth: number;
   source?: string;
   unresolved?: boolean;
-  /** The other keys whose text an operation worked this span out from. */
+  /**
+   * How the text of the other keys an operation worked this span out from
+   * reached it.
+   */
   derivedFrom?: readonly string[];
   /** The operations that produced this span. */
   operations?: string;

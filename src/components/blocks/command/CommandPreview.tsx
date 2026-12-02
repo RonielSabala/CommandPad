@@ -178,7 +178,7 @@ function SpanSourceTooltip({
   const path = useMemo(() => sourcePath(source, via), [source, via]);
   const resolved = !anchor.classList.contains(UNRESOLVED_SPAN_CLASS);
   const derivedFrom = useMemo(
-    () => derived?.split(ReferenceConfig.CHAIN_SEPARATOR),
+    () => derived?.split(ReferenceConfig.DERIVED_SEPARATOR),
     [derived],
   );
 
@@ -271,7 +271,7 @@ export const CommandPreview = memo(function CommandPreview({
             [DataAttr.OPERATIONS]: operations,
             [DataAttr.SOURCE_VIA]: via,
             [DataAttr.DERIVED_FROM]: derivedFrom?.join(
-              ReferenceConfig.CHAIN_SEPARATOR,
+              ReferenceConfig.DERIVED_SEPARATOR,
             ),
             [DataAttr.SOURCE_OCCURRENCE]: occurrence,
           }
