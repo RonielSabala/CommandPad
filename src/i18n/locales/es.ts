@@ -1246,6 +1246,7 @@ export const es: Messages = {
       [DocsSectionId.VARIABLE_BOOLEAN]: "Operaciones booleanas",
       [DocsSectionId.VARIABLE_LOGIC]: "Operaciones lógicas",
       [DocsSectionId.VARIABLE_CONDITIONAL]: "Operaciones condicionales",
+      [DocsSectionId.TRACING_NESTED_VALUES]: "Rastrear valores anidados",
       [DocsSectionId.MULTILINE_REFERENCES]: "Referencias largas",
       [DocsSectionId.ESCAPING_BRACES]: "Escapar llaves",
       [DocsSectionId.SECRET_VARIABLES]: "Variables secretas",
@@ -1506,8 +1507,9 @@ Si algo sale mal, deshazlo en este orden:
         edit: string,
         create: string,
         back: string,
+        tracingTitle: string,
       ) =>
-        `Cuando los tonos no bastan, pasa el cursor sobre cualquier fragmento resaltado de un comando resuelto: te dice la variable que lo escribió, después de cada variable por la que pasó. Si una operación como \`|uppercase\` transformó el texto, una segunda línea nombra las variables de las que salió, escritas del mismo modo: \`->\` lleva a una variable leída dentro de la anterior, \`;nombre\` tras una variable indica que el texto pasó por ese hueco, \`|replace\` tras una indica que esa operación lo leyó en un argumento, una coma separa variables leídas una al lado de otra, y una variable que contiene varias las enumera en las líneas de abajo. Las acciones del tooltip trabajan sobre el nombre resaltado, la última variable por la que pasó hasta que hagas clic en otro. En el espacio de trabajo su botón de flecha (**${goToDefinition}**) te lleva a esa variable en la vista de variables, y **${edit}** abre su clave y su valor ahí mismo en el tooltip, para cambiarlos sin salir del comando. Una referencia a una variable que todavía no existe ofrece **${create}** en su lugar, que la agrega y abre el mismo editor con su valor listo para escribir. **${back}**, en la esquina del editor, vuelve a los nombres, para que elijas y edites otra variable.`,
+        `Cuando los tonos no bastan, pasa el cursor sobre cualquier fragmento resaltado de un comando resuelto: te dice la variable que lo escribió, después de cada variable por la que pasó, unidas una a otra por \`->\`. Cuando entran huecos y operaciones, el tooltip tiene mucho más que contar, y **${tracingTitle}** lo lee paso a paso. Las acciones del tooltip trabajan sobre el nombre resaltado, la última variable por la que pasó hasta que hagas clic en otro. En el espacio de trabajo su botón de flecha (**${goToDefinition}**) te lleva a esa variable en la vista de variables, y **${edit}** abre su clave y su valor ahí mismo en el tooltip, para cambiarlos sin salir del comando. Una referencia a una variable que todavía no existe ofrece **${create}** en su lugar, que la agrega y abre el mismo editor con su valor listo para escribir. **${back}**, en la esquina del editor, vuelve a los nombres, para que elijas y edites otra variable.`,
       shadesUnresolved:
         "Una referencia que no se resuelve se cuenta igual, en rojo en vez de verde: el resto del comando sigue resolviéndose y solo se marca la parte rota, a la profundidad en la que está. Así un vistazo también te dice qué tan hondo está el problema, no solo que lo hay.",
       shadesUnresolvedDemoHint:
@@ -1788,6 +1790,34 @@ Si algo sale mal, deshazlo en este orden:
         "Debajo, cambia `LEVEL` para que la primera opción aparezca y desaparezca, y escribe una letra en `RETRIES` para que la segunda desaparezca:",
       partialBranch:
         "Una rama se devuelve tal como la escribiste, así que una referencia dentro de ella que no se resuelva se marca en rojo y el resto de la rama sigue resolviéndose. La rama que nadie tomó no se lee nunca, así que una referencia rota ahí no cuesta nada. La condición es la única parte que debe resolverse: sin una respuesta no hay con qué elegir, así que toda la referencia se queda tal cual.",
+    },
+    tracingNestedValues: {
+      intro: (from) =>
+        `Pasa el cursor sobre cualquier texto resaltado de un comando resuelto y su tooltip te dice de dónde salió. Una referencia sencilla da una respuesta corta, pero cuando se mezclan huecos y operaciones, la respuesta crece hasta formar un pequeño árbol. Todo árbol, por grande que sea, se arma con estas pocas piezas:
+
+| Pieza | Significado |
+| --- | --- |
+| \`A -> B\` | B se leyó dentro de A |
+| \`A;b\` | Por el hueco b de A, relleno o con su valor por defecto |
+| **${from}** | Lo que leyó una operación |
+| Una coma | Cosas leídas una al lado de otra |
+| \`\\|op\` | Una referencia sin nombre, como \`{\\|IF(...)}\` |
+| \`A\\|op\` | Por una operación sobre A: uno de sus argumentos, o la rama que pasó IF |
+| Un **${from}** con sangría | Lo que leyó la fila de arriba |
+
+No hace falta aprenderlas de memoria. Debajo, un mismo comando crece paso a paso hasta que su tooltip las usa todas, para que pruebes cada pieza a medida que aparece.`,
+      arrow:
+        "**1. La flecha.** Aquí IMAGE se arma con TEAM y APP. Pasa el cursor sobre Payments en el comando: el tooltip dice `IMAGE -> TEAM`, es decir, el comando leyó IMAGE y dentro de ella se leyó TEAM. Pásalo sobre la barra y dice solo `IMAGE`, que escribió esa parte por sí misma. Docker no acepta esa P mayúscula, pero déjala por ahora: el paso 3 lo arregla.",
+      blank:
+        "**2. Huecos.** IMAGE termina en un hueco, tag, que por defecto vale latest, y ahora el comando lo rellena con RELEASE. Pasa el cursor sobre 2.4.0: `IMAGE;tag -> RELEASE`. El punto y coma nombra el hueco igual que cuando lo rellenas, y la flecha sigue hasta lo que lo rellenó. Ahora borra `;tag={RELEASE}` del comando y pasa el cursor sobre latest: dice solo `IMAGE;tag`, porque lo escribió el valor por defecto del propio hueco.",
+      operation: (from) =>
+        `**3. Operaciones.** Docker solo acepta minúsculas, así que ahora el comando termina en \`|lowercase\`. Una operación convierte todo lo que leyó en una pieza nueva, así que el tooltip se divide en dos: la primera línea nombra la referencia y sus operaciones, y la línea que empieza por **${from}** enumera lo que leyeron. Pasa el cursor sobre la imagen: \`IMAGE|lowercase\`, y luego TEAM, APP y el tag, separados por comas. El tag tiene su propio camino, \`IMAGE;tag -> RELEASE\`, así que cada entrada ocupa una fila. Borra otra vez el relleno y caben todas en una línea: \`TEAM, APP, IMAGE;tag\`.`,
+      unnamed:
+        "**4. Referencias sin nombre.** Las builds estables llevan como tag su versión, y las demás su rama. TAG hace esa elección con `{|IF({STABLE};{RELEASE};{BRANCH})}`, y ahora el comando rellena el hueco con TAG. Una referencia sin variable no tiene nombre que mostrar, así que el tooltip la nombra por su operación, empezando por la barra y tal como la escribiste. Pasa el cursor sobre la imagen: la fila del tag ahora recorre `IMAGE;tag -> TAG -> |IF(...) -> RELEASE`, la rama que tomó el IF. Pon STABLE en false y la fila termina en BRANCH.",
+      argument: (from) =>
+        `**5. Operaciones que leen otras variables.** Para publicar la imagen también como latest, \`docker tag\` le da un segundo nombre. REF guarda la referencia entera del paso 4, y el segundo nombre cambia su tag por latest con \`{REF|replace({TAG};latest)}\`. Pasa el cursor sobre ese segundo nombre. Su última fila, \`REF|replace -> TAG -> ...\`, es texto que entró por un argumento de replace: \`A|op\` significa por una operación sobre A. Su primera fila, \`IMAGE|lowercase\`, es la operación de dentro de REF, y el **${from}** con sangría que tiene debajo pertenece a esa fila: enumera lo que leyó \`|lowercase\`, el mismo árbol del paso 4.`,
+      closing:
+        "Por hondo que llegue un tooltip, se lee siempre igual: busca cada pieza en la tabla de arriba y sigue las flechas.",
     },
     multilineReferences: {
       intro:

@@ -901,6 +901,7 @@ export interface Messages {
         edit: string,
         create: string,
         back: string,
+        tracingTitle: string,
       ) => string;
       shadesUnresolved: string;
       shadesUnresolvedDemoHint: string;
@@ -1038,6 +1039,15 @@ export interface Messages {
       table: string;
       demoHint: string;
       partialBranch: string;
+    };
+    tracingNestedValues: {
+      intro: (from: string) => string;
+      arrow: string;
+      blank: string;
+      operation: (from: string) => string;
+      unnamed: string;
+      argument: (from: string) => string;
+      closing: string;
     };
     multilineReferences: {
       intro: string;

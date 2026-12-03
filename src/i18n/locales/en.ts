@@ -1221,6 +1221,7 @@ export const en: Messages = {
       [DocsSectionId.VARIABLE_BOOLEAN]: "Boolean operations",
       [DocsSectionId.VARIABLE_LOGIC]: "Logical operations",
       [DocsSectionId.VARIABLE_CONDITIONAL]: "Conditional operations",
+      [DocsSectionId.TRACING_NESTED_VALUES]: "Tracing nested values",
       [DocsSectionId.MULTILINE_REFERENCES]: "Long references",
       [DocsSectionId.ESCAPING_BRACES]: "Escaping braces",
       [DocsSectionId.SECRET_VARIABLES]: "Secret variables",
@@ -1476,8 +1477,9 @@ If something goes wrong, undo it in this order:
         edit: string,
         create: string,
         back: string,
+        tracingTitle: string,
       ) =>
-        `When the tints alone are not enough, hover over any highlighted piece of a resolved command: it names the variable that wrote it, after every variable it was read through. When an operation like \`|uppercase\` reworked the text, a second line names the variables it was made from, spelled the same way: \`->\` leads to a variable read inside the one before it, \`;name\` after a variable means the text went through that blank, \`|replace\` after one means that operation read it in an argument, a comma separates variables read side by side, and a variable that holds several others lists them on the lines below it. The tooltip's actions work on the highlighted name, the last variable it was read through until you click another. In the workspace its arrow button (**${goToDefinition}**) takes you to that variable in the variables view, and **${edit}** opens its key and value right there in the tooltip, so you can change them without leaving the command. A reference to a variable that doesn't exist yet offers **${create}** instead, which adds it and opens the same editor with its value ready to type. **${back}**, in the editor's corner, returns to the names, so you can pick and edit another variable.`,
+        `When the tints alone are not enough, hover over any highlighted piece of a resolved command: it names the variable that wrote it, after every variable it was read through, each one joined to the next by \`->\`. Once blanks and operations come in, the tooltip has a lot more to say, and **${tracingTitle}** reads it step by step. The tooltip's actions work on the highlighted name, the last variable it was read through until you click another. In the workspace its arrow button (**${goToDefinition}**) takes you to that variable in the variables view, and **${edit}** opens its key and value right there in the tooltip, so you can change them without leaving the command. A reference to a variable that doesn't exist yet offers **${create}** instead, which adds it and opens the same editor with its value ready to type. **${back}**, in the editor's corner, returns to the names, so you can pick and edit another variable.`,
       shadesUnresolved:
         "A reference that does not resolve is counted the same way, in red instead of green: the rest of the command still resolves and only the broken part is marked, at the depth it sits at. So one glance also tells you how deep a problem is, not just that there is one.",
       shadesUnresolvedDemoHint:
@@ -1757,6 +1759,34 @@ If something goes wrong, undo it in this order:
         "Below, change `LEVEL` to make the first flag come and go, and put a letter in `RETRIES` to make the second one disappear:",
       partialBranch:
         "A branch is handed back as you wrote it, so a reference inside it that does not resolve is marked in red and the rest of the branch still resolves. The branch nobody took is never read at all, so a broken reference parked there costs nothing. The condition is the one part that must resolve: without an answer there is nothing to choose with, so the whole reference stays as written.",
+    },
+    tracingNestedValues: {
+      intro: (from) =>
+        `Hover any highlighted text in a resolved command and its tooltip tells you where that text came from. A plain reference gives a short answer, but once blanks and operations mix, the answer grows into a small tree. Every tree, however big, is made of these few pieces:
+
+| Piece | Meaning |
+| --- | --- |
+| \`A -> B\` | B was read inside A |
+| \`A;b\` | Through A's blank b, filled or left to its default |
+| **${from}** | What an operation read |
+| A comma | Things read side by side |
+| \`\\|op\` | An unnamed reference, like \`{\\|IF(...)}\` |
+| \`A\\|op\` | Through an operation on A: one of its arguments, or the branch IF handed on |
+| An indented **${from}** | What the row above it read |
+
+No need to learn them by heart. Below, one command grows step by step until its tooltip uses all of them, so you can try each piece as it comes.`,
+      arrow:
+        "**1. The arrow.** Here IMAGE is built from TEAM and APP. Hover Payments in the command: the tooltip reads `IMAGE -> TEAM`, so the command read IMAGE, and TEAM was read inside it. Hover the slash and it is just `IMAGE`, which wrote that part itself. Docker won't take that capital P, but leave it for now: step 3 fixes it.",
+      blank:
+        "**2. Blanks.** IMAGE ends in a blank, tag, which defaults to latest, and the command now fills it with RELEASE. Hover 2.4.0: `IMAGE;tag -> RELEASE`. The semicolon names the blank the same way you fill it, and the arrow leads on to what filled it. Now delete `;tag={RELEASE}` from the command and hover latest: it reads just `IMAGE;tag`, because the blank's own default wrote it.",
+      operation: (from) =>
+        `**3. Operations.** Docker only accepts lower case, so the command now ends in \`|lowercase\`. An operation turns everything it read into one new piece, so the tooltip splits in two: the first line names the reference and its operations, and the line starting with **${from}** lists what they read. Hover the image: \`IMAGE|lowercase\`, then TEAM, APP and the tag, separated by commas. The tag has a road of its own, \`IMAGE;tag -> RELEASE\`, so each entry takes a row. Delete the fill again and they all fit on one line: \`TEAM, APP, IMAGE;tag\`.`,
+      unnamed:
+        "**4. Unnamed references.** Stable builds are tagged with their release, and anything else with its branch. TAG makes that choice with `{|IF({STABLE};{RELEASE};{BRANCH})}`, and the command now fills the blank with TAG. A reference with no variable has no name to show, so the tooltip names it by its operation, starting with the bar and spelled as you wrote it. Hover the image: the tag's row now runs `IMAGE;tag -> TAG -> |IF(...) -> RELEASE`, the branch the IF took. Set STABLE to false and the row ends in BRANCH instead.",
+      argument: (from) =>
+        `**5. Operations that read other variables.** To publish the image as latest too, \`docker tag\` gives it a second name. REF holds the whole reference from step 4, and the second name swaps its tag for latest with \`{REF|replace({TAG};latest)}\`. Hover that second name. Its last row, \`REF|replace -> TAG -> ...\`, is text that came in through an argument of replace: \`A|op\` means through an operation on A. Its first row, \`IMAGE|lowercase\`, is the operation inside REF, and the indented **${from}** below it belongs to that row: it lists what \`|lowercase\` read, the very tree from step 4.`,
+      closing:
+        "However deep a tooltip gets, it reads the same way: find each piece in the table at the top, and follow the arrows.",
     },
     multilineReferences: {
       intro:

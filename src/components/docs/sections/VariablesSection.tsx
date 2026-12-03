@@ -1,3 +1,4 @@
+import { DocsSectionId } from "@/common/constants/docs";
 import { SortDirection, VaultPrompt } from "@/common/enums";
 import { BlocksList } from "@/components/blocks/BlocksList";
 import { useTranslation } from "@/i18n";
@@ -184,6 +185,7 @@ export function VariableReferencesDocs() {
           t.command.editVariable,
           t.tabs.defineVariable,
           t.common.back,
+          t.docs.toc[DocsSectionId.TRACING_NESTED_VALUES],
         )}
       />
       <Prose text={t.docs.variableReferences.shadesUnresolved} />
@@ -933,6 +935,70 @@ export function VariableConditionalDocs() {
         <BlocksList />
       </DemoWorkspace>
       <Prose text={t.docs.variableConditional.partialBranch} />
+    </>
+  );
+}
+
+/** One example for the whole page. */
+const TRACING_VARIABLES = [
+  ["TEAM", "Payments"],
+  ["APP", "checkout"],
+  ["IMAGE", "{TEAM}/{APP}:{;tag=latest}"],
+  ["RELEASE", "2.4.0"],
+  ["STABLE", "true"],
+  ["BRANCH", "main"],
+  ["TAG", "{|IF({STABLE};{RELEASE};{BRANCH})}"],
+  ["REF", "{IMAGE;tag={TAG}|lowercase}"],
+] as const;
+
+interface TracingDemoProps {
+  uses: number;
+  command: string;
+}
+
+function TracingDemo({ uses, command }: TracingDemoProps) {
+  return (
+    <DemoWorkspace
+      tabs={[
+        {
+          variables: TRACING_VARIABLES.slice(0, uses).map(([key, value]) =>
+            demoVariable(key, value),
+          ),
+          blocks: [demoCommand(command)],
+        },
+      ]}
+    >
+      <DemoVariableRows />
+      <BlocksList />
+    </DemoWorkspace>
+  );
+}
+
+export function TracingNestedValuesDocs() {
+  const t = useTranslation();
+  const docs = t.docs.tracingNestedValues;
+  const from = t.command.derivedFrom;
+
+  return (
+    <>
+      <Prose text={docs.intro(from)} />
+      <Prose text={docs.arrow} />
+      <TracingDemo uses={3} command="docker push {IMAGE}" />
+      <Prose text={docs.blank} />
+      <TracingDemo uses={4} command="docker push {IMAGE;tag={RELEASE}}" />
+      <Prose text={docs.operation(from)} />
+      <TracingDemo
+        uses={4}
+        command="docker push {IMAGE;tag={RELEASE}|lowercase}"
+      />
+      <Prose text={docs.unnamed} />
+      <TracingDemo uses={7} command="docker push {IMAGE;tag={TAG}|lowercase}" />
+      <Prose text={docs.argument(from)} />
+      <TracingDemo
+        uses={8}
+        command="docker tag {REF} {REF|replace({TAG};latest)}"
+      />
+      <Prose text={docs.closing} />
     </>
   );
 }
