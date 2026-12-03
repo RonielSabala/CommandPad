@@ -1,6 +1,9 @@
 import { ReferenceConfig } from "@/common/config";
-import type { ResolvedSpan } from "@/common/types";
+import type { ResolvedSpan, SpanOrigin } from "@/common/types";
+import { VariableSyntax } from "@/common/variableSyntax";
 import { trimmedStart } from "@/utils/string";
+
+const NO_ORIGINS: readonly SpanOrigin[] = [];
 
 export function flatSpans(text: string, source?: string): ResolvedSpan[] {
   return text ? [{ text, depth: 0, source }] : [];
@@ -61,12 +64,84 @@ export function chainVia(
     : head || tail;
 }
 
-/** The key that wrote the text a `derivedFrom` path ends at. */
-export function pathWriter(path: string): string {
+export interface SourceLink {
+  source: string;
+  operations?: string;
+}
+
+/** Where a link's source ends and the operations it went through begin. */
+function sourceEnd(link: string): number {
+  const at = link.indexOf(VariableSyntax.OPERATION_SEPARATOR);
+  return at === -1 ? link.length : at;
+}
+
+export function parseLink(link: string): SourceLink {
+  const end = sourceEnd(link);
+  return end === link.length
+    ? { source: link }
+    : { source: link.slice(0, end), operations: link.slice(end) };
+}
+
+/** Where the blank in a link's source is named. */
+function paramAt(link: string, end: number): number {
+  const at = link.indexOf(VariableSyntax.PARAM_SEPARATOR);
+  return at < end ? at : -1;
+}
+
+/** The variable a span's `source`, or any link, names. */
+export function sourceKey(source: string): string {
+  const end = sourceEnd(source);
+  const param = paramAt(source, end);
+  const keyEnd = param === -1 ? end : param;
+
+  return keyEnd === source.length ? source : source.slice(0, keyEnd);
+}
+
+/** The blank a span's `source`, or any link, names. */
+export function sourceParam(source: string): string | undefined {
+  const end = sourceEnd(source);
+  const param = paramAt(source, end);
+
+  return param === -1
+    ? undefined
+    : source.slice(param + VariableSyntax.PARAM_SEPARATOR.length, end);
+}
+
+export function pathLinks(path: string): string[] {
+  return path.split(ReferenceConfig.CHAIN_SEPARATOR);
+}
+
+function lastLink(path: string): string {
   const at = path.lastIndexOf(ReferenceConfig.CHAIN_SEPARATOR);
   return at === -1
     ? path
     : path.slice(at + ReferenceConfig.CHAIN_SEPARATOR.length);
+}
+
+/** Every key whose text `origins` say an operation read, added to `keys`. */
+export function originWriters(
+  origins: readonly SpanOrigin[],
+  keys: string[] = [],
+): string[] {
+  for (const { path, derivedFrom } of origins) {
+    const writer = sourceKey(lastLink(path));
+    if (writer) {
+      keys.push(writer);
+    }
+
+    if (derivedFrom) {
+      originWriters(derivedFrom, keys);
+    }
+  }
+
+  return keys;
+}
+
+/** Whether an operation that read `spans` read any other key's text. */
+export function readsOtherKeys(spans: readonly ResolvedSpan[]): boolean {
+  return spans.some(
+    (span) => !span.unresolved && (span.depth > 0 || !!span.derivedFrom),
+  );
 }
 
 /** Whether `via` is `chain` or runs on past it. */
@@ -114,7 +189,20 @@ function sameItems<T>(
   return a === b || (a.length === b.length && a.every((x, i) => same(x, b[i])));
 }
 
-const NO_KEYS: readonly string[] = [];
+export function sameOrigin(a: SpanOrigin, b: SpanOrigin): boolean {
+  return (
+    a.path === b.path &&
+    a.operations === b.operations &&
+    sameOrigins(a.derivedFrom, b.derivedFrom)
+  );
+}
+
+function sameOrigins(
+  a: readonly SpanOrigin[] = NO_ORIGINS,
+  b: readonly SpanOrigin[] = NO_ORIGINS,
+): boolean {
+  return sameItems(a, b, sameOrigin);
+}
 
 function sameSpan(a: ResolvedSpan, b: ResolvedSpan): boolean {
   return (
@@ -124,11 +212,7 @@ function sameSpan(a: ResolvedSpan, b: ResolvedSpan): boolean {
     !a.unresolved === !b.unresolved &&
     a.operations === b.operations &&
     a.via === b.via &&
-    sameItems(
-      a.derivedFrom ?? NO_KEYS,
-      b.derivedFrom ?? NO_KEYS,
-      (x, y) => x === y,
-    )
+    sameOrigins(a.derivedFrom, b.derivedFrom)
   );
 }
 

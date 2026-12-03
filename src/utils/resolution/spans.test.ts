@@ -1,9 +1,10 @@
 import { ReferenceConfig } from "@/common/config";
-import type { ResolvedSpan } from "@/common/types";
+import type { ResolvedSpan, SpanOrigin } from "@/common/types";
 import { nesting, runbook } from "@/test";
 import { describe, expect, it } from "vitest";
 
 import { sourcePath } from "./params";
+import { maskSpans } from "./segments";
 import { chainVia, viaRunsThrough } from "./spans";
 
 function allSpans(
@@ -17,7 +18,7 @@ function spans(book: ReturnType<typeof runbook>, command: string) {
   return nesting(allSpans(book, command));
 }
 
-/** A `derivedFrom` path through `keys`. */
+/** An origin's path through `keys`. */
 function keyChain(...keys: string[]): string {
   return keys.join(ReferenceConfig.CHAIN_SEPARATOR);
 }
@@ -112,7 +113,7 @@ describe("nesting depth", () => {
         text: "SVC-API",
         depth: 1,
         source: "SERVICE",
-        derivedFrom: ["NAME"],
+        derivedFrom: [{ path: "NAME" }],
         operations: "|uppercase",
       },
     ]);
@@ -124,7 +125,10 @@ describe("nesting depth", () => {
         text: "svc-apiPI",
         depth: 1,
         source: "NAME",
-        derivedFrom: ["SERVICE", keyChain("SERVICE", "NAME")],
+        derivedFrom: [
+          { path: keyChain("NAME|replace", "SERVICE") },
+          { path: keyChain("NAME|replace", "SERVICE", "NAME") },
+        ],
         operations: "|uppercase|replace(A;{SERVICE})",
       },
     ]);
@@ -155,7 +159,7 @@ describe("nesting depth", () => {
         text: "svcbc",
         depth: 2,
         source: "KEEP;name",
-        derivedFrom: ["SERVICE"],
+        derivedFrom: [{ path: keyChain("KEEP;name|replace", "SERVICE") }],
       },
     ]);
     expect(spans(blanks, "{LOUD;name={SERVICE}}")).toEqual([
@@ -164,7 +168,7 @@ describe("nesting depth", () => {
         depth: 2,
         source: "LOUD;name",
         operations: "|uppercase",
-        derivedFrom: ["SERVICE"],
+        derivedFrom: [{ path: "SERVICE" }],
       },
     ]);
   });
@@ -181,7 +185,7 @@ describe("nesting depth", () => {
         depth: 2,
         source: "LOUD;name",
         operations: "|uppercase",
-        derivedFrom: ["SERVICE"],
+        derivedFrom: [{ path: "SERVICE" }],
       },
     ]);
   });
@@ -382,7 +386,10 @@ describe("nesting through an IF branch", () => {
       {
         text: "SVC-API",
         depth: 1,
-        derivedFrom: ["SERVICE", keyChain("SERVICE", "NAME"), "NAME"],
+        derivedFrom: [
+          { path: keyChain("|IF", "SERVICE") },
+          { path: keyChain("|IF", "SERVICE", "NAME") },
+        ],
         operations: "|IF(true;{SERVICE};{NAME})|uppercase",
       },
     ]);
@@ -542,7 +549,7 @@ describe("source paths", () => {
   });
 });
 
-describe("derived paths", () => {
+describe("derived from", () => {
   const book = runbook({
     MISSING: "beta",
     PROJECT: "commandpad {MISSING}",
@@ -551,61 +558,162 @@ describe("derived paths", () => {
     INNER: "x{PROJECT}",
     WRAP: "{MISSING}",
     LOUD: "{;name|uppercase}",
+    QUIET: "{PROJECT|lowercase}",
+    OUTER: "{QUIET}",
+    SLOT: "<{;slot}>",
+    FILLED: "{SLOT;slot={WRAP}}",
+    FALLBACK: "<{;slot={WRAP}}>",
+    SWAP: "{;name|replace(a;{REGION})}",
+    YES: "true",
+    CHOICE: "{|IF(true;{REGION};{MISSING})}",
+    SIZE: "2",
+    COUNT: "{|calc({SIZE} + 1)}",
   });
 
-  function derived(command: string): readonly string[] | undefined {
+  function derived(command: string): readonly SpanOrigin[] | undefined {
     const [span, ...rest] = allSpans(book, command);
     expect(rest).toEqual([]);
 
     return span.derivedFrom;
   }
 
+  function paths(...chains: string[][]): SpanOrigin[] {
+    return chains.map((keys) => ({ path: keyChain(...keys) }));
+  }
+
   it("names a key read inside another through it", () => {
-    expect(derived("{LOUD;name={PROJECT}}")).toEqual([
-      "PROJECT",
-      keyChain("PROJECT", "MISSING"),
-    ]);
+    expect(derived("{LOUD;name={PROJECT}}")).toEqual(
+      paths(["PROJECT"], ["PROJECT", "MISSING"]),
+    );
   });
 
   it("tells a key read inside another from one beside it", () => {
-    expect(derived("{LOUD;name={PROJECT}-{MISSING}}")).toEqual([
-      "PROJECT",
-      keyChain("PROJECT", "MISSING"),
-      "MISSING",
-    ]);
+    expect(derived("{LOUD;name={PROJECT}-{MISSING}}")).toEqual(
+      paths(["PROJECT"], ["PROJECT", "MISSING"], ["MISSING"]),
+    );
   });
 
   it("follows a key read inside another at any depth", () => {
-    expect(derived("{LOUD;name={INNER}}")).toEqual([
-      "INNER",
-      keyChain("INNER", "PROJECT"),
-      keyChain("INNER", "PROJECT", "MISSING"),
-    ]);
+    expect(derived("{LOUD;name={INNER}}")).toEqual(
+      paths(["INNER"], ["INNER", "PROJECT"], ["INNER", "PROJECT", "MISSING"]),
+    );
   });
 
   it("gives each key a key holds its own path", () => {
-    expect(derived("{LOUD;name={HOLDER}}")).toEqual([
-      keyChain("HOLDER", "MISSING"),
-      "HOLDER",
-      keyChain("HOLDER", "REGION"),
-    ]);
+    expect(derived("{LOUD;name={HOLDER}}")).toEqual(
+      paths(["HOLDER", "MISSING"], ["HOLDER"], ["HOLDER", "REGION"]),
+    );
   });
 
   it("names a key that only passed another's text on", () => {
-    expect(derived("{LOUD;name={WRAP}}")).toEqual([
-      keyChain("WRAP", "MISSING"),
-    ]);
-  });
-
-  it("carries the paths a fill was itself derived along", () => {
-    expect(derived("{LOUD;name={PROJECT|lowercase}}")).toEqual([
-      "PROJECT",
-      keyChain("PROJECT", "MISSING"),
-    ]);
+    expect(derived("{LOUD;name={WRAP}}")).toEqual(paths(["WRAP", "MISSING"]));
   });
 
   it("starts below the key the operation ran on", () => {
-    expect(derived("{PROJECT|uppercase}")).toEqual(["MISSING"]);
+    expect(derived("{PROJECT|uppercase}")).toEqual(paths(["MISSING"]));
+  });
+
+  it("keeps what a fill was itself derived from under it", () => {
+    expect(derived("{LOUD;name={PROJECT|lowercase}}")).toEqual([
+      {
+        path: "PROJECT",
+        operations: "|lowercase",
+        derivedFrom: paths(["MISSING"]),
+      },
+    ]);
+  });
+
+  it("keeps the operations a key inside ran, and what they read", () => {
+    expect(derived("{OUTER|uppercase}")).toEqual([
+      {
+        path: keyChain("QUIET", "PROJECT"),
+        operations: "|lowercase",
+        derivedFrom: paths(["MISSING"]),
+      },
+    ]);
+  });
+
+  it("names the blank a fill came through", () => {
+    expect(derived("{FILLED|uppercase}")).toEqual(
+      paths(["SLOT"], ["SLOT;slot", "WRAP", "MISSING"]),
+    );
+  });
+
+  it("names the blank a default came through", () => {
+    expect(derived("{FALLBACK|uppercase}")).toEqual(
+      paths(["FALLBACK;slot", "WRAP", "MISSING"]),
+    );
+  });
+
+  it("tells a key an operation's argument read from one inside the value", () => {
+    expect(derived("{HOLDER|replace(e;{INNER})}")).toEqual(
+      paths(
+        ["MISSING"],
+        ["REGION"],
+        ["HOLDER|replace", "INNER"],
+        ["HOLDER|replace", "INNER", "PROJECT"],
+        ["HOLDER|replace", "INNER", "PROJECT", "MISSING"],
+      ),
+    );
+  });
+
+  it("names the operation of a blank's chain whose argument read a key", () => {
+    expect(derived("{SWAP;name=abc}")).toEqual(
+      paths(["SWAP;name|replace", "REGION"]),
+    );
+  });
+
+  it("leaves out the value an operation never read", () => {
+    expect(derived("{PROJECT|calc(1 + 2)}")).toBeUndefined();
+    expect(derived("{PROJECT|key}")).toBeUndefined();
+    expect(derived("{PROJECT|uppercase|EQUALS({REGION};eu)}")).toEqual(
+      paths(["PROJECT|EQUALS", "REGION"]),
+    );
+  });
+
+  it("names an IF's condition and the branch it took, never the other", () => {
+    expect(derived("{|IF({YES};{REGION};{MISSING})|uppercase}")).toEqual(
+      paths(["|IF", "YES"], ["|IF", "REGION"]),
+    );
+  });
+
+  it("names an unnamed reference by its operations", () => {
+    expect(derived("{CHOICE|uppercase}")).toEqual(
+      paths(["|IF(true;{REGION};{MISSING})", "REGION"]),
+    );
+    expect(derived("{COUNT|uppercase}")).toEqual([
+      {
+        path: "",
+        operations: "|calc({SIZE} + 1)",
+        derivedFrom: paths(["|calc", "SIZE"]),
+      },
+    ]);
+  });
+
+  it("names the reference and its IF a branch's text came through", () => {
+    const [span] = allSpans(book, "{PROJECT|IF(true;{REGION};x)}");
+    expect(sourcePath(span.source ?? "", span.via)).toEqual([
+      "PROJECT|IF(true;{REGION};x)",
+      "REGION",
+    ]);
+
+    const [unnamed] = allSpans(book, "{|IF(true;{REGION};x)}");
+    expect(sourcePath(unnamed.source ?? "", unnamed.via)).toEqual([
+      "|IF(true;{REGION};x)",
+      "REGION",
+    ]);
+  });
+
+  it("masks what anything at any depth derived from a secret", () => {
+    for (const [command, secret] of [
+      ["{OUTER|uppercase}", "MISSING"],
+      ["{COUNT|uppercase}", "SIZE"],
+      ["{REGION|replace(e;{FILLED})}", "MISSING"],
+    ]) {
+      expect(maskSpans(allSpans(book, command), new Set([secret]))).toEqual([
+        null,
+      ]);
+    }
   });
 });
 

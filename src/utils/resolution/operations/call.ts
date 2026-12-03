@@ -31,6 +31,8 @@ export interface CallOperationSpec {
   verbatimFrom?: number;
   /** Whether a leading negation mark may flip the answer. */
   negatable?: true;
+  /** Whether it never reads the incoming value. */
+  ignoresInput?: true;
   /** Every keyword the call answers to, mapped to what that spelling builds. */
   builders: Record<string, CallBuilder | undefined>;
 }
@@ -79,6 +81,7 @@ export function defineCallOperation(
       arity: spec.arity,
     })),
     negatable: spec.negatable,
+    ignoresInput: spec.ignoresInput,
     parse: (operation) => {
       const groups = CallOperationRegex.exec(operation.text)?.groups;
       const build = groups && spec.builders[groups[CallGroup.KEYWORD]];

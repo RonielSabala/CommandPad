@@ -3,17 +3,18 @@ import { ReferenceSurface } from "@/common/enums";
 import type { ResolvedSpan } from "@/common/types";
 import { VariableSyntax } from "@/common/variableSyntax";
 
-import type { OperationChunk } from "./operations";
+import type { ChainRead, OperationChunk } from "./operations";
 import { applyOperations } from "./operations";
 import type { ResolvedTemplate } from "./params";
 import {
   applyTemplateParams,
-  derivedPaths,
+  chainOrigins,
   holdsBlank,
   openBlanksUnresolved,
   parseParam,
 } from "./params";
 import {
+  chainVia,
   flatSpans,
   hasUnresolvedSpans,
   literalGroupSpans,
@@ -225,27 +226,39 @@ function resolveChunk(
  */
 function derivedSpans(
   text: string,
-  source: string | undefined,
+  key: string,
   value: OperationChunk,
   operations: readonly OperationChunk[],
   chain: string,
+  read: readonly ChainRead[],
 ): ResolvedSpan[] {
   if (!text) {
     return [];
   }
 
-  const span: ResolvedSpan = { text, depth: 0, source, operations: chain };
-  const paths = derivedPaths(
-    source,
-    value.spans,
-    ...operations.map((operation) => operation.spans),
-  );
+  const span: ResolvedSpan = {
+    text,
+    depth: 0,
+    source: key || undefined,
+    operations: chain,
+  };
 
-  if (paths.length > 0) {
-    span.derivedFrom = paths;
+  const origins = chainOrigins(read, value.spans, key, operations);
+  if (origins.length > 0) {
+    span.derivedFrom = origins;
   }
 
   return [span];
+}
+
+/** The spans an operation handed on whole. */
+function passedSpans(
+  spans: readonly ResolvedSpan[],
+  link: string,
+): ResolvedSpan[] {
+  return spans.map((span) =>
+    span.depth > 0 ? { ...span, via: chainVia(link, span.via) } : span,
+  );
 }
 
 /** Describes a reference that did not resolve. */
@@ -554,24 +567,27 @@ function resolveReferenceAt(
   const applied = applyOperations(literalBraceSpans(output).text, operations, {
     key,
   });
+
+  // What the operations before `end` produced
+  const appliedSpans = (end: number): ResolvedSpan[] =>
+    applied.spans && applied.passedAt !== undefined
+      ? passedSpans(applied.spans, key + writtenOperations[applied.passedAt])
+      : derivedSpans(
+          applied.text,
+          key,
+          output,
+          operations,
+          writtenOperations.slice(0, end).join(""),
+          applied.read,
+        );
+
   if (!applied.ok) {
     if (applied.failedAt === 0) {
       return unresolvedReference();
     }
 
     const produced = escapeLiteralBraceSpans(
-      {
-        text: applied.text,
-        spans:
-          applied.spans ??
-          derivedSpans(
-            applied.text,
-            source,
-            output,
-            operations.slice(0, applied.failedAt),
-            writtenOperations.slice(0, applied.failedAt).join(""),
-          ),
-      },
+      { text: applied.text, spans: appliedSpans(applied.failedAt) },
       context.surface,
     );
 
@@ -598,18 +614,7 @@ function resolveReferenceAt(
   }
 
   const result = escapeLiteralBraceSpans(
-    {
-      text: applied.text,
-      spans:
-        applied.spans ??
-        derivedSpans(
-          applied.text,
-          source,
-          output,
-          operations,
-          writtenOperations.join(""),
-        ),
-    },
+    { text: applied.text, spans: appliedSpans(operations.length) },
     context.surface,
   );
 

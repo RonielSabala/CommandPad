@@ -32,8 +32,6 @@ export {
   chainOperations,
   getTemplateParamNames,
   namedParams,
-  sourceKey,
-  sourceParam,
   sourcePath
 } from "./params";
 export {
@@ -50,6 +48,13 @@ export {
   maskSpans,
   resolvedSegmentKeys
 } from "./segments";
+export {
+  parseLink,
+  pathLinks,
+  sameOrigin,
+  sourceKey,
+  sourceParam
+} from "./spans";
 export {
   braceToken,
   braceTokenKeyRange,

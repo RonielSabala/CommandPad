@@ -12,6 +12,7 @@ const OTHERWISE_INDEX = 2;
 export const IF_OPERATION: OperationDefinition = defineCallOperation({
   arity: IfSyntax.ARITY,
   verbatimFrom: THEN_INDEX,
+  ignoresInput: true,
   builders: {
     [IfSyntax.KEYWORD]: (args, argumentSpans) => {
       const [condition = "", then = "", otherwise = ""] = args;
@@ -27,7 +28,7 @@ export const IF_OPERATION: OperationDefinition = defineCallOperation({
         argumentSpans(value ? THEN_INDEX : OTHERWISE_INDEX),
       );
 
-      return () => ({ text: branch, spans });
+      return () => ({ text: branch, spans, read: argumentSpans(0) });
     },
   },
 });

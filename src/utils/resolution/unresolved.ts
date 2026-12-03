@@ -3,11 +3,11 @@ import { CommandSegmentType, UnresolvedCause } from "@/common/enums";
 import type { Block, CommandSegment, ResolvedSpan } from "@/common/types";
 
 import { findUnresolvedOffset, resolveCommandSegments } from "./command";
-import { sourceKey } from "./params";
 import { maskedText } from "./segments";
 import {
   chainVia,
   hasUnresolvedSpans,
+  sourceKey,
   spansText,
   viaRunsThrough,
 } from "./spans";

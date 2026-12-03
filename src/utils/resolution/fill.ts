@@ -4,9 +4,9 @@ import type { ResolvedSpan } from "@/common/types";
 import { VariableSyntax } from "@/common/variableSyntax";
 
 import { resolveCommandText } from "./command";
-import { paramChunkName, sourceKey, sourceParam } from "./params";
+import { paramChunkName } from "./params";
 import { maskSpans } from "./segments";
-import { spansJoin } from "./spans";
+import { sourceKey, sourceParam, spansJoin } from "./spans";
 import {
   scanReferences,
   splitReferenceBody,

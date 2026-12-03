@@ -1,9 +1,13 @@
 import { ReferenceConfig } from "@/common/config";
 import { ESCAPE_CHAR } from "@/common/regex";
-import type { ResolvedSpan } from "@/common/types";
+import type { ResolvedSpan, SpanOrigin } from "@/common/types";
 import { VariableSyntax } from "@/common/variableSyntax";
 
-import { applyOperations } from "./operations";
+import {
+  applyOperations,
+  type ChainRead,
+  operationKeyword,
+} from "./operations";
 import type { OperationChunk, OperationContext } from "./operations/types";
 import {
   chainVia,
@@ -11,12 +15,14 @@ import {
   hasUnresolvedSpans,
   mergeSpans,
   placeSpans,
+  readsOtherKeys,
+  sameOrigin,
   sliceSpans,
+  sourceKey,
   spanAt,
   spansText,
   trimSpans,
   unresolvedSpans,
-  viaRunsThrough,
 } from "./spans";
 import type { ReferenceBodyChunk } from "./token";
 import { scanBraces, splitReferenceBody } from "./token";
@@ -109,20 +115,6 @@ function blankSource(key: string, name: string): string | undefined {
   return key ? `${key}${VariableSyntax.PARAM_SEPARATOR}${name}` : undefined;
 }
 
-/** The variable a span's `source` names. */
-export function sourceKey(source: string): string {
-  const separator = source.indexOf(VariableSyntax.PARAM_SEPARATOR);
-  return separator === -1 ? source : source.slice(0, separator);
-}
-
-/** The blank a span's `source` names. */
-export function sourceParam(source: string): string | undefined {
-  const separator = source.indexOf(VariableSyntax.PARAM_SEPARATOR);
-  return separator === -1
-    ? undefined
-    : source.slice(separator + VariableSyntax.PARAM_SEPARATOR.length);
-}
-
 /** The blank a param chunk names. */
 export function paramChunkName(chunk: string): string {
   const at = chunk.indexOf(VariableSyntax.PARAM_ASSIGNMENT);
@@ -152,49 +144,77 @@ export function sourcePath(source: string, via: string | undefined): string[] {
   });
 }
 
-/** The keys a span came through, ending at the one that wrote it. */
-function keyPath(source: string, via: string | undefined): string {
-  return sourcePath(source, via)
-    .map(sourceKey)
-    .filter((key, i, keys) => key !== keys[i - 1])
-    .join(ReferenceConfig.CHAIN_SEPARATOR);
+/** How the text of another key reached `span`. */
+function spanOrigin(span: ResolvedSpan): SpanOrigin {
+  const origin: SpanOrigin = {
+    path: sourcePath(span.source ?? "", span.via).join(
+      ReferenceConfig.CHAIN_SEPARATOR,
+    ),
+  };
+
+  if (span.operations) {
+    origin.operations = span.operations;
+  }
+
+  if (span.derivedFrom) {
+    origin.derivedFrom = span.derivedFrom;
+  }
+
+  return origin;
 }
 
-/** How the text of keys other than `owner` reached any of `inputs`. */
-export function derivedPaths(
-  owner: string | undefined,
-  ...inputs: (readonly ResolvedSpan[] | undefined)[]
-): string[] {
-  const paths = new Set<string>();
+/**
+ * What a chain read, `value` being the spans of the text it ran on, `owner` the
+ * link its operations hang off and `args(at)` the spans of the operation at
+ * `at` when the chain did not carry them.
+ */
+export function chainOrigins(
+  read: readonly ChainRead[],
+  value: readonly ResolvedSpan[] | undefined,
+  owner: string,
+  operations: readonly OperationChunk[],
+  args?: (at: number) => readonly ResolvedSpan[],
+): SpanOrigin[] {
+  const origins: SpanOrigin[] = [];
 
-  // Paths start below `owner`
-  const add = (path: string | undefined): void => {
-    const below =
-      path && owner && viaRunsThrough(path, owner)
-        ? path.slice(owner.length + ReferenceConfig.CHAIN_SEPARATOR.length)
-        : path;
+  const add = (origin: SpanOrigin, link: string | undefined): void => {
+    const headed = link
+      ? {
+          ...origin,
+          path: link + ReferenceConfig.CHAIN_SEPARATOR + origin.path,
+        }
+      : origin;
 
-    if (below) {
-      paths.add(below);
+    if (!origins.some((listed) => sameOrigin(listed, headed))) {
+      origins.push(headed);
     }
   };
 
-  for (const spans of inputs) {
-    for (const span of spans ?? []) {
+  for (const { at, spans } of read) {
+    const link =
+      at === undefined
+        ? undefined
+        : owner +
+          VariableSyntax.OPERATION_SEPARATOR +
+          operationKeyword(operations[at].text);
+
+    const input = at === undefined ? value : (spans ?? args?.(at));
+
+    for (const span of input ?? []) {
       if (span.unresolved) {
         continue;
       }
 
-      const base = span.source && keyPath(span.source, span.via);
-      add(base);
-
-      for (const path of span.derivedFrom ?? []) {
-        add(chainVia(base, path));
+      // Text the operations made themselves names only what they read
+      if (span.depth === 0) {
+        span.derivedFrom?.forEach((origin) => add(origin, link));
+      } else {
+        add(spanOrigin(span), link);
       }
     }
   }
 
-  return [...paths];
+  return origins;
 }
 
 /** The operations a span's `operations` chain ran. */
@@ -217,19 +237,37 @@ function derivedBlankSpan(
   blank: TemplateBlank,
   value: readonly ResolvedSpan[] | undefined,
   chain: readonly ResolvedSpan[],
+  read: readonly ChainRead[],
 ): ResolvedSpan {
-  const owner = source && sourceKey(source);
   const span: ResolvedSpan = { text, depth, source, via };
 
-  if (derivedPaths(owner, chain).length === 0) {
+  if (!readsOtherKeys(chain)) {
     span.operations = blank.operations
       .map((op) => VariableSyntax.OPERATION_SEPARATOR + op.text.trim())
       .join("");
   }
 
-  const paths = derivedPaths(owner, value, chain);
-  if (paths.length > 0) {
-    span.derivedFrom = paths;
+  // Each operation's text in `chain`
+  const starts: number[] = [];
+  let at = 0;
+
+  for (const operation of blank.operations) {
+    at += VariableSyntax.OPERATION_SEPARATOR.length;
+    starts.push(at);
+    at += operation.text.length;
+  }
+
+  const origins = chainOrigins(
+    read,
+    value,
+    source ?? "",
+    blank.operations,
+    (i) =>
+      sliceSpans(chain, starts[i], starts[i] + blank.operations[i].text.length),
+  );
+
+  if (origins.length > 0) {
+    span.derivedFrom = origins;
   }
 
   return span;
@@ -552,6 +590,7 @@ function fillBlanks(
               chainStart,
               end - VariableSyntax.BRACE_CLOSE.length,
             ),
+            applied.read,
           ),
         ];
 

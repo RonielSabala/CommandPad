@@ -250,7 +250,6 @@ export const ReferenceConfig = {
   SHOWN_PATH_SEPARATOR: "->",
   SHOWN_KEY_SEPARATOR: ",",
   CHAIN_SEPARATOR: "",
-  DERIVED_SEPARATOR: "",
 } as const;
 
 export const BlankFillConfig = {

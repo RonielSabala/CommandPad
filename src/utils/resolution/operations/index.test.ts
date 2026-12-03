@@ -29,11 +29,11 @@ describe("applyOperations", () => {
         [{ text: `  ${SliceSyntax.KEYWORD} (1;)  ` }],
         CONTEXT,
       ),
-    ).toEqual({ text: "bc", ok: true });
+    ).toMatchObject({ text: "bc", ok: true });
   });
 
   it("passes the text through when there is nothing to apply", () => {
-    expect(applyOperations("abc", [], CONTEXT)).toEqual({
+    expect(applyOperations("abc", [], CONTEXT)).toMatchObject({
       text: "abc",
       ok: true,
     });
@@ -46,13 +46,13 @@ describe("applyOperations", () => {
         [{ text: CaseSyntax.UPPER }, { text: `${SliceSyntax.KEYWORD}(0;7)` }],
         CONTEXT,
       ),
-    ).toEqual({ text: "PAYMENT", ok: true });
+    ).toMatchObject({ text: "PAYMENT", ok: true });
   });
 
   it("hands each operation the reference's own key", () => {
     expect(
       applyOperations("anything", [{ text: OperationSyntax.KEY }], CONTEXT),
-    ).toEqual({
+    ).toMatchObject({
       text: "HOST",
       ok: true,
     });
@@ -65,7 +65,7 @@ describe("applyOperations", () => {
         [{ text: CaseSyntax.UPPER }, { text: "nope" }],
         CONTEXT,
       ),
-    ).toEqual({
+    ).toMatchObject({
       text: "ABC",
       ok: false,
       failedAt: 1,
@@ -79,7 +79,7 @@ describe("applyOperations", () => {
         [{ text: CaseSyntax.UPPER }, { text: `${SliceSyntax.KEYWORD}()` }],
         CONTEXT,
       ),
-    ).toEqual({
+    ).toMatchObject({
       text: "ABC",
       ok: false,
       failedAt: 1,
@@ -87,7 +87,7 @@ describe("applyOperations", () => {
   });
 
   it("reports the untouched text when the first operation fails", () => {
-    expect(applyOperations("abc", [{ text: "nope" }], CONTEXT)).toEqual({
+    expect(applyOperations("abc", [{ text: "nope" }], CONTEXT)).toMatchObject({
       text: "abc",
       ok: false,
       failedAt: 0,

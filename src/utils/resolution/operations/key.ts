@@ -4,6 +4,7 @@ import { bareKeywords, type OperationDefinition } from "./types";
 
 export const KEY_OPERATION: OperationDefinition = {
   keywords: bareKeywords([OperationSyntax.KEY]),
+  ignoresInput: true,
   parse: (operation) =>
     KeyOperationRegex.test(operation.text.trim())
       ? (_text, context) => context.key

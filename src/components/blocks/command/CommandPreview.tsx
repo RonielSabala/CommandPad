@@ -5,7 +5,6 @@ import {
   LINE_BREAK,
   NON_BREAKING_SPACE,
   PREVIEW_SECRET_MASK,
-  ReferenceConfig,
 } from "@/common/config";
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { AriaRole, DataAttr } from "@/common/constants/dom";
@@ -14,7 +13,7 @@ import {
   CommandSegmentType,
   TooltipVariant,
 } from "@/common/enums";
-import type { CommandSegment, ResolvedSpan } from "@/common/types";
+import type { CommandSegment, ResolvedSpan, SpanOrigin } from "@/common/types";
 import { ClampToggle } from "@/components/common/codeEditor/ClampToggle";
 import { useDomScrollTarget } from "@/components/common/scrollTarget";
 import { StickyScrollbar } from "@/components/common/StickyScrollbar";
@@ -178,7 +177,7 @@ function SpanSourceTooltip({
   const path = useMemo(() => sourcePath(source, via), [source, via]);
   const resolved = !anchor.classList.contains(UNRESOLVED_SPAN_CLASS);
   const derivedFrom = useMemo(
-    () => derived?.split(ReferenceConfig.DERIVED_SEPARATOR),
+    () => (derived ? (JSON.parse(derived) as SpanOrigin[]) : undefined),
     [derived],
   );
 
@@ -263,16 +262,14 @@ export const CommandPreview = memo(function CommandPreview({
   const sourceTipProps = sourceTip.props;
   const sourceProps = useCallback<SourceProps>(
     (source, { operations, via, derivedFrom }, reference, occurrence) =>
-      source
+      source || derivedFrom
         ? {
             ...tooltip(source, TooltipVariant.CODE),
             ...sourceTipProps,
             [DataAttr.REFERENCE_INDEX]: reference,
             [DataAttr.OPERATIONS]: operations,
             [DataAttr.SOURCE_VIA]: via,
-            [DataAttr.DERIVED_FROM]: derivedFrom?.join(
-              ReferenceConfig.DERIVED_SEPARATOR,
-            ),
+            [DataAttr.DERIVED_FROM]: derivedFrom && JSON.stringify(derivedFrom),
             [DataAttr.SOURCE_OCCURRENCE]: occurrence,
           }
         : tooltip(operations, TooltipVariant.CODE),

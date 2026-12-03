@@ -13,9 +13,10 @@ export interface OperationChunk {
   spans?: readonly ResolvedSpan[];
 }
 
+/** A transform's result. */
 export type OperationOutput =
   | string
-  | { text: string; spans: ResolvedSpan[] }
+  | { text: string; spans: ResolvedSpan[]; read?: readonly ResolvedSpan[] }
   | null;
 
 export type OperationTransform = (
@@ -31,6 +32,7 @@ export interface OperationKeyword {
 export interface OperationDefinition {
   keywords: readonly OperationKeyword[];
   negatable?: true;
+  ignoresInput?: true;
   parse: (operation: OperationChunk) => OperationTransform | null;
 }
 
