@@ -16,6 +16,7 @@ import {
 import { VariablesViewContext } from "@/components/variables/variablesViewContext";
 import { useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
+import { toPx } from "@/utils/dom";
 import {
   getVariableKey,
   parseLink,
@@ -32,7 +33,9 @@ import {
   startTransition,
   Suspense,
   useContext,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { BoxArrowUpRight } from "react-bootstrap-icons";
@@ -50,6 +53,34 @@ interface OriginNode {
   children: OriginNode[];
   /** What its operations read. */
   from: OriginNode[];
+}
+
+const LINK_NAMES = ".variable-source-link > .variable-source-name";
+
+/** Narrows each picking link's name under `root` to its longest line. */
+function fitWrappedNames(root: HTMLElement) {
+  const names = [...root.querySelectorAll<HTMLElement>(LINK_NAMES)];
+  for (const name of names) {
+    name.style.width = "";
+  }
+
+  // Every read before any write
+  const range = document.createRange();
+  const widths = names.map((name) => {
+    const box = name.getBoundingClientRect();
+    range.selectNodeContents(name);
+
+    let right = box.left;
+    for (const line of range.getClientRects()) {
+      right = Math.max(right, line.right);
+    }
+
+    return Math.min(Math.ceil(right - box.left), box.width);
+  });
+
+  names.forEach((name, i) => {
+    name.style.width = toPx(widths[i]);
+  });
 }
 
 /** The choice `link` gives, when it names a variable. */
@@ -155,6 +186,15 @@ export function VariableSourceTooltip({
   // Pinned while editing
   const [editingId, setEditingId] = useState<string>();
   const editedId = tip.pinned ? editingId : undefined;
+
+  // Only new text can wrap differently, or the names coming back from editing
+  const namesRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (namesRef.current) {
+      fitWrappedNames(namesRef.current);
+    }
+  }, [choices, operations, t, editedId]);
+
   const hostVariable = useStore((state) => {
     const variables = embed ? undefined : getActiveTab(state)?.variables;
     return editedId
@@ -362,7 +402,7 @@ export function VariableSourceTooltip({
             CssClass.TOOLTIP_DIVIDED,
           )}
         >
-          <span className="variable-source-names">
+          <span ref={namesRef} className="variable-source-names">
             <span className="variable-source-path">
               {path.map((link, i) => (
                 <Fragment key={i}>

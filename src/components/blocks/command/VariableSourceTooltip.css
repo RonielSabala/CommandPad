@@ -83,6 +83,11 @@
   transition: background-color var(--transition-fast);
 }
 
+/* Sized to its longest line once wrapped. */
+.variable-source-link > .variable-source-name {
+  display: block;
+}
+
 .variable-source-link:hover,
 .variable-source-link:focus-visible {
   background: var(--color-surface-hover-bg);
