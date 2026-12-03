@@ -48,7 +48,7 @@
   max-width: 100%;
 }
 
-.variable-source-rows .variable-source-rows {
+.variable-source-rows > .variable-source-rows {
   padding-inline-start: var(--space-8);
 }
 
