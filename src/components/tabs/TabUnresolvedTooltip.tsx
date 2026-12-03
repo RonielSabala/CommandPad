@@ -19,6 +19,7 @@ import {
 import { VariableSourceName } from "@/components/common/VariableSourceName";
 import {
   LazyVariableTooltipEditor,
+  loadVariableTooltipEditor,
   preloadVariableTooltipEditor,
 } from "@/components/variables/lazyVariableTooltipEditor";
 import { getBlockUnresolvedParts } from "@/hooks/useTabUnresolved";
@@ -34,7 +35,7 @@ import {
   type UnresolvedPart,
 } from "@/utils/resolution";
 import { abbreviate, classNames } from "@/utils/string";
-import { startTransition, Suspense, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { BoxArrowUpRight } from "react-bootstrap-icons";
 
 import "./TabUnresolvedTooltip.css";
@@ -203,8 +204,10 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
   };
 
   const edit = (id: string, key: string) => {
-    tip.pin();
-    startTransition(() => setEditing({ id, key }));
+    void loadVariableTooltipEditor().then(() => {
+      tip.pin();
+      setEditing({ id, key });
+    });
   };
 
   const action = ({ cause, key }: Problem) => {
@@ -283,23 +286,21 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
 
   if (edited) {
     return (
-      <Suspense>
-        <LazyVariableTooltipEditor
-          variableId={edited.id}
-          onBack={() => setEditing(undefined)}
-          actions={
-            <button
-              type={ButtonType.BUTTON}
-              className={PLAIN_TOOLTIP_LINK}
-              title={t.command.goToDefinitionTitle(titleName(edited.key))}
-              onClick={() => goToVariable(edited.id)}
-            >
-              {t.command.goToDefinition}
-              <BoxArrowUpRight className={CssClass.ICON_SM} />
-            </button>
-          }
-        />
-      </Suspense>
+      <LazyVariableTooltipEditor
+        variableId={edited.id}
+        onBack={() => setEditing(undefined)}
+        actions={
+          <button
+            type={ButtonType.BUTTON}
+            className={PLAIN_TOOLTIP_LINK}
+            title={t.command.goToDefinitionTitle(titleName(edited.key))}
+            onClick={() => goToVariable(edited.id)}
+          >
+            {t.command.goToDefinition}
+            <BoxArrowUpRight className={CssClass.ICON_SM} />
+          </button>
+        }
+      />
     );
   }
 

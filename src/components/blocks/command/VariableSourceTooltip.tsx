@@ -11,6 +11,7 @@ import {
 import { VariableSourceName } from "@/components/common/VariableSourceName";
 import {
   LazyVariableTooltipEditor,
+  loadVariableTooltipEditor,
   preloadVariableTooltipEditor,
 } from "@/components/variables/lazyVariableTooltipEditor";
 import { VariablesViewContext } from "@/components/variables/variablesViewContext";
@@ -30,8 +31,6 @@ import { classNames } from "@/utils/string";
 import {
   Fragment,
   type ReactNode,
-  startTransition,
-  Suspense,
   useContext,
   useLayoutEffect,
   useMemo,
@@ -258,9 +257,11 @@ export function VariableSourceTooltip({
     }
   };
 
-  const edit = (variableId: string | undefined) => {
-    tip.pin();
-    startTransition(() => setEditingId(variableId));
+  const edit = (variableId: string) => {
+    void loadVariableTooltipEditor().then(() => {
+      tip.pin();
+      setEditingId(variableId);
+    });
   };
 
   const create = () => {
@@ -436,7 +437,7 @@ export function VariableSourceTooltip({
   );
 
   return (
-    <Suspense>
+    <>
       {editedId ? (
         <LazyVariableTooltipEditor
           variableId={editedId}
@@ -510,6 +511,6 @@ export function VariableSourceTooltip({
           )}
         </div>
       )}
-    </Suspense>
+    </>
   );
 }
