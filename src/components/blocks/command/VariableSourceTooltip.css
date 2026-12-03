@@ -8,6 +8,28 @@
   gap: var(--space-1);
 }
 
+/* Variable actions */
+
+.variable-source-actions.is-stacked {
+  flex-direction: column;
+  justify-content: center;
+  row-gap: var(--tooltip-divided-gap);
+}
+
+.variable-source-actions.is-stacked > * + * {
+  margin-top: calc(var(--tooltip-divided-space) - var(--tooltip-divided-gap));
+  margin-left: 0;
+}
+
+.variable-source-actions.is-stacked > * + *::before {
+  top: calc(var(--tooltip-divided-space) / -2);
+  right: 0;
+  bottom: auto;
+  left: 0;
+  border-top: var(--border-standard);
+  border-left: none;
+}
+
 /* Variable source path */
 
 .variable-source-names {

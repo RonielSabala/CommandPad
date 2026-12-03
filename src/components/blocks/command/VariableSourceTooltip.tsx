@@ -55,13 +55,39 @@ interface OriginNode {
   from: OriginNode[];
 }
 
+const STACKED = "is-stacked";
 const LINK_NAMES = ".variable-source-link > .variable-source-name";
 
-/** Narrows each picking link's name under `root` to its longest line. */
-function fitWrappedNames(root: HTMLElement) {
+/** The height `element`'s children span. */
+function childrenHeight(element: HTMLElement): number {
+  const first = element.firstElementChild;
+  const last = element.lastElementChild;
+
+  return first && last
+    ? last.getBoundingClientRect().bottom - first.getBoundingClientRect().top
+    : 0;
+}
+
+/**
+ * Stacks `actions` when they sit beside `root`'s names and those are as tall,
+ * then narrows each picking link's name to its longest line.
+ */
+function fitSourceLayout(root: HTMLElement, actions: HTMLElement | null) {
   const names = [...root.querySelectorAll<HTMLElement>(LINK_NAMES)];
   for (const name of names) {
     name.style.width = "";
+  }
+
+  // The names wrap in the room the actions leave
+  if (actions && actions.childElementCount > 1) {
+    actions.classList.add(STACKED);
+    const beside =
+      actions.getBoundingClientRect().top < root.getBoundingClientRect().bottom;
+
+    actions.classList.toggle(
+      STACKED,
+      beside && childrenHeight(actions) <= childrenHeight(root),
+    );
   }
 
   // Every read before any write
@@ -187,13 +213,14 @@ export function VariableSourceTooltip({
   const [editingId, setEditingId] = useState<string>();
   const editedId = tip.pinned ? editingId : undefined;
 
-  // Only new text can wrap differently, or the names coming back from editing
+  // Any action shown or hidden changes the room the names wrap in
   const namesRef = useRef<HTMLSpanElement>(null);
+  const actionsRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     if (namesRef.current) {
-      fitWrappedNames(namesRef.current);
+      fitSourceLayout(namesRef.current, actionsRef.current);
     }
-  }, [choices, operations, t, editedId]);
+  });
 
   const hostVariable = useStore((state) => {
     const variables = embed ? undefined : getActiveTab(state)?.variables;
@@ -268,6 +295,23 @@ export function VariableSourceTooltip({
           <BoxArrowUpRight className={CssClass.ICON_SM} />
         </button>
       );
+
+  const editLink = hostVariable && (
+    <button
+      type={ButtonType.BUTTON}
+      className={PLAIN_TOOLTIP_LINK}
+      title={
+        readMode
+          ? t.command.editValueTitle(titleName(key))
+          : t.command.editVariableTitle(titleName(key))
+      }
+      onPointerEnter={preloadVariableTooltipEditor}
+      onFocus={preloadVariableTooltipEditor}
+      onClick={() => edit(hostVariable.id)}
+    >
+      {t.command.editVariable}
+    </button>
+  );
 
   const separator = (text: string) => (
     <span className="variable-source-separator" aria-hidden>
@@ -435,21 +479,17 @@ export function VariableSourceTooltip({
             </button>
           )}
 
-          {hostVariable && (
-            <button
-              type={ButtonType.BUTTON}
-              className={PLAIN_TOOLTIP_LINK}
-              title={
-                readMode
-                  ? t.command.editValueTitle(titleName(key))
-                  : t.command.editVariableTitle(titleName(key))
-              }
-              onPointerEnter={preloadVariableTooltipEditor}
-              onFocus={preloadVariableTooltipEditor}
-              onClick={() => edit(hostVariable.id)}
+          {(editLink || goToLink) && (
+            <span
+              ref={actionsRef}
+              className={classNames(
+                "variable-source-actions",
+                CssClass.TOOLTIP_DIVIDED,
+              )}
             >
-              {t.command.editVariable}
-            </button>
+              {editLink}
+              {goToLink}
+            </span>
           )}
 
           {!embed && !hostVariable && !readMode && !!key && (
@@ -464,8 +504,6 @@ export function VariableSourceTooltip({
               {t.tabs.defineVariable}
             </button>
           )}
-
-          {goToLink}
         </div>
       )}
     </Suspense>
