@@ -286,7 +286,8 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
       <Suspense>
         <LazyVariableTooltipEditor
           variableId={edited.id}
-          header={
+          onBack={() => setEditing(undefined)}
+          actions={
             <button
               type={ButtonType.BUTTON}
               className={PLAIN_TOOLTIP_LINK}

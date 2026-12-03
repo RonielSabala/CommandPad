@@ -438,7 +438,11 @@ export function VariableSourceTooltip({
   return (
     <Suspense>
       {editedId ? (
-        <LazyVariableTooltipEditor variableId={editedId} header={goToText} />
+        <LazyVariableTooltipEditor
+          variableId={editedId}
+          actions={goToText}
+          onBack={() => setEditingId(undefined)}
+        />
       ) : (
         <div
           className={classNames(

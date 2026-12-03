@@ -183,6 +183,7 @@ export function VariableReferencesDocs() {
           t.command.goToDefinition,
           t.command.editVariable,
           t.tabs.defineVariable,
+          t.common.back,
         )}
       />
       <Prose text={t.docs.variableReferences.shadesUnresolved} />

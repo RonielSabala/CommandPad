@@ -823,7 +823,7 @@ export interface Messages {
       labelDemo: string;
       copyBlocks: string;
       dragToTabDelay: string;
-      unresolvedMarker: (create: string, edit: string) => string;
+      unresolvedMarker: (create: string, edit: string, back: string) => string;
     };
     sidebar: {
       intro: string;
@@ -900,6 +900,7 @@ export interface Messages {
         goToDefinition: string,
         edit: string,
         create: string,
+        back: string,
       ) => string;
       shadesUnresolved: string;
       shadesUnresolvedDemoHint: string;
