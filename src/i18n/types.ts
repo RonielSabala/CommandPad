@@ -1045,9 +1045,9 @@ export interface Messages {
       arrow: string;
       blank: string;
       operation: (from: string) => string;
+      argument: string;
       unnamed: string;
-      argument: (from: string) => string;
-      closing: string;
+      nested: (from: string) => string;
     };
     multilineReferences: {
       intro: string;

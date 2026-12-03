@@ -1770,23 +1770,23 @@ If something goes wrong, undo it in this order:
 | \`A;b\` | Through A's blank b, filled or left to its default |
 | **${from}** | What an operation read |
 | A comma | Things read side by side |
-| \`\\|op\` | An unnamed reference, like \`{\\|IF(...)}\` |
 | \`A\\|op\` | Through an operation on A: one of its arguments, or the branch IF handed on |
+| \`\\|op\` | An unnamed reference, like \`{\\|calc(...)}\` |
 | An indented **${from}** | What the row above it read |
 
-No need to learn them by heart. Below, one command grows step by step until its tooltip uses all of them, so you can try each piece as it comes.`,
+Each step below shows one piece with a small example of its own. Hover the highlighted text in its command to see it.`,
       arrow:
-        "**1. The arrow.** Here IMAGE is built from TEAM and APP. Hover Payments in the command: the tooltip reads `IMAGE -> TEAM`, so the command read IMAGE, and TEAM was read inside it. Hover the slash and it is just `IMAGE`, which wrote that part itself. Docker won't take that capital P, but leave it for now: step 3 fixes it.",
+        "**1. The arrow.** HOME\\_DIR is built from USER. Hover ada in the command: the tooltip reads `HOME_DIR -> USER`, so the command read HOME\\_DIR, and USER was read inside it. Hover /home/ and it is just `HOME_DIR`, which wrote that part itself.",
       blank:
-        "**2. Blanks.** IMAGE ends in a blank, tag, which defaults to latest, and the command now fills it with RELEASE. Hover 2.4.0: `IMAGE;tag -> RELEASE`. The semicolon names the blank the same way you fill it, and the arrow leads on to what filled it. Now delete `;tag={RELEASE}` from the command and hover latest: it reads just `IMAGE;tag`, because the blank's own default wrote it.",
+        "**2. Blanks.** DUMP has a blank, name, and the command fills it with DB. Hover shop: `DUMP;name -> DB`, the text went through DUMP's blank name, which DB filled. Now delete `;name={DB}` from the command and hover all: it reads just `DUMP;name`, because the blank's own default wrote it.",
       operation: (from) =>
-        `**3. Operations.** Docker only accepts lower case, so the command now ends in \`|lowercase\`. An operation turns everything it read into one new piece, so the tooltip splits in two: the first line names the reference and its operations, and the line starting with **${from}** lists what they read. Hover the image: \`IMAGE|lowercase\`, then TEAM, APP and the tag, separated by commas. The tag has a road of its own, \`IMAGE;tag -> RELEASE\`, so each entry takes a row. Delete the fill again and they all fit on one line: \`TEAM, APP, IMAGE;tag\`.`,
+        `**3. Operations.** An operation turns what it read into one new piece, so the tooltip splits in two: the first line names the reference and its operations, and the line starting with **${from}** lists what they read. Hover ada\\_lovelace: \`FULL_NAME|snakecase\`, then \`FIRST, LAST\`, two variables read side by side.`,
+      argument:
+        "**4. Arguments.** Text can also reach an operation through one of its arguments. Hover the address: below the first line, `URL|replace -> STAGE` says STAGE came in through an argument of the replace on URL. Change STAGE and watch the address follow.",
       unnamed:
-        "**4. Unnamed references.** Stable builds are tagged with their release, and anything else with its branch. TAG makes that choice with `{|IF({STABLE};{RELEASE};{BRANCH})}`, and the command now fills the blank with TAG. A reference with no variable has no name to show, so the tooltip names it by its operation, starting with the bar and spelled as you wrote it. Hover the image: the tag's row now runs `IMAGE;tag -> TAG -> |IF(...) -> RELEASE`, the branch the IF took. Set STABLE to false and the row ends in BRANCH instead.",
-      argument: (from) =>
-        `**5. Operations that read other variables.** To publish the image as latest too, \`docker tag\` gives it a second name. REF holds the whole reference from step 4, and the second name swaps its tag for latest with \`{REF|replace({TAG};latest)}\`. Hover that second name. Its last row, \`REF|replace -> TAG -> ...\`, is text that came in through an argument of replace: \`A|op\` means through an operation on A. Its first row, \`IMAGE|lowercase\`, is the operation inside REF, and the indented **${from}** below it belongs to that row: it lists what \`|lowercase\` read, the very tree from step 4.`,
-      closing:
-        "However deep a tooltip gets, it reads the same way: find each piece in the table at the top, and follow the arrows.",
+        "**5. Unnamed references.** A reference with no variable has no name to show, so the tooltip names it by its operation alone, starting with the bar. Hover 9: `|calc({CORES} + 1)`, and below it `|calc -> CORES`, the variable its argument read.",
+      nested: (from) =>
+        `**6. Nested operations.** Database names can't hold dashes, so the command swaps them for underscores in SLUG, which is SITE in kebab case. Hover acme\\_store: below the first line, \`SITE|kebabcase\` is the operation inside SLUG, and the indented **${from}** under it lists what that operation read: CLIENT.`,
     },
     multilineReferences: {
       intro:

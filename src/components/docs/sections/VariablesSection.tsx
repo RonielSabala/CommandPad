@@ -939,29 +939,17 @@ export function VariableConditionalDocs() {
   );
 }
 
-/** One example for the whole page. */
-const TRACING_VARIABLES = [
-  ["TEAM", "Payments"],
-  ["APP", "checkout"],
-  ["IMAGE", "{TEAM}/{APP}:{;tag=latest}"],
-  ["RELEASE", "2.4.0"],
-  ["STABLE", "true"],
-  ["BRANCH", "main"],
-  ["TAG", "{|IF({STABLE};{RELEASE};{BRANCH})}"],
-  ["REF", "{IMAGE;tag={TAG}|lowercase}"],
-] as const;
-
 interface TracingDemoProps {
-  uses: number;
+  variables: Record<string, string>;
   command: string;
 }
 
-function TracingDemo({ uses, command }: TracingDemoProps) {
+function TracingDemo({ variables, command }: TracingDemoProps) {
   return (
     <DemoWorkspace
       tabs={[
         {
-          variables: TRACING_VARIABLES.slice(0, uses).map(([key, value]) =>
+          variables: Object.entries(variables).map(([key, value]) =>
             demoVariable(key, value),
           ),
           blocks: [demoCommand(command)],
@@ -983,22 +971,43 @@ export function TracingNestedValuesDocs() {
     <>
       <Prose text={docs.intro(from)} />
       <Prose text={docs.arrow} />
-      <TracingDemo uses={3} command="docker push {IMAGE}" />
+      <TracingDemo
+        variables={{ USER: "ada", HOME_DIR: "/home/{USER}" }}
+        command="cd {HOME_DIR}"
+      />
       <Prose text={docs.blank} />
-      <TracingDemo uses={4} command="docker push {IMAGE;tag={RELEASE}}" />
+      <TracingDemo
+        variables={{ DB: "shop", DUMP: "backups/{;name=all}.sql" }}
+        command="pg_dump -f {DUMP;name={DB}}"
+      />
       <Prose text={docs.operation(from)} />
       <TracingDemo
-        uses={4}
-        command="docker push {IMAGE;tag={RELEASE}|lowercase}"
+        variables={{
+          FIRST: "Ada",
+          LAST: "Lovelace",
+          FULL_NAME: "{FIRST} {LAST}",
+        }}
+        command="sudo useradd {FULL_NAME|snakecase}"
+      />
+      <Prose text={docs.argument} />
+      <TracingDemo
+        variables={{ URL: "https://staging.example.com", STAGE: "prod" }}
+        command="curl {URL|replace(staging;{STAGE})}"
       />
       <Prose text={docs.unnamed} />
-      <TracingDemo uses={7} command="docker push {IMAGE;tag={TAG}|lowercase}" />
-      <Prose text={docs.argument(from)} />
       <TracingDemo
-        uses={8}
-        command="docker tag {REF} {REF|replace({TAG};latest)}"
+        variables={{ CORES: "8" }}
+        command="make -j {|calc({CORES} + 1)}"
       />
-      <Prose text={docs.closing} />
+      <Prose text={docs.nested(from)} />
+      <TracingDemo
+        variables={{
+          CLIENT: "Acme",
+          SITE: "{CLIENT} Store",
+          SLUG: "{SITE|kebabcase}",
+        }}
+        command="createdb {SLUG|replace(-;_)}"
+      />
     </>
   );
 }

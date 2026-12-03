@@ -1801,23 +1801,23 @@ Si algo sale mal, deshazlo en este orden:
 | \`A;b\` | Por el hueco b de A, relleno o con su valor por defecto |
 | **${from}** | Lo que leyó una operación |
 | Una coma | Cosas leídas una al lado de otra |
-| \`\\|op\` | Una referencia sin nombre, como \`{\\|IF(...)}\` |
 | \`A\\|op\` | Por una operación sobre A: uno de sus argumentos, o la rama que pasó IF |
+| \`\\|op\` | Una referencia sin nombre, como \`{\\|calc(...)}\` |
 | Un **${from}** con sangría | Lo que leyó la fila de arriba |
 
-No hace falta aprenderlas de memoria. Debajo, un mismo comando crece paso a paso hasta que su tooltip las usa todas, para que pruebes cada pieza a medida que aparece.`,
+Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cursor sobre el texto resaltado de su comando para verla.`,
       arrow:
-        "**1. La flecha.** Aquí IMAGE se arma con TEAM y APP. Pasa el cursor sobre Payments en el comando: el tooltip dice `IMAGE -> TEAM`, es decir, el comando leyó IMAGE y dentro de ella se leyó TEAM. Pásalo sobre la barra y dice solo `IMAGE`, que escribió esa parte por sí misma. Docker no acepta esa P mayúscula, pero déjala por ahora: el paso 3 lo arregla.",
+        "**1. La flecha.** HOME\\_DIR se arma con USER. Pasa el cursor sobre ada en el comando: el tooltip dice `HOME_DIR -> USER`, es decir, el comando leyó HOME\\_DIR y dentro de ella se leyó USER. Pásalo sobre /home/ y dice solo `HOME_DIR`, que escribió esa parte por sí misma.",
       blank:
-        "**2. Huecos.** IMAGE termina en un hueco, tag, que por defecto vale latest, y ahora el comando lo rellena con RELEASE. Pasa el cursor sobre 2.4.0: `IMAGE;tag -> RELEASE`. El punto y coma nombra el hueco igual que cuando lo rellenas, y la flecha sigue hasta lo que lo rellenó. Ahora borra `;tag={RELEASE}` del comando y pasa el cursor sobre latest: dice solo `IMAGE;tag`, porque lo escribió el valor por defecto del propio hueco.",
+        "**2. Huecos.** DUMP tiene un hueco, name, y el comando lo rellena con DB. Pasa el cursor sobre shop: `DUMP;name -> DB`, el texto pasó por el hueco name de DUMP, que rellenó DB. Ahora borra `;name={DB}` del comando y pasa el cursor sobre all: dice solo `DUMP;name`, porque lo escribió el valor por defecto del propio hueco.",
       operation: (from) =>
-        `**3. Operaciones.** Docker solo acepta minúsculas, así que ahora el comando termina en \`|lowercase\`. Una operación convierte todo lo que leyó en una pieza nueva, así que el tooltip se divide en dos: la primera línea nombra la referencia y sus operaciones, y la línea que empieza por **${from}** enumera lo que leyeron. Pasa el cursor sobre la imagen: \`IMAGE|lowercase\`, y luego TEAM, APP y el tag, separados por comas. El tag tiene su propio camino, \`IMAGE;tag -> RELEASE\`, así que cada entrada ocupa una fila. Borra otra vez el relleno y caben todas en una línea: \`TEAM, APP, IMAGE;tag\`.`,
+        `**3. Operaciones.** Una operación convierte lo que leyó en una pieza nueva, así que el tooltip se divide en dos: la primera línea nombra la referencia y sus operaciones, y la línea que empieza por **${from}** enumera lo que leyeron. Pasa el cursor sobre ada\\_lovelace: \`FULL_NAME|snakecase\`, y luego \`FIRST, LAST\`, dos variables leídas una al lado de otra.`,
+      argument:
+        "**4. Argumentos.** El texto también puede llegar a una operación por uno de sus argumentos. Pasa el cursor sobre la dirección: debajo de la primera línea, `URL|replace -> STAGE` dice que STAGE entró por un argumento del replace sobre URL. Cambia STAGE y mira cómo la dirección lo sigue.",
       unnamed:
-        "**4. Referencias sin nombre.** Las builds estables llevan como tag su versión, y las demás su rama. TAG hace esa elección con `{|IF({STABLE};{RELEASE};{BRANCH})}`, y ahora el comando rellena el hueco con TAG. Una referencia sin variable no tiene nombre que mostrar, así que el tooltip la nombra por su operación, empezando por la barra y tal como la escribiste. Pasa el cursor sobre la imagen: la fila del tag ahora recorre `IMAGE;tag -> TAG -> |IF(...) -> RELEASE`, la rama que tomó el IF. Pon STABLE en false y la fila termina en BRANCH.",
-      argument: (from) =>
-        `**5. Operaciones que leen otras variables.** Para publicar la imagen también como latest, \`docker tag\` le da un segundo nombre. REF guarda la referencia entera del paso 4, y el segundo nombre cambia su tag por latest con \`{REF|replace({TAG};latest)}\`. Pasa el cursor sobre ese segundo nombre. Su última fila, \`REF|replace -> TAG -> ...\`, es texto que entró por un argumento de replace: \`A|op\` significa por una operación sobre A. Su primera fila, \`IMAGE|lowercase\`, es la operación de dentro de REF, y el **${from}** con sangría que tiene debajo pertenece a esa fila: enumera lo que leyó \`|lowercase\`, el mismo árbol del paso 4.`,
-      closing:
-        "Por hondo que llegue un tooltip, se lee siempre igual: busca cada pieza en la tabla de arriba y sigue las flechas.",
+        "**5. Referencias sin nombre.** Una referencia sin variable no tiene nombre que mostrar, así que el tooltip la nombra solo por su operación, empezando por la barra. Pasa el cursor sobre 9: `|calc({CORES} + 1)`, y debajo `|calc -> CORES`, la variable que leyó su argumento.",
+      nested: (from) =>
+        `**6. Operaciones anidadas.** Los nombres de base de datos no admiten guiones, así que el comando los cambia por guiones bajos en SLUG, que es SITE en kebab case. Pasa el cursor sobre acme\\_store: debajo de la primera línea, \`SITE|kebabcase\` es la operación de dentro de SLUG, y el **${from}** con sangría que tiene debajo enumera lo que leyó esa operación: CLIENT.`,
     },
     multilineReferences: {
       intro:
