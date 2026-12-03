@@ -269,34 +269,48 @@ export function VariableSourceTooltip({
     );
   };
 
-  // The nodes joined by `text`
-  const joined = (nodes: readonly OriginNode[], text: string) =>
+  // `node`'s name, then a comma
+  const nodeName = (node: OriginNode, comma: boolean) => {
+    const name = linkName(node.origin.path, node.at, node.origin.operations);
+
+    return comma ? (
+      <span className="variable-source-item">
+        {name}
+        {separator(ReferenceConfig.SHOWN_KEY_SEPARATOR)}
+      </span>
+    ) : (
+      name
+    );
+  };
+
+  // `nodes` side by side
+  const nameList = (nodes: readonly OriginNode[]) =>
+    nodes.map((node, i) => (
+      <Fragment key={i}>{nodeName(node, i < nodes.length - 1)}</Fragment>
+    ));
+
+  // `nodes` along one path
+  const pathLine = (nodes: readonly OriginNode[], comma: boolean) =>
     nodes.map((node, i) => (
       <Fragment key={i}>
-        {i > 0 && separator(text)}
-        {linkName(node.origin.path, node.at, node.origin.operations)}
+        {i > 0 && separator(ReferenceConfig.SHOWN_PATH_SEPARATOR)}
+        {nodeName(node, comma && i === nodes.length - 1)}
       </Fragment>
     ));
 
-  // `nodes` read side by side, a comma after the last when `followed`
+  // `nodes` read side by side
   const originRows = (
     nodes: readonly OriginNode[],
     nested: boolean,
-    followed: boolean,
   ): ReactNode => {
     if (
       !nested &&
       nodes.every((node) => !node.children.length && !node.from.length)
     ) {
-      return (
-        <>
-          {joined(nodes, ReferenceConfig.SHOWN_KEY_SEPARATOR)}
-          {followed && separator(ReferenceConfig.SHOWN_KEY_SEPARATOR)}
-        </>
-      );
+      return nameList(nodes);
     }
 
-    // Each node gets its own line and the last line of every sibling
+    // Each node gets its own line, which a comma ends when a sibling follows
     return (
       <span className="variable-source-rows">
         {nodes.map((node, i) => {
@@ -309,26 +323,17 @@ export function VariableSourceTooltip({
           }
 
           const { children, from } = last;
-          const comma = followed || i < nodes.length - 1;
-          const ends = children.length === 0 && from.length === 0;
 
           return (
             <Fragment key={i}>
               <span className="variable-source-path">
                 {nested && separator(ReferenceConfig.SHOWN_PATH_SEPARATOR)}
-
-                {joined(line, ReferenceConfig.SHOWN_PATH_SEPARATOR)}
-
-                {comma &&
-                  ends &&
-                  separator(ReferenceConfig.SHOWN_KEY_SEPARATOR)}
+                {pathLine(line, i < nodes.length - 1)}
               </span>
 
-              {children.length > 0 && originRows(children, true, comma)}
+              {children.length > 0 && originRows(children, true)}
               {from.length > 0 && (
-                <span className="variable-source-rows">
-                  {fromLine(from, comma)}
-                </span>
+                <span className="variable-source-rows">{fromLine(from)}</span>
               )}
             </Fragment>
           );
@@ -338,11 +343,11 @@ export function VariableSourceTooltip({
   };
 
   // What `nodes`' operations read
-  const fromLine = (nodes: readonly OriginNode[], followed: boolean) => (
+  const fromLine = (nodes: readonly OriginNode[]) => (
     <span className="variable-source-path">
       <span className="variable-source-from">{t.command.derivedFrom}</span>
 
-      {originRows(nodes, false, followed)}
+      {originRows(nodes, false)}
     </span>
   );
 
@@ -371,7 +376,7 @@ export function VariableSourceTooltip({
               ))}
             </span>
 
-            {derived.length > 0 && fromLine(derived, false)}
+            {derived.length > 0 && fromLine(derived)}
           </span>
 
           {onFill && !readMode && (

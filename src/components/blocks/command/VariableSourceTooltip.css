@@ -36,8 +36,10 @@
   font-family: var(--font-sans);
 }
 
-.variable-source-from ~ .variable-source-separator {
-  margin-inline-start: calc(-1 * var(--variable-source-gap));
+/* A name and the comma after it. */
+.variable-source-item {
+  display: inline-flex;
+  align-items: baseline;
 }
 
 /* Derived keys that hold others. */
@@ -56,12 +58,14 @@
   overflow-wrap: anywhere;
 }
 
-.variable-source-path > .variable-source-separator {
+.variable-source-path > .variable-source-separator,
+.variable-source-item > .variable-source-separator {
   cursor: default;
   user-select: none;
 }
 
-.variable-source-path > * {
+.variable-source-path > *,
+.variable-source-item > * {
   min-width: 0;
 }
 
