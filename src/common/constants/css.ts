@@ -77,6 +77,7 @@ export const CssClass = {
   CONTEXT_MENU_ICON: "context-menu-icon",
   SELECT_MENU: "select-menu",
   SELECT_MENU_PORTAL: "select-menu-portal",
+  SELECT_MENU_ABOVE: "select-menu-above",
   SELECT_OPTION: "select-option",
 
   // Tooltips
