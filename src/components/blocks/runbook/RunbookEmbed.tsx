@@ -227,11 +227,11 @@ export function EmbeddedBlocks({
 }) {
   const t = useTranslation();
   const blocks = embed.content?.blocks;
-  const { source, variables } = embed;
+  const { source, variables, locked } = embed;
 
   const scope = useMemo(
-    () => (source ? { source, variables } : null),
-    [source, variables],
+    () => (source ? { source, variables, locked } : null),
+    [source, variables, locked],
   );
   const images = useMemo(
     () =>

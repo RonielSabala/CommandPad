@@ -234,6 +234,8 @@ export const en: Messages = {
     closeUnresolvedTab: "Close tab (this runbook has unresolved parts)",
     unresolvedSummary: (problems, blocks) =>
       `${problems} ${problems === 1 ? "problem" : "problems"} in ${blocks} ${blocks === 1 ? "block" : "blocks"}`,
+    unresolvedProblems: (problems) =>
+      `${problems} ${problems === 1 ? "problem" : "problems"}`,
     unresolvedCause: {
       [UnresolvedCause.UNDEFINED]: "Undefined variables",
       [UnresolvedCause.EMPTY]: "Empty values",
@@ -480,8 +482,10 @@ export const en: Messages = {
     copy: "Copy command",
     copiedUnresolved: (parts) =>
       `Copied with ${parts} unresolved ${parts === 1 ? "part" : "parts"}`,
+    showUnresolved: "Show what is unresolved",
     copiedEncrypted: (values) =>
       `Copied with ${values} encrypted ${values === 1 ? "value" : "values"}`,
+    unlockEncrypted: "Unlock the runbook to copy the real values",
     placeholder: "ssh {USER}@{HOST}",
     extractVariable: "Extract into a variable",
     inlineVariable: "Inline the variable",
@@ -1816,7 +1820,7 @@ Each step below shows one piece with a small example of its own. Hover the highl
       covered:
         "Only secret values are encrypted; everything else stays plain text, so an exported runbook is still readable and diffable. On disk a secret looks like `cpv1.<salt>.<iv>.<ciphertext>`: a label plus everything needed to decrypt it except your passphrase, which is why the file opens on any machine that has it.",
       unlocking:
-        "Reopening the tab locks every runbook again, and none asks for its passphrase on its own: locked secrets stay encrypted until you unlock them. A shield by a runbook's name shows its state: green and closed when unlocked, plain when locked, crossed out when nothing protects it. Click it to unlock, or to set a passphrase. Copying a command from a locked runbook still works, but its secrets come out as ciphertext, so the copy warns you how many values are still encrypted.",
+        "Reopening the tab locks every runbook again, and none asks for its passphrase on its own: locked secrets stay encrypted until you unlock them. A shield by a runbook's name shows its state: green and closed when unlocked, plain when locked, crossed out when nothing protects it. Click it to unlock, or to set a passphrase. Copying a command from a locked runbook still works, but its secrets come out as ciphertext, so the copy warns you how many values are still encrypted. Click that warning to unlock the runbook right there, then copy again.",
       importing: (skipAllLabel) =>
         `Importing a \`.json\` that holds secrets is the same story, with one shortcut: if any runbook you already unlocked this session uses the passphrase that file was encrypted with, it opens without asking you for it again. When several locked runbooks arrive together (a zip, a batch of files, a cloud import), each prompt says how many are still waiting, and **${skipAllLabel}** leaves the rest encrypted.`,
       changing: (changeLabel) =>

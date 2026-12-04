@@ -22,6 +22,7 @@ import {
   loadVariableTooltipEditor,
   preloadVariableTooltipEditor,
 } from "@/components/variables/lazyVariableTooltipEditor";
+import { VariablesViewContext } from "@/components/variables/variablesViewContext";
 import { getBlockUnresolvedParts } from "@/hooks/useTabUnresolved";
 import { useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
@@ -35,7 +36,7 @@ import {
   type UnresolvedPart,
 } from "@/utils/resolution";
 import { abbreviate, classNames } from "@/utils/string";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { BoxArrowUpRight } from "react-bootstrap-icons";
 
 import "./TabUnresolvedTooltip.css";
@@ -86,9 +87,11 @@ function shortenLabel(cause: UnresolvedCause, label: string): string {
 interface Props {
   tab: Tab;
   tip: RichTooltipControls;
+  /** Lists only this block's problems. */
+  blockId?: string;
 }
 
-export function TabUnresolvedTooltip({ tab, tip }: Props) {
+export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
   const t = useTranslation();
   const { hide } = tip;
   const tabs = useStore((state) => state.tabs);
@@ -97,6 +100,9 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
   const runbooks = useStore((state) => state.libraryRunbooks);
   const embeddedRunbooks = useStore((state) => state.embeddedRunbooks);
   const { switchTab, revealVariable, defineVariable } = useStoreActions();
+
+  // Only a panel that can show the variables view reveals one
+  const canGoTo = useContext(VariablesViewContext);
 
   const variableMap = getTabVariableMap(tab.variables);
   const secretKeys = getTabSecretKeys(tab.variables);
@@ -139,6 +145,10 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
     };
 
     tab.blocks.forEach((block, index) => {
+      if (blockId !== undefined && block.id !== blockId) {
+        return;
+      }
+
       const number = index + 1;
       const parts = getBlockUnresolvedParts(
         block,
@@ -180,7 +190,15 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
     );
 
     return { groups, problemCount: found.size, blockCount };
-  }, [tab.blocks, variableMap, secretKeys, runbooks, embeddedRunbooks, tabs]);
+  }, [
+    tab.blocks,
+    blockId,
+    variableMap,
+    secretKeys,
+    runbooks,
+    embeddedRunbooks,
+    tabs,
+  ]);
 
   const variableIds = useMemo(
     () =>
@@ -263,15 +281,18 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
               {t.command.editVariable}
             </button>
           )}
-          <button
-            type={ButtonType.BUTTON}
-            className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
-            aria-label={t.command.goToDefinition}
-            title={t.command.goToDefinitionTitle(titleName(key))}
-            onClick={() => goToVariable(variableId)}
-          >
-            <BoxArrowUpRight className={CssClass.ICON_SM} />
-          </button>
+
+          {canGoTo && (
+            <button
+              type={ButtonType.BUTTON}
+              className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+              aria-label={t.command.goToDefinition}
+              title={t.command.goToDefinitionTitle(titleName(key))}
+              onClick={() => goToVariable(variableId)}
+            >
+              <BoxArrowUpRight className={CssClass.ICON_SM} />
+            </button>
+          )}
         </>
       )
     );
@@ -290,15 +311,17 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
         variableId={edited.id}
         onBack={() => setEditing(undefined)}
         actions={
-          <button
-            type={ButtonType.BUTTON}
-            className={PLAIN_TOOLTIP_LINK}
-            title={t.command.goToDefinitionTitle(titleName(edited.key))}
-            onClick={() => goToVariable(edited.id)}
-          >
-            {t.command.goToDefinition}
-            <BoxArrowUpRight className={CssClass.ICON_SM} />
-          </button>
+          canGoTo && (
+            <button
+              type={ButtonType.BUTTON}
+              className={PLAIN_TOOLTIP_LINK}
+              title={t.command.goToDefinitionTitle(titleName(edited.key))}
+              onClick={() => goToVariable(edited.id)}
+            >
+              {t.command.goToDefinition}
+              <BoxArrowUpRight className={CssClass.ICON_SM} />
+            </button>
+          )
         }
       />
     );
@@ -309,7 +332,9 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
       className={classNames(CssClass.TOOLTIP_PANEL, "tab-unresolved-tooltip")}
     >
       <p className={CssClass.TOOLTIP_TITLE}>
-        {t.tabs.unresolvedSummary(problemCount, blockCount)}
+        {blockId === undefined
+          ? t.tabs.unresolvedSummary(problemCount, blockCount)
+          : t.tabs.unresolvedProblems(problemCount)}
       </p>
 
       <div

@@ -243,6 +243,8 @@ export const es: Messages = {
     closeUnresolvedTab: "Cerrar pestaña (este libro tiene partes sin resolver)",
     unresolvedSummary: (problems, blocks) =>
       `${problems} ${problems === 1 ? "problema" : "problemas"} en ${blocks} ${blocks === 1 ? "bloque" : "bloques"}`,
+    unresolvedProblems: (problems) =>
+      `${problems} ${problems === 1 ? "problema" : "problemas"}`,
     unresolvedCause: {
       [UnresolvedCause.UNDEFINED]: "Variables sin definir",
       [UnresolvedCause.EMPTY]: "Valores vacíos",
@@ -492,8 +494,10 @@ export const es: Messages = {
     copy: "Copiar comando",
     copiedUnresolved: (parts) =>
       `Copiado con ${parts} ${parts === 1 ? "parte sin resolver" : "partes sin resolver"}`,
+    showUnresolved: "Mostrar lo que no se resolvió",
     copiedEncrypted: (values) =>
       `Copiado con ${values} ${values === 1 ? "valor cifrado" : "valores cifrados"}`,
+    unlockEncrypted: "Desbloquea el libro para copiar los valores reales",
     placeholder: "ssh {USUARIO}@{HOST}",
     extractVariable: "Extraer en una variable",
     inlineVariable: "Insertar el valor de la variable",
@@ -1847,7 +1851,7 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
       covered:
         "Solo se cifran los valores secretos; el resto sigue en texto plano, así que un libro exportado se puede seguir leyendo y comparando. En el disco, un secreto se ve como `cpv1.<sal>.<iv>.<cifrado>`: una etiqueta más todo lo necesario para descifrarlo salvo tu frase de contraseña, por eso el archivo se abre en cualquier máquina que la tenga.",
       unlocking:
-        "Volver a abrir la pestaña bloquea todos los libros de nuevo, y ninguno te pide su frase de contraseña por su cuenta: los secretos bloqueados siguen cifrados hasta que los desbloqueas. Un escudo junto al nombre del libro muestra su estado: verde y cerrado si está desbloqueado, neutro si está bloqueado, tachado si nada lo protege. Haz clic para desbloquearlo o para ponerle una frase de contraseña. Copiar un comando de un libro bloqueado sigue funcionando, pero sus secretos salen cifrados, así que la copia te avisa de cuántos valores siguen cifrados.",
+        "Volver a abrir la pestaña bloquea todos los libros de nuevo, y ninguno te pide su frase de contraseña por su cuenta: los secretos bloqueados siguen cifrados hasta que los desbloqueas. Un escudo junto al nombre del libro muestra su estado: verde y cerrado si está desbloqueado, neutro si está bloqueado, tachado si nada lo protege. Haz clic para desbloquearlo o para ponerle una frase de contraseña. Copiar un comando de un libro bloqueado sigue funcionando, pero sus secretos salen cifrados, así que la copia te avisa de cuántos valores siguen cifrados. Haz clic en ese aviso para desbloquear el libro ahí mismo, y vuelve a copiar.",
       importing: (skipAllLabel) =>
         `Importar un \`.json\` con secretos funciona igual, con un atajo: si algún libro que ya desbloqueaste en esta sesión usa la frase de contraseña con la que se cifró ese archivo, se abre sin volver a pedírtela. Cuando llegan varios libros bloqueados a la vez (un zip, varios archivos, una importación desde la nube), cada aviso dice cuántos quedan, y **${skipAllLabel}** deja el resto cifrado.`,
       changing: (changeLabel) =>

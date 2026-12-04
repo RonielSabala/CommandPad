@@ -12,6 +12,9 @@ import {
   type CodeEditorHandle,
 } from "@/components/common/codeEditor/CodeEditor";
 import { CodeLanguageSelect } from "@/components/common/codeEditor/CodeLanguageSelect";
+import type { RichTooltipControls } from "@/components/common/tooltip/richTooltip";
+import { useScopedTab } from "@/components/tabs/tabScope";
+import { TabUnresolvedTooltip } from "@/components/tabs/TabUnresolvedTooltip";
 import { useClampSurface, useClampSurfaceStyle } from "@/hooks/useClampSurface";
 import { useEditorActions } from "@/hooks/useEditorActions";
 import { useTranslation } from "@/i18n";
@@ -25,6 +28,17 @@ import { EditorToggle } from "../EditorToggle";
 import { CompletionsContext } from "../listContext";
 import "./CommandBlock.css";
 import { CommandPreview } from "./CommandPreview";
+
+function BlockUnresolvedTooltip({
+  blockId,
+  tip,
+}: {
+  blockId: string;
+  tip: RichTooltipControls;
+}) {
+  const tab = useScopedTab();
+  return tab && <TabUnresolvedTooltip tab={tab} tip={tip} blockId={blockId} />;
+}
 
 interface Props {
   block: CommandBlockData;
@@ -94,6 +108,13 @@ export function CommandBlock({ block, variableMap, secretKeys }: Props) {
     [isEditorCollapsed, updateBlock, blockId],
   );
 
+  const renderUnresolved = useCallback(
+    (tip: RichTooltipControls) => (
+      <BlockUnresolvedTooltip blockId={blockId} tip={tip} />
+    ),
+    [blockId],
+  );
+
   const handleLanguageChange = useCallback(
     (language: CodeLanguage) =>
       updateBlock(blockId, BlockType.COMMAND, { language }),
@@ -125,6 +146,7 @@ export function CommandBlock({ block, variableMap, secretKeys }: Props) {
         secretKeys={secretKeys}
         surfaceRef={rootRef}
         onFillBlank={handleFillBlank}
+        renderUnresolved={renderUnresolved}
         actions={previewActions}
       />
 

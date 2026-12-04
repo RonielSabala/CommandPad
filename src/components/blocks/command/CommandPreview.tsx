@@ -7,11 +7,12 @@ import {
   PREVIEW_SECRET_MASK,
 } from "@/common/config";
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import { AriaRole, DataAttr } from "@/common/constants/dom";
+import { AriaRole, ButtonType, DataAttr } from "@/common/constants/dom";
 import {
   ClampSurface,
   CommandSegmentType,
   TooltipVariant,
+  VaultStatus,
 } from "@/common/enums";
 import type { CommandSegment, ResolvedSpan, SpanOrigin } from "@/common/types";
 import { ClampToggle } from "@/components/common/codeEditor/ClampToggle";
@@ -24,9 +25,11 @@ import {
 } from "@/components/common/tooltip/richTooltip";
 import { tooltip } from "@/components/common/tooltip/tooltip";
 import { CheckIcon, CopyIcon } from "@/components/icons";
+import { useScopedTab } from "@/components/tabs/tabScope";
 import { useClampSurface } from "@/hooks/useClampSurface";
 import { useTranslation } from "@/i18n";
 import { isEncryptedValue } from "@/services/vault";
+import { useStore, useStoreActions } from "@/store/store";
 import {
   blankFill,
   countCommandLines,
@@ -46,14 +49,17 @@ import {
   Fragment,
   memo,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
 } from "react";
 
+import { EmbedScopeContext } from "../runbook/embedContext";
 import "./CommandPreview.css";
 import { VariableSourceTooltip } from "./VariableSourceTooltip";
 
@@ -227,10 +233,128 @@ function countEncryptedValues(
   return payloads.size;
 }
 
+interface CopyWarningFix {
+  tip: string;
+  expanded?: boolean;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+}
+
+function CopyWarning({
+  label,
+  className,
+  fix,
+}: {
+  label: string;
+  className?: string;
+  fix?: CopyWarningFix;
+}) {
+  return (
+    <span className="copy-warning-status" role={AriaRole.STATUS}>
+      {fix ? (
+        <button
+          type={ButtonType.BUTTON}
+          className={classNames("copy-warning copy-warning-button", className)}
+          aria-expanded={fix.expanded}
+          {...tooltip(fix.tip)}
+          onClick={fix.onClick}
+        >
+          {label}
+        </button>
+      ) : (
+        <span className={classNames("copy-warning", className)}>{label}</span>
+      )}
+    </span>
+  );
+}
+
+interface CopyWarningProps {
+  count: number;
+  /** Shown while the copy feedback lasts. */
+  copied: boolean;
+}
+
+/** Says how many parts were left unresolved. */
+function UnresolvedCopyWarning({
+  count,
+  copied,
+  renderList,
+}: CopyWarningProps & {
+  renderList?: (tip: RichTooltipControls) => ReactNode;
+}) {
+  const t = useTranslation();
+  const tip = useRichTooltip();
+
+  if (!copied && !tip.pinned) {
+    return null;
+  }
+
+  const label = t.command.copiedUnresolved(count);
+  if (!renderList) {
+    return <CopyWarning label={label} />;
+  }
+
+  return (
+    <>
+      <CopyWarning
+        label={label}
+        fix={{
+          tip: t.command.showUnresolved,
+          expanded: tip.pinned,
+          onClick: (event) => tip.open(event.currentTarget),
+        }}
+      />
+
+      {tip.render(renderList)}
+    </>
+  );
+}
+
+/** Says how many encrypted values were copied. */
+function EncryptedCopyWarning({ count, copied }: CopyWarningProps) {
+  const t = useTranslation();
+  const embed = useContext(EmbedScopeContext);
+  const runbookId = useScopedTab((tab) => tab?.runbookId ?? null);
+  const { requestVaultUnlock, unlockEmbeddedRunbook } = useStoreActions();
+  const [unlocking, setUnlocking] = useState(false);
+
+  const tabLocked = useStore(
+    (state) =>
+      runbookId !== null && state.vaultStatus[runbookId] === VaultStatus.LOCKED,
+  );
+  const locked = embed ? embed.locked : tabLocked;
+
+  if (!copied && !unlocking) {
+    return null;
+  }
+
+  const unlock = () => {
+    const prompt = embed
+      ? unlockEmbeddedRunbook(embed.source)
+      : runbookId !== null && requestVaultUnlock(runbookId);
+
+    if (prompt) {
+      setUnlocking(true);
+      void prompt.finally(() => setUnlocking(false));
+    }
+  };
+
+  return (
+    <CopyWarning
+      label={t.command.copiedEncrypted(count)}
+      className="copy-warning-encrypted"
+      fix={
+        locked ? { tip: t.command.unlockEncrypted, onClick: unlock } : undefined
+      }
+    />
+  );
+}
+
 interface CopyWarnings {
   unresolved: number;
   encrypted: number;
 }
+
+const NO_WARNINGS: CopyWarnings = { unresolved: 0, encrypted: 0 };
 
 interface Props {
   clampId: string;
@@ -241,6 +365,8 @@ interface Props {
   actions?: ReactNode;
   /** Offer to fill an unfilled blank in the command's own text. */
   onFillBlank?: (fill: BlankFill) => void;
+  /** What the copy warning lists when clicked. */
+  renderUnresolved?: (tip: RichTooltipControls) => ReactNode;
 }
 
 export const CommandPreview = memo(function CommandPreview({
@@ -251,10 +377,13 @@ export const CommandPreview = memo(function CommandPreview({
   surfaceRef,
   actions,
   onFillBlank,
+  renderUnresolved,
 }: Props) {
   const t = useTranslation();
-  const [copied, setCopied] = useState<CopyWarnings | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [warnings, setWarnings] = useState(NO_WARNINGS);
   const copiedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
   const previewRef = useRef<HTMLSpanElement>(null);
   const previewScrollTarget = useDomScrollTarget(previewRef);
 
@@ -309,7 +438,7 @@ export const CommandPreview = memo(function CommandPreview({
 
   const copy = () => {
     const resolved = resolveCommandToString(text, variableMap);
-    const warnings = {
+    const next = {
       unresolved: hasUnresolved
         ? unresolvedSegmentParts(segments, variableMap, secretKeys).length
         : 0,
@@ -318,11 +447,12 @@ export const CommandPreview = memo(function CommandPreview({
 
     void navigator.clipboard.writeText(resolved).then(() => {
       clearTimeout(copiedTimer.current);
-      setCopied(warnings);
+      setCopied(true);
+      setWarnings(next);
 
       copiedTimer.current = setTimeout(
-        () => setCopied(null),
-        warnings.unresolved > 0 || warnings.encrypted > 0
+        () => setCopied(false),
+        next.unresolved > 0 || next.encrypted > 0
           ? COPY_WARNING_TIMEOUT_MS
           : COPY_FEEDBACK_TIMEOUT_MS,
       );
@@ -365,19 +495,15 @@ export const CommandPreview = memo(function CommandPreview({
       <div className={`command-preview-actions ${CssClass.SELECT_KEY_HIDDEN}`}>
         {actions}
 
-        {!!copied?.unresolved && (
-          <span className="copy-warning" role={AriaRole.STATUS}>
-            {t.command.copiedUnresolved(copied.unresolved)}
-          </span>
+        {warnings.unresolved > 0 && (
+          <UnresolvedCopyWarning
+            count={warnings.unresolved}
+            copied={copied}
+            renderList={renderUnresolved}
+          />
         )}
-
-        {!!copied?.encrypted && (
-          <span
-            className="copy-warning copy-warning-encrypted"
-            role={AriaRole.STATUS}
-          >
-            {t.command.copiedEncrypted(copied.encrypted)}
-          </span>
+        {warnings.encrypted > 0 && (
+          <EncryptedCopyWarning count={warnings.encrypted} copied={copied} />
         )}
 
         <button
@@ -387,7 +513,7 @@ export const CommandPreview = memo(function CommandPreview({
           aria-label={t.command.copy}
           {...tooltip(t.command.copy)}
         >
-          {copied !== null ? (
+          {copied ? (
             <CheckIcon
               className={classNames("copy-check-icon", STANDARD_ICON_CLASS)}
             />

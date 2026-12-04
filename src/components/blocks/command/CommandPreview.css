@@ -85,6 +85,8 @@
   color: var(--success);
 }
 
+/* Copy warning */
+
 .copy-warning {
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
@@ -92,6 +94,22 @@
   color: var(--warning);
   font-size: var(--text-sm);
   white-space: nowrap;
+}
+
+.copy-warning-status {
+  display: flex;
+}
+
+.copy-warning-button {
+  border: 0;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.copy-warning-button:hover,
+.copy-warning-button[aria-expanded="true"] {
+  text-decoration: underline;
 }
 
 .copy-warning-encrypted {

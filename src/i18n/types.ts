@@ -209,6 +209,7 @@ export interface Messages {
     closeAll: string;
     closeUnresolvedTab: string;
     unresolvedSummary: (problems: number, blocks: number) => string;
+    unresolvedProblems: (problems: number) => string;
     unresolvedCause: Record<UnresolvedCause, string>;
     unresolvedIn: (blocks: number) => string;
     unresolvedBlock: (number: number, type: string) => string;
@@ -396,7 +397,9 @@ export interface Messages {
     showFewerLines: string;
     copy: string;
     copiedUnresolved: (parts: number) => string;
+    showUnresolved: string;
     copiedEncrypted: (values: number) => string;
+    unlockEncrypted: string;
     placeholder: string;
     extractVariable: string;
     inlineVariable: string;
