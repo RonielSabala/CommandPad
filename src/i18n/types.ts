@@ -624,6 +624,10 @@ export interface Messages {
     replaceImageTitle: string;
     replaceImageConfirm: string;
     replaceImageMessage: string;
+    inlineReferencesTitle: string;
+    inlineReferencesConfirm: string;
+    inlineReferencesMessage: (key: string) => string;
+    inlineManyReferencesMessage: (keys: string[]) => string;
   };
   quickOpen: {
     placeholder: (commandPrefix: string) => string;

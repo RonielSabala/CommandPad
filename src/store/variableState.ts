@@ -178,6 +178,23 @@ export function hasReferencesToInline(
   return false;
 }
 
+/** The variables a row action on `variableId` would inline. */
+export function variablesToInline(
+  state: StoreState,
+  variableId: string,
+): Variable[] {
+  const tab = getActiveTab(state);
+  if (!tab) {
+    return [];
+  }
+
+  const targets = targetVariableIds(state, variableId);
+  return tab.variables.filter(
+    (variable) =>
+      targets.has(variable.id) && hasInlinableReferences(tab, variable.id),
+  );
+}
+
 function appendVariable(tab: Tab, variable: Variable): Tab {
   const variables = [...tab.variables, variable];
   return {

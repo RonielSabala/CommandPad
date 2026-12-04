@@ -805,6 +805,12 @@ export const en: Messages = {
     replaceImageConfirm: "Replace",
     replaceImageMessage:
       "This block already holds an image. Replacing it **discards the current one**.",
+    inlineReferencesTitle: "Inline All References",
+    inlineReferencesConfirm: "Inline",
+    inlineReferencesMessage: (key) =>
+      `Write the content of \`${key}\` in place of every reference to it, in commands and in other variables' values? **This cannot be undone.**`,
+    inlineManyReferencesMessage: (keys) =>
+      `Write the content of these ${keys.length} variables in place of every reference to them, in commands and in other variables' values?\n${codeBulletList(keys, andMore)}\n\n**This cannot be undone.**`,
   },
   quickOpen: {
     placeholder: (commandPrefix) =>
@@ -1439,7 +1445,7 @@ If something goes wrong, undo it in this order:
       inline: (inlineLabel) =>
         `The opposite works too: put the caret on a reference and pick **${inlineLabel}** to write the variable's content in its place. The variable itself is kept. Secret values are never written out, and the option only shows up when there is a reference that fully resolves.`,
       inlineAll: (inlineAllLabel) =>
-        `To stop using a variable altogether, open its actions menu and pick **${inlineAllLabel}**: every reference to it, in commands and in other variables' values, gets its content written in place. The variable is kept, now unused, so you can remove it.`,
+        `To stop using a variable altogether, open its actions menu and pick **${inlineAllLabel}**: every reference to it, in commands and in other variables' values, gets its content written in place. Since this can't be undone, you are asked to confirm first. The variable is kept, now unused, so you can remove it.`,
       unresolved:
         "If a command references a key that does not exist, or a variable with an empty value, that part is highlighted as **unresolved**, even when the reference sits inside another variable's value.",
       tooltip:

@@ -1,11 +1,13 @@
 import {
   AppMode,
+  DialogTone,
   RunbookView,
   VariableEntryKind,
   VariableField,
   VariableKind,
 } from "@/common/enums";
 import type { Variable } from "@/common/types";
+import { getMessages } from "@/i18n/messages";
 import { withSetMember } from "@/utils/collections";
 import { generateId } from "@/utils/id";
 import {
@@ -38,6 +40,7 @@ import { withActiveTab } from "@/store/tabState";
 import type { StoreState } from "@/store/types";
 import {
   createVariable,
+  variablesToInline,
   withInlinedReferences,
   withNewVariable,
   withVariableKeys,
@@ -503,16 +506,43 @@ export function createVariablesSlice(
       get().saveState();
     },
 
-    inlineVariableReferences: (variableId) => {
+    inlineVariableReferences: async (variableId) => {
       const state = get();
       if (state.mode === AppMode.READ) {
         return;
       }
 
+      // Only what the dialog names gets inlined
+      const inlined = variablesToInline(state, variableId);
+      if (inlined.length === 0) {
+        return;
+      }
+
+      const keys = inlined.map(getVariableKey);
+      const t = getMessages(state.language);
+      const confirmed = await get().confirm(
+        keys.length === 1
+          ? t.dialogs.inlineReferencesMessage(keys[0])
+          : t.dialogs.inlineManyReferencesMessage(keys),
+        {
+          title: t.dialogs.inlineReferencesTitle,
+          confirmLabel: t.dialogs.inlineReferencesConfirm,
+          tone: DialogTone.WARNING,
+        },
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
       // One at a time
-      const targets = [...targetVariableIds(state, variableId)];
       set((s) =>
-        withActiveTab(s, (tab) => targets.reduce(withInlinedReferences, tab)),
+        withActiveTab(s, (tab) =>
+          inlined.reduce(
+            (next, variable) => withInlinedReferences(next, variable.id),
+            tab,
+          ),
+        ),
       );
 
       get().saveState();

@@ -824,6 +824,12 @@ export const es: Messages = {
     replaceImageConfirm: "Reemplazar",
     replaceImageMessage:
       "Este bloque ya contiene una imagen. Al reemplazarla **se descarta la actual**.",
+    inlineReferencesTitle: "Insertar en Todas las Referencias",
+    inlineReferencesConfirm: "Insertar",
+    inlineReferencesMessage: (key) =>
+      `¿Escribir el contenido de \`${key}\` en lugar de cada referencia a ella, en los comandos y en los valores de otras variables? **Esto no se puede deshacer.**`,
+    inlineManyReferencesMessage: (keys) =>
+      `¿Escribir el contenido de estas ${keys.length} variables en lugar de cada referencia a ellas, en los comandos y en los valores de otras variables?\n${codeBulletList(keys, andMore)}\n\n**Esto no se puede deshacer.**`,
   },
   quickOpen: {
     placeholder: (commandPrefix) =>
@@ -1471,7 +1477,7 @@ Si algo sale mal, deshazlo en este orden:
       inline: (inlineLabel) =>
         `También funciona al revés: pon el cursor sobre una referencia y elige **${inlineLabel}** para escribir el contenido de la variable en su lugar. La variable se conserva. Los valores secretos nunca se escriben, y la opción solo aparece cuando hay una referencia que se resuelve por completo.`,
       inlineAll: (inlineAllLabel) =>
-        `Para dejar de usar una variable del todo, abre su menú de acciones y elige **${inlineAllLabel}**: cada referencia a ella, en los comandos y en los valores de otras variables, recibe su contenido en su lugar. La variable se conserva, ya sin usar, para que puedas eliminarla.`,
+        `Para dejar de usar una variable del todo, abre su menú de acciones y elige **${inlineAllLabel}**: cada referencia a ella, en los comandos y en los valores de otras variables, recibe su contenido en su lugar. Como no se puede deshacer, se te pide confirmación antes. La variable se conserva, ya sin usar, para que puedas eliminarla.`,
       unresolved:
         "Si un comando referencia una clave que no existe, o una variable con valor vacío, esa parte se resalta como **sin resolver**, incluso cuando la referencia está dentro del valor de otra variable.",
       tooltip:

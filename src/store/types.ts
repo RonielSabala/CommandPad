@@ -385,7 +385,7 @@ export interface StoreState {
   removeOtherVariableOptions: (variableId: string) => void;
   applyVariableKeyCase: (variableId: string, keyword: string) => void;
   clearVariableValues: (variableId: string) => void;
-  inlineVariableReferences: (variableId: string) => void;
+  inlineVariableReferences: (variableId: string) => Promise<void>;
   reorderVariables: (sourceId: string, targetId: string) => void;
   clearVariableFlash: (variableId: string) => void;
   consumeVariableFocus: () => void;
