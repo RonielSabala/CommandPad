@@ -41,7 +41,7 @@ export function InfoEmpty() {
 export function InfoTable({ title, meta, sections }: Props) {
   return (
     <div className={classNames(CssClass.TOOLTIP_PANEL, "info-table")}>
-      <div className="info-table-header">
+      <div className={classNames("info-table-header", CssClass.TOOLTIP_HEADER)}>
         <span className={CssClass.TOOLTIP_TITLE}>{title}</span>
         {meta && <span className="info-table-meta">{meta}</span>}
       </div>

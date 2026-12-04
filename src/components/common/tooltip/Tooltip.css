@@ -124,6 +124,11 @@
   color: var(--color-text-primary);
 }
 
+.tooltip-header {
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-standard);
+}
+
 .tooltip-scroll {
   overflow-y: auto;
   margin-right: calc(-1 * var(--tooltip-padding-x));

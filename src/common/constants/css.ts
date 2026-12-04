@@ -85,6 +85,7 @@ export const CssClass = {
   TOOLTIP_LINKS: "tooltip-links",
   TOOLTIP_PANEL: "tooltip-panel",
   TOOLTIP_TITLE: "tooltip-title",
+  TOOLTIP_HEADER: "tooltip-header",
   TOOLTIP_SCROLL: "tooltip-scroll",
   TOOLTIP_DIVIDED: "tooltip-divided",
 

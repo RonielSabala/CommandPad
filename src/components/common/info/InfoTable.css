@@ -14,6 +14,10 @@
   gap: var(--space-8);
 }
 
+.info-table-header > .tooltip-title {
+  color: var(--color-text-muted);
+}
+
 .info-table-meta {
   color: var(--color-text-muted);
   white-space: nowrap;

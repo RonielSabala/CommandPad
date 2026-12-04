@@ -246,9 +246,9 @@ export const es: Messages = {
     closeAll: "Cerrar todas",
     closeUnresolvedTab: "Cerrar pestaña (este libro tiene partes sin resolver)",
     unresolvedSummary: (problems, blocks) =>
-      `${problems} ${problems === 1 ? "problema" : "problemas"} en ${blocks} ${blocks === 1 ? "bloque" : "bloques"}`,
+      `${MessageSlot.PROBLEMS} ${problems === 1 ? "problema" : "problemas"} en ${MessageSlot.BLOCKS} ${blocks === 1 ? "bloque" : "bloques"}`,
     unresolvedProblems: (problems) =>
-      `${problems} ${problems === 1 ? "problema" : "problemas"}`,
+      `${MessageSlot.PROBLEMS} ${problems === 1 ? "problema" : "problemas"}`,
     unresolvedCause: {
       [UnresolvedCause.UNDEFINED]: "Variables sin definir",
       [UnresolvedCause.EMPTY]: "Valores vacíos",

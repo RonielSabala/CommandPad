@@ -235,9 +235,9 @@ export const en: Messages = {
     closeAll: "Close all",
     closeUnresolvedTab: "Close tab (this runbook has unresolved parts)",
     unresolvedSummary: (problems, blocks) =>
-      `${problems} ${problems === 1 ? "problem" : "problems"} in ${blocks} ${blocks === 1 ? "block" : "blocks"}`,
+      `${MessageSlot.PROBLEMS} ${problems === 1 ? "problem" : "problems"} in ${MessageSlot.BLOCKS} ${blocks === 1 ? "block" : "blocks"}`,
     unresolvedProblems: (problems) =>
-      `${problems} ${problems === 1 ? "problem" : "problems"}`,
+      `${MessageSlot.PROBLEMS} ${problems === 1 ? "problem" : "problems"}`,
     unresolvedCause: {
       [UnresolvedCause.UNDEFINED]: "Undefined variables",
       [UnresolvedCause.EMPTY]: "Empty values",

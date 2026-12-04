@@ -24,7 +24,7 @@ import {
 } from "@/components/variables/lazyVariableTooltipEditor";
 import { VariablesViewContext } from "@/components/variables/variablesViewContext";
 import { getBlockUnresolvedParts } from "@/hooks/useTabUnresolved";
-import { useTranslation } from "@/i18n";
+import { MessageSlot, splitAtSlots, useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
 import { isEmbedBlockUnresolved } from "@/utils/embeddedRunbook";
 import {
@@ -36,12 +36,16 @@ import {
   type UnresolvedPart,
 } from "@/utils/resolution";
 import { abbreviate, classNames } from "@/utils/string";
+import { isString } from "@/utils/typeGuards";
 import { useContext, useMemo, useState } from "react";
 import { BoxArrowUpRight } from "react-bootstrap-icons";
 
 import "./TabUnresolvedTooltip.css";
 
 const CAUSE_ORDER = Object.values(UnresolvedCause);
+
+const SUMMARY_SLOTS = [MessageSlot.PROBLEMS, MessageSlot.BLOCKS] as const;
+type SummarySlot = (typeof SUMMARY_SLOTS)[number];
 
 const EDITABLE_CAUSES: ReadonlySet<UnresolvedCause> = new Set([
   UnresolvedCause.EMPTY,
@@ -327,14 +331,38 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
     );
   }
 
+  const summary =
+    blockId === undefined
+      ? t.tabs.unresolvedSummary(problemCount, blockCount)
+      : t.tabs.unresolvedProblems(problemCount);
+
+  const counts: Record<SummarySlot, number> = {
+    [MessageSlot.PROBLEMS]: problemCount,
+    [MessageSlot.BLOCKS]: blockCount,
+  };
+
   return (
     <div
       className={classNames(CssClass.TOOLTIP_PANEL, "tab-unresolved-tooltip")}
     >
-      <p className={CssClass.TOOLTIP_TITLE}>
-        {blockId === undefined
-          ? t.tabs.unresolvedSummary(problemCount, blockCount)
-          : t.tabs.unresolvedProblems(problemCount)}
+      <p
+        className={classNames(CssClass.TOOLTIP_TITLE, CssClass.TOOLTIP_HEADER)}
+      >
+        {splitAtSlots(summary, SUMMARY_SLOTS).map((piece, index) =>
+          isString(piece) ? (
+            piece
+          ) : (
+            <strong
+              key={index}
+              className={classNames(
+                "tab-unresolved-count",
+                piece.slot === MessageSlot.BLOCKS && "is-blocks",
+              )}
+            >
+              {counts[piece.slot]}
+            </strong>
+          ),
+        )}
       </p>
 
       <div
@@ -347,7 +375,14 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
         {groups.map(([cause, problems]) => (
           <FramedSection
             key={cause}
-            title={t.tabs.unresolvedCause[cause]}
+            title={
+              <>
+                {t.tabs.unresolvedCause[cause]}
+                <span className="tab-unresolved-group-count">
+                  {problems.length}
+                </span>
+              </>
+            }
             striped
           >
             <ul className="tab-unresolved-table">
