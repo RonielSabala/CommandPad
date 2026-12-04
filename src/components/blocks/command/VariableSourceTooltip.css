@@ -32,15 +32,6 @@
 
 /* Variable source path */
 
-.variable-source-names {
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-1);
-  min-width: 0;
-  max-width: 100%;
-}
-
 .variable-source-path {
   --variable-source-link-pad: var(--space-1);
   --variable-source-gap: calc(var(--space-2) - var(--variable-source-link-pad));
@@ -64,7 +55,7 @@
   align-items: baseline;
 }
 
-/* Derived keys that hold others. */
+/* Lines stacked one under another. */
 .variable-source-rows {
   display: inline-flex;
   flex-direction: column;
@@ -72,6 +63,12 @@
   max-width: 100%;
 }
 
+.variable-source-rows.variable-source-names {
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* Derived keys that hold others. */
 .variable-source-rows > .variable-source-rows {
   padding-inline-start: var(--space-8);
 }
@@ -80,14 +77,12 @@
   overflow-wrap: anywhere;
 }
 
-.variable-source-path > .variable-source-separator,
-.variable-source-item > .variable-source-separator {
+:is(.variable-source-path, .variable-source-item) > .variable-source-separator {
   cursor: default;
   user-select: none;
 }
 
-.variable-source-path > *,
-.variable-source-item > * {
+:is(.variable-source-path, .variable-source-item) > * {
   min-width: 0;
 }
 

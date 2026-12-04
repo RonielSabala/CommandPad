@@ -1,8 +1,134 @@
-import { VariableSyntax } from "@/common/variableSyntax";
-import { chainOperations, sourceKey, sourceParam } from "@/utils/resolution";
-import { Fragment } from "react";
+import { SourceClass } from "@/common/constants/css";
+import { ReferenceSurface } from "@/common/enums";
+import { CallSyntax, VariableSyntax } from "@/common/variableSyntax";
+import {
+  chainOperations,
+  operationCall,
+  scanReferences,
+  sourceKey,
+  sourceParam,
+  splitReferenceBody,
+} from "@/utils/resolution";
+import { Fragment, memo, type ReactNode } from "react";
 
 import "./VariableSourceName.css";
+
+interface SeparatorProps {
+  text: string;
+  decorative?: boolean;
+}
+
+export function SourceSeparator({ text, decorative }: SeparatorProps) {
+  return (
+    <span className="variable-source-separator" aria-hidden={decorative}>
+      {text}
+    </span>
+  );
+}
+
+/** Text as written, each reference in it told apart from the rest. */
+function WrittenText({ text }: { text: string }) {
+  const parts: ReactNode[] = [];
+  let at = 0;
+
+  const literal = (end: number) => {
+    if (end > at) {
+      parts.push(
+        <span key={parts.length} className="variable-source-argument">
+          {text.slice(at, end)}
+        </span>,
+      );
+    }
+  };
+
+  for (const reference of scanReferences(text, ReferenceSurface.COMMAND)) {
+    literal(reference.start);
+    parts.push(<ReferenceName key={parts.length} body={reference.raw} />);
+    at = reference.end;
+  }
+
+  literal(text.length);
+  return parts;
+}
+
+/** The blank it names, then the value it fills it with. */
+function ParamName({ text }: { text: string }) {
+  const at = text.indexOf(VariableSyntax.PARAM_ASSIGNMENT);
+  if (at === -1) {
+    return <span className={SourceClass.PARAM}>{text}</span>;
+  }
+
+  return (
+    <>
+      <span className={SourceClass.PARAM}>{text.slice(0, at)}</span>
+      <SourceSeparator text={VariableSyntax.PARAM_ASSIGNMENT} />
+      <WrittenText
+        text={text.slice(at + VariableSyntax.PARAM_ASSIGNMENT.length)}
+      />
+    </>
+  );
+}
+
+/** A reference written inside an argument. */
+function ReferenceName({ body }: { body: string }) {
+  const [key, ...chunks] = splitReferenceBody(body);
+
+  return (
+    <>
+      <SourceSeparator text={VariableSyntax.BRACE_OPEN} />
+      {key.text}
+
+      {chunks.map(({ separator, text }, i) => (
+        <Fragment key={i}>
+          <SourceSeparator text={separator} />
+
+          {separator === VariableSyntax.OPERATION_SEPARATOR ? (
+            <OperationName text={text} />
+          ) : (
+            <ParamName text={text} />
+          )}
+        </Fragment>
+      ))}
+
+      <SourceSeparator text={VariableSyntax.BRACE_CLOSE} />
+    </>
+  );
+}
+
+/** One operation, its keyword told apart from its arguments. */
+function OperationName({ text }: { text: string }) {
+  const call = operationCall(text);
+  if (!call) {
+    return <span className={SourceClass.OPERATION}>{text}</span>;
+  }
+
+  return (
+    <>
+      {call.negation && (
+        <span className="variable-source-negation">{call.negation}</span>
+      )}
+
+      <span className={SourceClass.OPERATION}>{call.keyword}</span>
+
+      {call.args && (
+        <>
+          <SourceSeparator text={CallSyntax.ARGUMENT_OPEN} />
+
+          {call.args.map((arg, i) => (
+            <Fragment key={i}>
+              {i > 0 && (
+                <SourceSeparator text={CallSyntax.ARGUMENT_SEPARATOR} />
+              )}
+              <WrittenText text={arg} />
+            </Fragment>
+          ))}
+
+          <SourceSeparator text={CallSyntax.ARGUMENT_CLOSE} />
+        </>
+      )}
+    </>
+  );
+}
 
 interface Props {
   source: string;
@@ -13,7 +139,10 @@ interface Props {
  * A span's `source`, with a blank's name and the operations that produced it
  * told apart from the key.
  */
-export function VariableSourceName({ source, operations }: Props) {
+export const VariableSourceName = memo(function VariableSourceName({
+  source,
+  operations,
+}: Props) {
   const param = sourceParam(source);
 
   return (
@@ -23,23 +152,18 @@ export function VariableSourceName({ source, operations }: Props) {
       ) : (
         <>
           {sourceKey(source)}
-
-          <span className="variable-source-separator">
-            {VariableSyntax.PARAM_SEPARATOR}
-          </span>
-          <span className="variable-source-param">{param}</span>
+          <SourceSeparator text={VariableSyntax.PARAM_SEPARATOR} />
+          <span className={SourceClass.PARAM}>{param}</span>
         </>
       )}
 
       {operations &&
         chainOperations(operations).map((operation, i) => (
           <Fragment key={i}>
-            <span className="variable-source-separator">
-              {VariableSyntax.OPERATION_SEPARATOR}
-            </span>
-            <span className="variable-source-operation">{operation}</span>
+            <SourceSeparator text={VariableSyntax.OPERATION_SEPARATOR} />
+            <OperationName text={operation} />
           </Fragment>
         ))}
     </>
   );
-}
+});

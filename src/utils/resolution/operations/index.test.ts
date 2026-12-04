@@ -7,7 +7,7 @@ import {
 import { RAW, checkResolution, checkValues, partial } from "@/test";
 import { describe, expect, it } from "vitest";
 
-import { applyOperations, getOperationKeywords } from ".";
+import { applyOperations, getOperationKeywords, operationCall } from ".";
 import type { OperationContext } from "./types";
 
 const { TRUE, FALSE } = BooleanSyntax;
@@ -18,6 +18,32 @@ describe("getOperationKeywords", () => {
   it("gives every keyword to exactly one operation", () => {
     const keywords = getOperationKeywords().map(({ keyword }) => keyword);
     expect(new Set(keywords).size).toBe(keywords.length);
+  });
+});
+
+describe("operationCall", () => {
+  it.each([
+    ["uppercase", { keyword: "uppercase" }],
+    ["!isempty", { negation: "!", keyword: "isempty" }],
+    ["date()", { keyword: "date", args: [] }],
+    [
+      "replace(staging;{STAGE})",
+      { keyword: "replace", args: ["staging", "{STAGE}"] },
+    ],
+    ["calc({CORES} + 1)", { keyword: "calc", args: ["{CORES} + 1"] }],
+    // A separator inside a reference, or past the arity, is content
+    ["IF({A;x=1};y;z)", { keyword: "IF", args: ["{A;x=1}", "y", "z"] }],
+    ["replace(a;b;c)", { keyword: "replace", args: ["a", "b;c"] }],
+    [
+      "!startswith(a;b)",
+      { negation: "!", keyword: "startswith", args: ["a", "b"] },
+    ],
+  ])("splits %s", (text, call) => {
+    expect(operationCall(text)).toEqual(call);
+  });
+
+  it("leaves an unknown keyword whole", () => {
+    expect(operationCall("nope(a;b)")).toBeNull();
   });
 });
 

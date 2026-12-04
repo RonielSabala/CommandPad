@@ -171,6 +171,20 @@ export const REVEAL_TONE_CLASS: Record<RevealTone, string | undefined> = {
   [RevealTone.UNRESOLVED]: undefined,
 };
 
+// A variable source
+
+export const SourceClass = {
+  PARAM: "variable-source-param",
+  OPERATION: "variable-source-operation",
+
+  // The tooltip
+  NAME: "variable-source-name",
+  LINK: "variable-source-link",
+  PATH: "variable-source-path",
+  ROWS: "variable-source-rows",
+  STACKED: "is-stacked",
+} as const;
+
 // Animations
 
 export const CssAnimation = {

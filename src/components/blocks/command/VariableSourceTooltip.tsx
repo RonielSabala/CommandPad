@@ -1,5 +1,5 @@
 import { ReferenceConfig } from "@/common/config";
-import { CssClass } from "@/common/constants/css";
+import { CssClass, SourceClass } from "@/common/constants/css";
 import { ButtonType } from "@/common/constants/dom";
 import { AppMode, RevealTone } from "@/common/enums";
 import type { SpanOrigin } from "@/common/types";
@@ -8,7 +8,10 @@ import {
   PLAIN_TOOLTIP_LINK,
   titleName,
 } from "@/components/common/tooltip/tooltip";
-import { VariableSourceName } from "@/components/common/VariableSourceName";
+import {
+  SourceSeparator,
+  VariableSourceName,
+} from "@/components/common/VariableSourceName";
 import {
   LazyVariableTooltipEditor,
   loadVariableTooltipEditor,
@@ -54,8 +57,14 @@ interface OriginNode {
   from: OriginNode[];
 }
 
-const STACKED = "is-stacked";
-const LINK_NAMES = ".variable-source-link > .variable-source-name";
+const LINK_NAMES = `.${SourceClass.LINK} > .${SourceClass.NAME}`;
+
+const PATH_ARROW = (
+  <SourceSeparator text={ReferenceConfig.SHOWN_PATH_SEPARATOR} decorative />
+);
+const COMMA = (
+  <SourceSeparator text={ReferenceConfig.SHOWN_KEY_SEPARATOR} decorative />
+);
 
 /** The height `element`'s children span. */
 function childrenHeight(element: HTMLElement): number {
@@ -79,12 +88,12 @@ function fitSourceLayout(root: HTMLElement, actions: HTMLElement | null) {
 
   // The names wrap in the room the actions leave
   if (actions && actions.childElementCount > 1) {
-    actions.classList.add(STACKED);
+    actions.classList.add(SourceClass.STACKED);
     const beside =
       actions.getBoundingClientRect().top < root.getBoundingClientRect().bottom;
 
     actions.classList.toggle(
-      STACKED,
+      SourceClass.STACKED,
       beside && childrenHeight(actions) <= childrenHeight(root),
     );
   }
@@ -314,12 +323,6 @@ export function VariableSourceTooltip({
     </button>
   );
 
-  const separator = (text: string) => (
-    <span className="variable-source-separator" aria-hidden>
-      {text}
-    </span>
-  );
-
   // `link` with the operations it went through
   const linkName = (
     link: string,
@@ -328,7 +331,7 @@ export function VariableSourceTooltip({
   ) => {
     const parts = parseLink(link);
     const name = (
-      <span className="variable-source-name">
+      <span className={SourceClass.NAME}>
         <VariableSourceName
           source={parts.source}
           operations={(parts.operations ?? "") + (chain ?? "") || undefined}
@@ -342,7 +345,7 @@ export function VariableSourceTooltip({
       <button
         type={ButtonType.BUTTON}
         className={classNames(
-          "variable-source-link",
+          SourceClass.LINK,
           at === pickedAt && CssClass.IS_SELECTED,
         )}
         aria-pressed={at === pickedAt}
@@ -361,7 +364,7 @@ export function VariableSourceTooltip({
     return comma ? (
       <span className="variable-source-item">
         {name}
-        {separator(ReferenceConfig.SHOWN_KEY_SEPARATOR)}
+        {COMMA}
       </span>
     ) : (
       name
@@ -378,7 +381,7 @@ export function VariableSourceTooltip({
   const pathLine = (nodes: readonly OriginNode[], comma: boolean) =>
     nodes.map((node, i) => (
       <Fragment key={i}>
-        {i > 0 && separator(ReferenceConfig.SHOWN_PATH_SEPARATOR)}
+        {i > 0 && PATH_ARROW}
         {nodeName(node, comma && i === nodes.length - 1)}
       </Fragment>
     ));
@@ -397,7 +400,7 @@ export function VariableSourceTooltip({
 
     // Each node gets its own line, which a comma ends when a sibling follows
     return (
-      <span className="variable-source-rows">
+      <span className={SourceClass.ROWS}>
         {nodes.map((node, i) => {
           const line = [node];
           let last = node;
@@ -411,14 +414,14 @@ export function VariableSourceTooltip({
 
           return (
             <Fragment key={i}>
-              <span className="variable-source-path">
-                {nested && separator(ReferenceConfig.SHOWN_PATH_SEPARATOR)}
+              <span className={SourceClass.PATH}>
+                {nested && PATH_ARROW}
                 {pathLine(line, i < nodes.length - 1)}
               </span>
 
               {children.length > 0 && originRows(children, true)}
               {from.length > 0 && (
-                <span className="variable-source-rows">{fromLine(from)}</span>
+                <span className={SourceClass.ROWS}>{fromLine(from)}</span>
               )}
             </Fragment>
           );
@@ -429,7 +432,7 @@ export function VariableSourceTooltip({
 
   // What `nodes`' operations read
   const fromLine = (nodes: readonly OriginNode[]) => (
-    <span className="variable-source-path">
+    <span className={SourceClass.PATH}>
       <span className="variable-source-from">{t.command.derivedFrom}</span>
 
       {originRows(nodes, false)}
@@ -451,11 +454,14 @@ export function VariableSourceTooltip({
             CssClass.TOOLTIP_DIVIDED,
           )}
         >
-          <span ref={namesRef} className="variable-source-names">
-            <span className="variable-source-path">
+          <span
+            ref={namesRef}
+            className={classNames("variable-source-names", SourceClass.ROWS)}
+          >
+            <span className={SourceClass.PATH}>
               {path.map((link, i) => (
                 <Fragment key={i}>
-                  {i > 0 && separator(ReferenceConfig.SHOWN_PATH_SEPARATOR)}
+                  {i > 0 && PATH_ARROW}
                   {linkName(
                     link,
                     pathAt[i],

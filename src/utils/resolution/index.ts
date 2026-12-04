@@ -16,6 +16,7 @@ export {
   applyOperations,
   getCaseOperationKeywords,
   getOperationKeywords,
+  operationCall,
   readNegation
 } from "./operations";
 export type { OperationKeyword } from "./operations/types";
@@ -64,6 +65,7 @@ export {
   getTokenKey,
   openReferenceAt,
   referenceEndAt,
+  scanReferences,
   splitReferenceBody
 } from "./token";
 export type {

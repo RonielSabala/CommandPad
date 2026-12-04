@@ -1,10 +1,17 @@
+import { ReferenceSurface } from "@/common/enums";
 import type { ResolvedSpan } from "@/common/types";
-import { CallGroup, OperationKeywordRegex } from "@/common/variableSyntax";
+import {
+  CallGroup,
+  CallOperationRegex,
+  OperationKeywordRegex,
+} from "@/common/variableSyntax";
 import { isString } from "@/utils/typeGuards";
 
 import { spansText } from "../spans";
+import { scanReferences } from "../token";
 import { negateTransform, readNegation } from "./boolean";
 import { CALC_OPERATION } from "./calc";
+import { splitArguments } from "./call";
 import { CASE_OPERATION } from "./case";
 import { COMPARE_OPERATION } from "./compare";
 import { IF_OPERATION } from "./conditional";
@@ -82,11 +89,20 @@ type AppliedOperations = ({ ok: true } | { ok: false; failedAt: number }) & {
   read: ChainRead[];
 };
 
-const DEFINITIONS_BY_KEYWORD = new Map(
+const OPERATIONS_BY_KEYWORD = new Map(
   OPERATION_DEFINITIONS.flatMap((definition) =>
-    definition.keywords.map(({ keyword }) => [keyword, definition] as const),
+    definition.keywords.map(
+      ({ keyword, arity }) => [keyword, { definition, arity }] as const,
+    ),
   ),
 );
+
+function splitNegation(text: string): { negation?: string; rest: string } {
+  const negation = readNegation(text);
+  return negation
+    ? { negation: negation.trim(), rest: text.slice(negation.length) }
+    : { rest: text };
+}
 
 function withoutNegation(operation: OperationChunk): OperationChunk | null {
   const negation = readNegation(operation.text);
@@ -96,16 +112,49 @@ function withoutNegation(operation: OperationChunk): OperationChunk | null {
 
   const text =
     " ".repeat(negation.length) + operation.text.slice(negation.length);
+
   return { ...operation, text };
 }
 
 /** An operation's keyword as written, negation mark included. */
 export function operationKeyword(text: string): string {
-  const negation = readNegation(text);
-  const rest = negation ? text.slice(negation.length) : text;
+  const { negation = "", rest } = splitNegation(text);
   const keyword = OperationKeywordRegex.exec(rest)?.groups?.[CallGroup.KEYWORD];
 
-  return keyword ? (negation?.trim() ?? "") + keyword : text.trim();
+  return keyword ? negation + keyword : text.trim();
+}
+
+interface OperationCall {
+  negation?: string;
+  keyword: string;
+  args?: string[];
+}
+
+/** Splits `text` where the call would split its arguments. */
+export function operationCall(text: string): OperationCall | null {
+  const { negation, rest } = splitNegation(text);
+  const groups = CallOperationRegex.exec(rest)?.groups;
+  const keyword = groups?.[CallGroup.KEYWORD];
+  const arity = keyword ? OPERATIONS_BY_KEYWORD.get(keyword)?.arity : undefined;
+
+  if (!groups || !keyword || arity === undefined) {
+    return null;
+  }
+
+  const call: OperationCall = negation ? { negation, keyword } : { keyword };
+
+  const raw = groups[CallGroup.ARGUMENTS];
+  if (raw !== undefined) {
+    const references = scanReferences(raw, ReferenceSurface.COMMAND);
+    const written = (index: number) =>
+      !references.some(({ start, end }) => start <= index && index < end);
+
+    call.args = raw
+      ? splitArguments(raw, arity, written).map((arg) => arg.text)
+      : [];
+  }
+
+  return call;
 }
 
 interface ParsedOperation {
@@ -120,7 +169,7 @@ function parseOperation(operation: OperationChunk): ParsedOperation | null {
     CallGroup.KEYWORD
   ];
 
-  const definition = keyword && DEFINITIONS_BY_KEYWORD.get(keyword);
+  const definition = keyword && OPERATIONS_BY_KEYWORD.get(keyword)?.definition;
   if (!definition || (negated && !definition.negatable)) {
     return null;
   }

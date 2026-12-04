@@ -47,7 +47,7 @@ interface CallArgument {
  * Splits the arguments at each separator written in the call itself. One that a
  * reference resolved into (`written` says no) is content.
  */
-function splitArguments(
+export function splitArguments(
   raw: string,
   arity: number,
   written: (index: number) => boolean,
