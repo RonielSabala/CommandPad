@@ -56,7 +56,7 @@ function resolveValueText(
 
     spans.push(
       ...(reference.isReference
-        ? nestSpans(reference.spans)
+        ? nestSpans(reference.spans, reference.key)
         : literalGroupSpans(reference.spans, key)),
     );
   }

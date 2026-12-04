@@ -1,8 +1,7 @@
 import { CommandSegmentType, ReferenceSurface } from "@/common/enums";
 import type { Variable } from "@/common/types";
 
-import { sourceKey } from "./params";
-import { hasUnresolvedSpans } from "./spans";
+import { hasUnresolvedSpans, originWriters, sourceKey } from "./spans";
 import { getTokenKey, scanReferences } from "./token";
 import type { ResolvedValue, VariableMap } from "./types";
 import { unresolvedSegmentParts, type UnresolvedPart } from "./unresolved";
@@ -82,7 +81,7 @@ export function overriddenSecretKeys(
         reach(sourceKey(source));
       }
 
-      derivedFrom?.forEach(reach);
+      originWriters(derivedFrom ?? []).forEach(reach);
     }
   }
 

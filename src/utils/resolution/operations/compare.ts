@@ -24,6 +24,7 @@ const equalsIgnoreCase: Comparison = (left, right) =>
 export const COMPARE_OPERATION: OperationDefinition = defineCallOperation({
   arity: CompareSyntax.ARITY,
   negatable: true,
+  ignoresInput: true,
   builders: {
     [CompareSyntax.EQUALS]: compareBuilder(equals),
     [CompareSyntax.NOT_EQUALS]: compareBuilder(

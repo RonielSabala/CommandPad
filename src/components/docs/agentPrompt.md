@@ -196,15 +196,18 @@ blank a command reaches must either be filled or carry a default. A reference th
 blank unfilled and also carries a `|` operation is not transformed, since there is no whole
 value for the operation to transform: it shows the value as far as it resolved, followed by
 its operations as written, still unresolved. The same holds when the value contains a
-reference that did not resolve: the operation never reads its braces as text. To hand an
-operation literal braces, escape them in the value (`\{NAME}`).
+reference that did not resolve: the operation never reads its braces as text, and a blank's
+own operation never reads a fill holding one. To hand an operation literal braces, escape
+them in the value (`\{NAME}`).
 
 ### Operations
 
 An operation is written after a `|`. A lowercase operation transforms the value coming
 down the chain. An UPPERCASE one combines its own arguments and ignores that value, so it
 is written on a reference with no key: `{|IF(...)}`. Spelling is matched exactly.
-Arguments are separated by `;` inside the parentheses.
+Arguments are separated by `;` inside the parentheses. Only a `;` written there separates:
+one a reference resolves into is part of the argument, so with `CMD` = `cd /tmp; ls`,
+`{|IF({ON};{CMD})}` gives back the whole command.
 
 Working on text:
 

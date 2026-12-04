@@ -1,3 +1,7 @@
+.tooltip:has(.info-table) {
+  max-width: none;
+}
+
 .info-table {
   min-width: var(--info-table-min-width);
   max-width: var(--info-table-max-width);
@@ -8,6 +12,10 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-8);
+}
+
+.info-table-header > .tooltip-title {
+  color: var(--color-text-muted);
 }
 
 .info-table-meta {

@@ -71,6 +71,13 @@ export const DataAttr = {
   TOOLTIP_VARIANT: "data-tooltip-variant",
   TOOLTIP_RICH: "data-tooltip-rich",
   TOOLTIP_SIDE: "data-tooltip-side",
+
+  // Command preview
+  SOURCE_VIA: "data-source-via",
+  DERIVED_FROM: "data-derived-from",
+  OPERATIONS: "data-operations",
+  REFERENCE_INDEX: "data-reference-index",
+  SOURCE_OCCURRENCE: "data-source-occurrence",
 } as const;
 
 // Accessibility

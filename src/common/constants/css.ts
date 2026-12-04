@@ -77,6 +77,7 @@ export const CssClass = {
   CONTEXT_MENU_ICON: "context-menu-icon",
   SELECT_MENU: "select-menu",
   SELECT_MENU_PORTAL: "select-menu-portal",
+  SELECT_MENU_ABOVE: "select-menu-above",
   SELECT_OPTION: "select-option",
 
   // Tooltips
@@ -85,7 +86,9 @@ export const CssClass = {
   TOOLTIP_LINKS: "tooltip-links",
   TOOLTIP_PANEL: "tooltip-panel",
   TOOLTIP_TITLE: "tooltip-title",
+  TOOLTIP_HEADER: "tooltip-header",
   TOOLTIP_SCROLL: "tooltip-scroll",
+  TOOLTIP_DIVIDED: "tooltip-divided",
 
   // Modals
   MODAL_BACKDROP: "modal-backdrop",
@@ -169,6 +172,20 @@ export const REVEAL_TONE_CLASS: Record<RevealTone, string | undefined> = {
   [RevealTone.RESOLVED]: "row-reveal-resolved",
   [RevealTone.UNRESOLVED]: undefined,
 };
+
+// A variable source
+
+export const SourceClass = {
+  PARAM: "variable-source-param",
+  OPERATION: "variable-source-operation",
+
+  // The tooltip
+  NAME: "variable-source-name",
+  LINK: "variable-source-link",
+  PATH: "variable-source-path",
+  ROWS: "variable-source-rows",
+  STACKED: "is-stacked",
+} as const;
 
 // Animations
 

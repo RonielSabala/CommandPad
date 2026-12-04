@@ -1,5 +1,11 @@
 import { DataAttr } from "@/common/constants/dom";
-import { useId, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useReducer,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 
 export interface RichTooltipControls {
@@ -58,6 +64,20 @@ function subscribe(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+/** Renders the caller again whenever `anchor`'s attributes change. */
+export function useLiveAnchor(anchor: HTMLElement): HTMLElement {
+  const [, refresh] = useReducer((version: number) => version + 1, 0);
+
+  useLayoutEffect(() => {
+    const observer = new MutationObserver(refresh);
+    observer.observe(anchor, { attributes: true });
+
+    return () => observer.disconnect();
+  }, [anchor]);
+
+  return anchor;
 }
 
 /** A tooltip whose content is any React tree, and that the pointer can enter. */

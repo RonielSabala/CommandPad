@@ -124,6 +124,7 @@ export function TabsDocs() {
         text={t.docs.tabs.unresolvedMarker(
           t.tabs.defineVariable,
           t.command.editVariable,
+          t.common.back,
         )}
       />
     </>

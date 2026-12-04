@@ -13,13 +13,19 @@ import { useTranslation } from "@/i18n";
 import {
   hasOptionsToSort,
   hasOtherOptions,
+  hasReferencesToInline,
   hasValuesToClear,
   useStore,
   useStoreActions,
 } from "@/store/store";
 import { getCaseOperationKeywords } from "@/utils/resolution";
 import type { ReactNode } from "react";
-import { AlphabetUppercase, Collection, Eraser } from "react-bootstrap-icons";
+import {
+  AlphabetUppercase,
+  Collection,
+  Eraser,
+  InputCursorText,
+} from "react-bootstrap-icons";
 
 import {
   DuplicateItem,
@@ -46,6 +52,23 @@ function ClearValuesItem({ variableId, children }: ItemProps) {
     <ContextMenuItem
       icon={<Eraser className={CssClass.ICON_MD} />}
       onSelect={() => clearVariableValues(variableId)}
+    >
+      {children}
+    </ContextMenuItem>
+  );
+}
+
+function InlineReferencesItem({ variableId, children }: ItemProps) {
+  const { inlineVariableReferences } = useStoreActions();
+  const hasReferences = useStore((state) =>
+    hasReferencesToInline(state, variableId),
+  );
+
+  return (
+    <ContextMenuItem
+      icon={<InputCursorText className={CssClass.ICON_MD} />}
+      onSelect={() => inlineVariableReferences(variableId)}
+      disabled={!hasReferences}
     >
       {children}
     </ContextMenuItem>
@@ -141,6 +164,12 @@ export function VariableActionsMenu({ variable, className, sectioned }: Props) {
               </ContextMenuItem>
             ))}
           </ContextMenuSubmenu>
+
+          {!isSecret && (
+            <InlineReferencesItem variableId={variableId}>
+              {t.variables.inlineReferences(count)}
+            </InlineReferencesItem>
+          )}
 
           <ClearValuesItem variableId={variableId}>
             {t.variables.clearValues(count)}

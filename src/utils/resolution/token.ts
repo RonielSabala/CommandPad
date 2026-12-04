@@ -33,15 +33,16 @@ function isEscapedAt(text: string, index: number): boolean {
   return text[index - 1] === ESCAPE_CHAR;
 }
 
-/** Visits every brace before `end` in order. */
+/** Visits every brace from `from` to before `end`, until `visit` returns `true`. */
 function forEachBrace(
   text: string,
   end: number,
-  visit: (index: number, opens: boolean) => void,
+  visit: (index: number, opens: boolean) => boolean | void,
+  from = 0,
 ): void {
   const { BRACE_OPEN, BRACE_CLOSE } = VariableSyntax;
-  let open = text.indexOf(BRACE_OPEN);
-  let close = text.indexOf(BRACE_CLOSE);
+  let open = text.indexOf(BRACE_OPEN, from);
+  let close = text.indexOf(BRACE_CLOSE, from);
 
   for (;;) {
     const opens = open !== -1 && (close === -1 || open < close);
@@ -51,7 +52,9 @@ function forEachBrace(
       return;
     }
 
-    visit(index, opens);
+    if (visit(index, opens)) {
+      return;
+    }
 
     if (opens) {
       open = text.indexOf(BRACE_OPEN, index + 1);
@@ -290,6 +293,28 @@ export function openReferenceAt(
     : { start, raw: text.slice(start + 1, index) };
 }
 
+/** Where the reference opening at `start` ends, `null` while it is still open. */
+export function referenceEndAt(text: string, start: number): number | null {
+  let depth = 0;
+  let end: number | null = null;
+
+  forEachBrace(
+    text,
+    text.length,
+    (i, opens) => {
+      depth += opens ? 1 : -1;
+      if (depth === 0) {
+        end = i + VariableSyntax.BRACE_CLOSE.length;
+      }
+
+      return depth === 0;
+    },
+    start,
+  );
+
+  return end;
+}
+
 export interface ReferencePart {
   text: string;
   match: ReferenceMatch | null;
@@ -362,11 +387,6 @@ export function replaceReferences(
     replace,
     (literal) => literal,
   );
-}
-
-/** Splits a filled template into its literal runs. */
-export function splitTemplateParts(text: string): ReferencePart[] {
-  return splitMatches(text, scanBraces(text, true), dropBraceEscapes);
 }
 
 /** Splits a reference body into its key, its params and its operations. */

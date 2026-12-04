@@ -10,11 +10,27 @@ repos:
         args: [--no-error-on-unmatched-pattern]
 
   # Final hooks
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+  - repo: local
     hooks:
       - id: trailing-whitespace
+        name: trim trailing whitespace
+        entry: python -m pre_commit_hooks.trailing_whitespace_fixer
+        language: python
+        additional_dependencies: [pre-commit-hooks==6.0.0]
+        types: [text]
+        stages: [pre-commit, pre-push, manual]
         args: [--markdown-linebreak-ext=md]
       - id: end-of-file-fixer
+        name: fix end of files
+        entry: python -m pre_commit_hooks.end_of_file_fixer
+        language: python
+        additional_dependencies: [pre-commit-hooks==6.0.0]
+        types: [text]
+        stages: [pre-commit, pre-push, manual]
       - id: mixed-line-ending
+        name: mixed line ending
+        entry: python -m pre_commit_hooks.mixed_line_ending
+        language: python
+        additional_dependencies: [pre-commit-hooks==6.0.0]
+        types: [text]
         args: [--fix=lf]

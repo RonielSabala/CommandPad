@@ -26,6 +26,7 @@ function formatDate(date: Date, format: string): string {
 
 export const DATE_OPERATION: OperationDefinition = defineCallOperation({
   arity: DateSyntax.ARITY,
+  ignoresInput: true,
   builders: {
     [DateSyntax.KEYWORD]: ([format = ""]) => {
       const pattern = format || DateSyntax.DEFAULT_FORMAT;

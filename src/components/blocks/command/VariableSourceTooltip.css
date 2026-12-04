@@ -1,12 +1,115 @@
 .variable-source-tooltip {
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-4);
 }
 
 .variable-source-tooltip .tooltip-link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+}
+
+/* Variable actions */
+
+.variable-source-actions.is-stacked {
+  flex-direction: column;
+  justify-content: center;
+  row-gap: var(--tooltip-divided-gap);
+}
+
+.variable-source-actions.is-stacked > * + * {
+  margin-top: calc(var(--tooltip-divided-space) - var(--tooltip-divided-gap));
+  margin-left: 0;
+}
+
+.variable-source-actions.is-stacked > * + *::before {
+  top: calc(var(--tooltip-divided-space) / -2);
+  right: 0;
+  bottom: auto;
+  left: 0;
+  border-top: var(--border-standard);
+  border-left: none;
+}
+
+/* Variable source path */
+
+.variable-source-path {
+  --variable-source-link-pad: var(--space-1);
+  --variable-source-gap: calc(var(--space-2) - var(--variable-source-link-pad));
+
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--variable-source-gap);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.variable-source-from {
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+}
+
+/* A name and the comma after it. */
+.variable-source-item {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+/* Lines stacked one under another. */
+.variable-source-rows {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.variable-source-rows.variable-source-names {
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* Derived keys that hold others. */
+.variable-source-rows > .variable-source-rows {
+  padding-inline-start: var(--space-8);
+}
+
+.variable-source-name {
+  overflow-wrap: anywhere;
+}
+
+:is(.variable-source-path, .variable-source-item) > .variable-source-separator {
+  cursor: default;
+  user-select: none;
+}
+
+:is(.variable-source-path, .variable-source-item) > * {
+  min-width: 0;
+}
+
+/* Source link */
+
+.variable-source-link {
+  padding: 0 var(--variable-source-link-pad);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+/* Sized to its longest line once wrapped. */
+.variable-source-link > .variable-source-name {
+  display: block;
+}
+
+.variable-source-link:hover,
+.variable-source-link:focus-visible {
+  background: var(--color-surface-hover-bg);
+}
+
+.variable-source-link.is-selected {
+  background: var(--color-surface-alt);
 }

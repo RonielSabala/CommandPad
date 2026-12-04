@@ -57,3 +57,15 @@ checkResolution("references an operation reads", {
     ["{A;name={MISSING}}", RAW],
   ],
 });
+
+checkResolution("a separator a reference resolved into is content", {
+  variables: { ON: "true", CMD: "cd /tmp; ls", SEP: ";", HOST: "a.b" },
+  cases: [
+    ["{|IF({ON};{CMD};skip)}", "cd /tmp; ls"],
+    ["{|IF({ON};{CMD})}", "cd /tmp; ls"],
+    ["{|EQUALS({CMD};cd /tmp; ls)}", "true"],
+    ["{HOST|replace(.;{SEP})}", "a;b"],
+    ["{HOST|replace({SEP};x)}", "a.b"],
+    ["{CMD|replace(ls;pwd)}", "cd /tmp; pwd"],
+  ],
+});

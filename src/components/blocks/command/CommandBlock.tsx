@@ -12,19 +12,33 @@ import {
   type CodeEditorHandle,
 } from "@/components/common/codeEditor/CodeEditor";
 import { CodeLanguageSelect } from "@/components/common/codeEditor/CodeLanguageSelect";
-import { VariablesViewContext } from "@/components/variables/variablesViewContext";
+import type { RichTooltipControls } from "@/components/common/tooltip/richTooltip";
+import { useScopedTab } from "@/components/tabs/tabScope";
+import { TabUnresolvedTooltip } from "@/components/tabs/TabUnresolvedTooltip";
 import { useClampSurface, useClampSurfaceStyle } from "@/hooks/useClampSurface";
 import { useEditorActions } from "@/hooks/useEditorActions";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions } from "@/store/store";
-import type { VariableMap } from "@/utils/resolution";
+import type { BlankFill, VariableMap } from "@/utils/resolution";
 import { classNames, countLines } from "@/utils/string";
 import { useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { flushSync } from "react-dom";
 
 import { EditorToggle } from "../EditorToggle";
 import { CompletionsContext } from "../listContext";
 import "./CommandBlock.css";
 import { CommandPreview } from "./CommandPreview";
+
+function BlockUnresolvedTooltip({
+  blockId,
+  tip,
+}: {
+  blockId: string;
+  tip: RichTooltipControls;
+}) {
+  const tab = useScopedTab();
+  return tab && <TabUnresolvedTooltip tab={tab} tip={tip} blockId={blockId} />;
+}
 
 interface Props {
   block: CommandBlockData;
@@ -34,7 +48,6 @@ interface Props {
 
 export function CommandBlock({ block, variableMap, secretKeys }: Props) {
   const t = useTranslation();
-  const linkSources = useContext(VariablesViewContext);
   const blockId = block.id;
   const blockText = block.text;
   const isEditorCollapsed = block.editorCollapsed === true;
@@ -81,6 +94,27 @@ export function CommandBlock({ block, variableMap, secretKeys }: Props) {
     [isEditorCollapsed, toggleEditorLabel, updateBlock, blockId],
   );
 
+  const handleFillBlank = useCallback(
+    ({ at, insert, caret }: BlankFill) => {
+      if (isEditorCollapsed) {
+        // Show the editor to take focus
+        flushSync(() =>
+          updateBlock(blockId, BlockType.COMMAND, { editorCollapsed: false }),
+        );
+      }
+
+      editorRef.current?.insertText(at, insert, caret);
+    },
+    [isEditorCollapsed, updateBlock, blockId],
+  );
+
+  const renderUnresolved = useCallback(
+    (tip: RichTooltipControls) => (
+      <BlockUnresolvedTooltip blockId={blockId} tip={tip} />
+    ),
+    [blockId],
+  );
+
   const handleLanguageChange = useCallback(
     (language: CodeLanguage) =>
       updateBlock(blockId, BlockType.COMMAND, { language }),
@@ -111,7 +145,8 @@ export function CommandBlock({ block, variableMap, secretKeys }: Props) {
         variableMap={variableMap}
         secretKeys={secretKeys}
         surfaceRef={rootRef}
-        linkSources={linkSources}
+        onFillBlank={handleFillBlank}
+        renderUnresolved={renderUnresolved}
         actions={previewActions}
       />
 

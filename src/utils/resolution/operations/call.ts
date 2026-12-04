@@ -5,7 +5,7 @@ import {
   CallSyntax,
 } from "@/common/variableSyntax";
 
-import { hasUnresolvedOutside, sliceSpans } from "../spans";
+import { hasUnresolvedOutside, sliceSpans, spanAt } from "../spans";
 import type { OperationDefinition, OperationTransform } from "./types";
 
 /** The spans of the argument at `index`. */
@@ -31,6 +31,8 @@ export interface CallOperationSpec {
   verbatimFrom?: number;
   /** Whether a leading negation mark may flip the answer. */
   negatable?: true;
+  /** Whether it never reads the incoming value. */
+  ignoresInput?: true;
   /** Every keyword the call answers to, mapped to what that spelling builds. */
   builders: Record<string, CallBuilder | undefined>;
 }
@@ -41,15 +43,27 @@ interface CallArgument {
   start: number;
 }
 
-function splitArguments(raw: string, arity: number): CallArgument[] {
+/**
+ * Splits the arguments at each separator written in the call itself. One that a
+ * reference resolved into (`written` says no) is content.
+ */
+export function splitArguments(
+  raw: string,
+  arity: number,
+  written: (index: number) => boolean,
+): CallArgument[] {
   const args: CallArgument[] = [];
   let start = 0;
 
   for (
     let i = raw.indexOf(CallSyntax.ARGUMENT_SEPARATOR);
     i !== -1 && args.length < arity - 1;
-    i = raw.indexOf(CallSyntax.ARGUMENT_SEPARATOR, start)
+    i = raw.indexOf(CallSyntax.ARGUMENT_SEPARATOR, i + 1)
   ) {
+    if (!written(i)) {
+      continue;
+    }
+
     args.push({ text: raw.slice(start, i), start });
     start = i + CallSyntax.ARGUMENT_SEPARATOR.length;
   }
@@ -67,6 +81,7 @@ export function defineCallOperation(
       arity: spec.arity,
     })),
     negatable: spec.negatable,
+    ignoresInput: spec.ignoresInput,
     parse: (operation) => {
       const groups = CallOperationRegex.exec(operation.text)?.groups;
       const build = groups && spec.builders[groups[CallGroup.KEYWORD]];
@@ -75,13 +90,20 @@ export function defineCallOperation(
       }
 
       const raw = groups[CallGroup.ARGUMENTS] ?? "";
-      const args = raw ? splitArguments(raw, spec.arity) : [];
       const rawLength = raw.length;
 
       const spans = operation.spans ?? [];
       const offset =
         operation.text.indexOf(CallSyntax.ARGUMENT_OPEN) +
         CallSyntax.ARGUMENT_OPEN.length;
+
+      const args = raw
+        ? splitArguments(
+            raw,
+            spec.arity,
+            (index) => !spanAt(spans, offset + index)?.depth,
+          )
+        : [];
 
       const verbatimStart =
         spec.verbatimFrom === undefined

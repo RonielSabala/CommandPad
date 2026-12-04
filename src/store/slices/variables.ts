@@ -1,11 +1,13 @@
 import {
   AppMode,
+  DialogTone,
   RunbookView,
   VariableEntryKind,
   VariableField,
   VariableKind,
 } from "@/common/enums";
 import type { Variable } from "@/common/types";
+import { getMessages } from "@/i18n/messages";
 import { withSetMember } from "@/utils/collections";
 import { generateId } from "@/utils/id";
 import {
@@ -38,6 +40,8 @@ import { withActiveTab } from "@/store/tabState";
 import type { StoreState } from "@/store/types";
 import {
   createVariable,
+  variablesToInline,
+  withInlinedReferences,
   withNewVariable,
   withVariableKeys,
 } from "@/store/variableState";
@@ -60,6 +64,7 @@ type VariablesActions = Pick<
   | "removeOtherVariableOptions"
   | "applyVariableKeyCase"
   | "clearVariableValues"
+  | "inlineVariableReferences"
   | "reorderVariables"
   | "clearVariableFlash"
   | "consumeVariableFocus"
@@ -496,6 +501,48 @@ export function createVariablesSlice(
             targets.has(v.id) && v.value ? { ...v, value: "" } : v,
           ),
         })),
+      );
+
+      get().saveState();
+    },
+
+    inlineVariableReferences: async (variableId) => {
+      const state = get();
+      if (state.mode === AppMode.READ) {
+        return;
+      }
+
+      // Only what the dialog names gets inlined
+      const inlined = variablesToInline(state, variableId);
+      if (inlined.length === 0) {
+        return;
+      }
+
+      const keys = inlined.map(getVariableKey);
+      const t = getMessages(state.language);
+      const confirmed = await get().confirm(
+        keys.length === 1
+          ? t.dialogs.inlineReferencesMessage(keys[0])
+          : t.dialogs.inlineManyReferencesMessage(keys),
+        {
+          title: t.dialogs.inlineReferencesTitle,
+          confirmLabel: t.dialogs.inlineReferencesConfirm,
+          tone: DialogTone.WARNING,
+        },
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      // One at a time
+      set((s) =>
+        withActiveTab(s, (tab) =>
+          inlined.reduce(
+            (next, variable) => withInlinedReferences(next, variable.id),
+            tab,
+          ),
+        ),
       );
 
       get().saveState();

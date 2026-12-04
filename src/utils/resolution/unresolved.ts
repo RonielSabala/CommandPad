@@ -3,9 +3,14 @@ import { CommandSegmentType, UnresolvedCause } from "@/common/enums";
 import type { Block, CommandSegment, ResolvedSpan } from "@/common/types";
 
 import { findUnresolvedOffset, resolveCommandSegments } from "./command";
-import { sourceKey } from "./params";
 import { maskedText } from "./segments";
-import { hasUnresolvedSpans, spansText } from "./spans";
+import {
+  chainVia,
+  hasUnresolvedSpans,
+  sourceKey,
+  spansText,
+  viaRunsThrough,
+} from "./spans";
 import { braceToken } from "./token";
 import type { VariableMap } from "./types";
 
@@ -92,17 +97,25 @@ function* spanFailures(
     let end = start;
     let wraps = false;
 
+    // What came through `span`, which the clamp on depth can leave at its level
+    const below = chainVia(span.via, span.source);
+    const inside = (candidate: ResolvedSpan): boolean =>
+      candidate.depth > span.depth ||
+      (!!below && viaRunsThrough(candidate.via, below));
+
     for (
       let next = start + 1;
       next < spans.length && spans[next].depth >= span.depth;
       next++
     ) {
       const candidate = spans[next];
-      if (candidate.depth > span.depth || !candidate.unresolved) {
+      if (!candidate.unresolved || inside(candidate)) {
         continue;
       }
 
-      if (candidate.source !== span.source) {
+      // Braces that spell no reference are text the failing reference wrote
+      const written = !candidate.source && candidate.depth === span.depth;
+      if (candidate.source !== span.source && !written) {
         break;
       }
 

@@ -247,6 +247,14 @@ export const RunbookBlockConfig = {
 export const ReferenceConfig = {
   MAX_TEMPLATE_DEPTH: 10,
   MAX_NESTING_DEPTH: 3,
+  SHOWN_PATH_SEPARATOR: "->",
+  SHOWN_KEY_SEPARATOR: ",",
+  CHAIN_SEPARATOR: "",
+} as const;
+
+export const BlankFillConfig = {
+  /** Joins a key to a candidate's number. */
+  ALIAS_MARK: "",
 } as const;
 
 export const ExtractedVariableConfig = {
@@ -273,6 +281,7 @@ export const TooltipConfig = {
   GAP: 8,
   VIEWPORT_MARGIN: 8,
   ARROW_INSET: 14,
+  MAX_TITLE_NAME_CHARS: 32,
 } as const;
 
 export const InfoConfig = {
@@ -293,6 +302,7 @@ export const MessageListConfig = {
 } as const;
 
 export const TabUnresolvedConfig = {
+  MIN_KEY_LENGTH: 12,
   MAX_LABEL_LENGTH: 120,
 } as const;
 

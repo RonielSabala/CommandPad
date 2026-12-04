@@ -1,19 +1,30 @@
+import { ReferenceConfig } from "@/common/config";
 import { ESCAPE_CHAR } from "@/common/regex";
-import type { ResolvedSpan } from "@/common/types";
+import type { ResolvedSpan, SpanOrigin } from "@/common/types";
 import { VariableSyntax } from "@/common/variableSyntax";
 
-import { applyOperations } from "./operations";
+import {
+  applyOperations,
+  type ChainRead,
+  operationKeyword,
+} from "./operations";
 import type { OperationChunk, OperationContext } from "./operations/types";
 import {
+  chainVia,
   flatSpans,
+  hasUnresolvedSpans,
   mergeSpans,
   placeSpans,
+  readsOtherKeys,
+  sameOrigin,
   sliceSpans,
+  sourceKey,
   spanAt,
   spansText,
   trimSpans,
   unresolvedSpans,
 } from "./spans";
+import type { ReferenceBodyChunk } from "./token";
 import { scanBraces, splitReferenceBody } from "./token";
 import type { ResolvedValue } from "./types";
 
@@ -27,13 +38,22 @@ interface TemplateBlank {
   fallback?: string;
   fallbackAt?: number;
   operations: OperationChunk[];
+  /** Where the operations start in the blank's body. */
+  operationsAt: number;
 }
 
-interface ResolvedTemplate {
+interface FilledRange {
+  start: number;
+  end: number;
+  /** The spans of what filled it. */
+  spans: ResolvedSpan[];
+}
+
+export interface ResolvedTemplate {
   text: string;
   fullyResolved: boolean;
-  /** Whether a blank was actually filled. */
-  filled: boolean;
+  /** The text each blank actually filled wrote, in order. */
+  fills: FilledRange[];
   spans: ResolvedSpan[];
 }
 
@@ -87,7 +107,7 @@ function parseBlank(body: string): TemplateBlank | null {
     operations.push({ text: chunk.text });
   }
 
-  return { ...declaration, operations };
+  return { ...declaration, operations, operationsAt: nameChunk.text.length };
 }
 
 /** How a blank names itself, `key` being the variable whose value declares it. */
@@ -95,10 +115,182 @@ function blankSource(key: string, name: string): string | undefined {
   return key ? `${key}${VariableSyntax.PARAM_SEPARATOR}${name}` : undefined;
 }
 
-/** The variable a span's `source` names. */
-export function sourceKey(source: string): string {
-  const separator = source.indexOf(VariableSyntax.PARAM_SEPARATOR);
-  return separator === -1 ? source : source.slice(0, separator);
+/** The blank a param chunk names. */
+export function paramChunkName(chunk: string): string {
+  const at = chunk.indexOf(VariableSyntax.PARAM_ASSIGNMENT);
+  return (at === -1 ? chunk : chunk.slice(0, at)).trim();
+}
+
+/** The blanks the param chunks among a reference's `chunks` name. */
+export function namedParams(chunks: readonly ReferenceBodyChunk[]): string[] {
+  return chunks.flatMap(({ separator, text }) => {
+    const name =
+      separator === VariableSyntax.PARAM_SEPARATOR && paramChunkName(text);
+
+    return name ? [name] : [];
+  });
+}
+
+/** The sources a span came through. */
+export function sourcePath(source: string, via: string | undefined): string[] {
+  const links =
+    via === undefined
+      ? [source]
+      : [...via.split(ReferenceConfig.CHAIN_SEPARATOR), source];
+
+  return links.filter((link, i) => {
+    const next = links[i + 1];
+    return next === undefined || (next !== link && sourceKey(next) !== link);
+  });
+}
+
+/** How the text of another key reached `span`. */
+function spanOrigin(span: ResolvedSpan): SpanOrigin {
+  const origin: SpanOrigin = {
+    path: sourcePath(span.source ?? "", span.via).join(
+      ReferenceConfig.CHAIN_SEPARATOR,
+    ),
+  };
+
+  if (span.operations) {
+    origin.operations = span.operations;
+  }
+
+  if (span.derivedFrom) {
+    origin.derivedFrom = span.derivedFrom;
+  }
+
+  return origin;
+}
+
+/**
+ * What a chain read, `value` being the spans of the text it ran on, `owner` the
+ * link its operations hang off and `args(at)` the spans of the operation at
+ * `at` when the chain did not carry them.
+ */
+export function chainOrigins(
+  read: readonly ChainRead[],
+  value: readonly ResolvedSpan[] | undefined,
+  owner: string,
+  operations: readonly OperationChunk[],
+  args?: (at: number) => readonly ResolvedSpan[],
+): SpanOrigin[] {
+  const origins: SpanOrigin[] = [];
+
+  const add = (origin: SpanOrigin, link: string | undefined): void => {
+    const headed = link
+      ? {
+          ...origin,
+          path: link + ReferenceConfig.CHAIN_SEPARATOR + origin.path,
+        }
+      : origin;
+
+    if (!origins.some((listed) => sameOrigin(listed, headed))) {
+      origins.push(headed);
+    }
+  };
+
+  for (const { at, spans } of read) {
+    const link =
+      at === undefined
+        ? undefined
+        : owner +
+          VariableSyntax.OPERATION_SEPARATOR +
+          operationKeyword(operations[at].text);
+
+    const input = at === undefined ? value : (spans ?? args?.(at));
+
+    for (const span of input ?? []) {
+      if (span.unresolved) {
+        continue;
+      }
+
+      // Text the operations made themselves names only what they read
+      if (span.depth === 0) {
+        span.derivedFrom?.forEach((origin) => add(origin, link));
+      } else {
+        add(spanOrigin(span), link);
+      }
+    }
+  }
+
+  return origins;
+}
+
+/** The operations a span's `operations` chain ran. */
+export function chainOperations(chain: string): string[] {
+  return splitReferenceBody(chain)
+    .slice(1)
+    .map((chunk) => chunk.text);
+}
+
+/**
+ * The span a blank's operations made of `value`. `chain` holds what the
+ * template gives those operations, already resolved, so the chain is spelled
+ * only when no other key wrote into it.
+ */
+function derivedBlankSpan(
+  text: string,
+  depth: number,
+  source: string | undefined,
+  via: string | undefined,
+  blank: TemplateBlank,
+  value: readonly ResolvedSpan[] | undefined,
+  chain: readonly ResolvedSpan[],
+  read: readonly ChainRead[],
+): ResolvedSpan {
+  const span: ResolvedSpan = { text, depth, source, via };
+
+  if (!readsOtherKeys(chain)) {
+    span.operations = blank.operations
+      .map((op) => VariableSyntax.OPERATION_SEPARATOR + op.text.trim())
+      .join("");
+  }
+
+  // Each operation's text in `chain`
+  const starts: number[] = [];
+  let at = 0;
+
+  for (const operation of blank.operations) {
+    at += VariableSyntax.OPERATION_SEPARATOR.length;
+    starts.push(at);
+    at += operation.text.length;
+  }
+
+  const origins = chainOrigins(
+    read,
+    value,
+    source ?? "",
+    blank.operations,
+    (i) =>
+      sliceSpans(chain, starts[i], starts[i] + blank.operations[i].text.length),
+  );
+
+  if (origins.length > 0) {
+    span.derivedFrom = origins;
+  }
+
+  return span;
+}
+
+/**
+ * The spans of `[start, end)` of a blank shown as written, `own` being the
+ * level of the template text it sits in.
+ */
+function writtenBlankSpans(
+  spans: readonly ResolvedSpan[],
+  start: number,
+  end: number,
+  own: number,
+  depth: number,
+  source: string | undefined,
+  via: string | undefined,
+): ResolvedSpan[] {
+  return sliceSpans(spans, start, end).flatMap((span) =>
+    span.depth === own && (!span.unresolved || !span.source)
+      ? unresolvedSpans(span.text, depth, source, via)
+      : [span],
+  );
 }
 
 /** Every blank opens with this. */
@@ -169,23 +361,29 @@ function readBlanks(template: string): BlankMatch[] {
   return blanks;
 }
 
-/** Each name's first default, with the spans the template gives it. */
+/** Each name's first default, its own defaults included, with the spans the template gives it. */
 function collectBlankDefaults(
   blanks: BlankMatch[],
   spans: readonly ResolvedSpan[],
+  defaults: Record<string, ResolvedValue> = {},
 ): Record<string, ResolvedValue> {
-  const defaults: Record<string, ResolvedValue> = {};
-
   for (const { blank, escaped, foreign, bodyStart } of blanks) {
     const { name, fallback, fallbackAt = 0 } = blank;
-
-    if (!escaped && !foreign && fallback !== undefined && !(name in defaults)) {
-      const start = bodyStart + fallbackAt;
-      defaults[name] = {
-        text: fallback,
-        spans: sliceSpans(spans, start, start + fallback.length),
-      };
+    if (escaped || foreign || fallback === undefined) {
+      continue;
     }
+
+    const start = bodyStart + fallbackAt;
+    const value = {
+      text: fallback,
+      spans: sliceSpans(spans, start, start + fallback.length),
+    };
+
+    if (!(name in defaults)) {
+      defaults[name] = value;
+    }
+
+    collectBlankDefaults(readBlanks(fallback), value.spans, defaults);
   }
 
   return defaults;
@@ -203,6 +401,43 @@ function addBlankNames(template: string, names: Set<string>): void {
       addBlankNames(blank.fallback, names);
     }
   }
+}
+
+/** The blanks in `template` nothing filled. */
+function openBlanks(template: string): BlankMatch[] {
+  return readBlanks(template).filter(({ escaped }) => !escaped);
+}
+
+/** Whether `template` still holds a blank nothing filled. */
+export function holdsBlank(template: string): boolean {
+  return openBlanks(template).length > 0;
+}
+
+/** `value` with each blank nothing filled marked unresolved, as a command shows it. */
+export function openBlanksUnresolved(value: ResolvedValue): ResolvedValue {
+  const blanks = openBlanks(value.text);
+  if (blanks.length === 0) {
+    return value;
+  }
+
+  const spans: ResolvedSpan[] = [];
+  let lastEnd = 0;
+
+  for (const { blank, start, end } of blanks) {
+    spans.push(
+      ...sliceSpans(value.spans, lastEnd, start),
+      ...sliceSpans(value.spans, start, end).map((span) => ({
+        ...span,
+        source: span.source && blankSource(sourceKey(span.source), blank.name),
+        unresolved: true,
+      })),
+    );
+
+    lastEnd = end;
+  }
+
+  spans.push(...sliceSpans(value.spans, lastEnd, value.text.length));
+  return { text: value.text, spans };
 }
 
 export function getTemplateParamNames(template: string): string[] {
@@ -259,18 +494,18 @@ function fillBlanks(
     return {
       text: template,
       fullyResolved: true,
-      filled: false,
+      fills: [],
       spans: [...spans],
     };
   }
 
   let fullyResolved = true;
-  let filled = false;
+  const fills: FilledRange[] = [];
   let text = "";
   let lastEnd = 0;
   const pieces: ResolvedSpan[] = [];
 
-  for (const { blank, escaped, foreign, start, end } of blanks) {
+  for (const { blank, escaped, foreign, bodyStart, start, end } of blanks) {
     text += template.slice(lastEnd, start);
     pieces.push(...sliceSpans(spans, lastEnd, start));
     lastEnd = end;
@@ -282,49 +517,105 @@ function fillBlanks(
       continue;
     }
 
-    // How deep the blank sits and which variable declares it
+    // How deep the blank sits, what it came through and which variable declares it
     const wrote = spanAt(spans, start);
     const source = blankSource(wrote?.source ?? scope.context.key, blank.name);
     const depth = (wrote?.depth ?? 0) + 1;
+    const via = wrote?.depth ? chainVia(wrote.via, wrote.source) : undefined;
 
     const value = foreign ? undefined : blankValue(blank.name, scope);
+    const chainStart = bodyStart + blank.operationsAt;
+    const written = (from: number) =>
+      writtenBlankSpans(
+        spans,
+        from,
+        end,
+        wrote?.depth ?? 0,
+        depth,
+        source,
+        via,
+      );
+
+    // An operation never reads a fill that holds something unresolved, nor a
+    // blank that passes through it unfilled
+    if (
+      value &&
+      blank.operations.length > 0 &&
+      (hasUnresolvedSpans(value.spans) ||
+        (!scope.final && holdsBlank(value.text)))
+    ) {
+      fullyResolved = false;
+      text += VariableSyntax.BRACE_OPEN + value.text;
+      text += template.slice(chainStart, end);
+      pieces.push(
+        ...unresolvedSpans(VariableSyntax.BRACE_OPEN, depth, source, via),
+        ...placeSpans(value.spans, depth, source, via),
+        ...written(chainStart),
+      );
+
+      continue;
+    }
+
     const applied =
       value === undefined
         ? null
         : applyOperations(value.text, blank.operations, scope.context);
 
     if (!applied?.ok) {
-      const raw = template.slice(start, end);
       fullyResolved = false;
-      text += raw;
+      text += template.slice(start, end);
       pieces.push(
-        ...(scope.final
-          ? unresolvedSpans(raw, depth, source)
-          : sliceSpans(spans, start, end)),
+        ...(scope.final ? written(start) : sliceSpans(spans, start, end)),
       );
 
       continue;
     }
 
-    filled = true;
-    text += applied.text;
-
     // The filling text keeps its own nesting, unless an operation rewrote it
     const produced =
       applied.spans ?? (blank.operations.length > 0 ? undefined : value?.spans);
 
-    pieces.push(
-      ...(produced
-        ? placeSpans(produced, depth, source)
-        : [{ text: applied.text, depth, source }]),
-    );
+    const placed = produced
+      ? placeSpans(produced, depth, source, via)
+      : [
+          derivedBlankSpan(
+            applied.text,
+            depth,
+            source,
+            via,
+            blank,
+            value?.spans,
+            sliceSpans(
+              spans,
+              chainStart,
+              end - VariableSyntax.BRACE_CLOSE.length,
+            ),
+            applied.read,
+          ),
+        ];
+
+    fills.push({
+      start: text.length,
+      end: text.length + applied.text.length,
+      spans:
+        produced ??
+        placed.map((span) => ({
+          ...span,
+          depth: 0,
+          source: undefined,
+          via: undefined,
+        })),
+    });
+
+    text += applied.text;
+    pieces.push(...placed);
   }
 
   pieces.push(...sliceSpans(spans, lastEnd, template.length));
   return {
     text: text + template.slice(lastEnd),
     fullyResolved,
-    filled,
+    fills,
     spans: mergeSpans(pieces),
   };
 }

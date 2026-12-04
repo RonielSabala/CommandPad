@@ -174,6 +174,7 @@ export interface Messages {
     duplicate: (count: number) => string;
     renameCase: string;
     clearValues: (count: number) => string;
+    inlineReferences: (count: number) => string;
     remove: (count: number) => string;
     selected: (count: number) => string;
     dragResizeSplit: string;
@@ -209,6 +210,7 @@ export interface Messages {
     closeAll: string;
     closeUnresolvedTab: string;
     unresolvedSummary: (problems: number, blocks: number) => string;
+    unresolvedProblems: (problems: number) => string;
     unresolvedCause: Record<UnresolvedCause, string>;
     unresolvedIn: (blocks: number) => string;
     unresolvedBlock: (number: number, type: string) => string;
@@ -396,7 +398,9 @@ export interface Messages {
     showFewerLines: string;
     copy: string;
     copiedUnresolved: (parts: number) => string;
+    showUnresolved: string;
     copiedEncrypted: (values: number) => string;
+    unlockEncrypted: string;
     placeholder: string;
     extractVariable: string;
     inlineVariable: string;
@@ -408,6 +412,10 @@ export interface Messages {
     editVariable: string;
     editVariableTitle: (key: string) => string;
     editValueTitle: (key: string) => string;
+    fillBlank: string;
+    fillBlankTitle: (param: string) => string;
+    pickSourceTitle: (key: string) => string;
+    derivedFrom: string;
   };
   note: {
     styleLabel: Record<NoteStyle, string>;
@@ -479,6 +487,7 @@ export interface Messages {
     skipAll: string;
     working: string;
     errors: Record<VaultError, string>;
+    footnote: Record<VaultPrompt, string>;
   };
   cloudModal: {
     importTitle: string;
@@ -615,6 +624,10 @@ export interface Messages {
     replaceImageTitle: string;
     replaceImageConfirm: string;
     replaceImageMessage: string;
+    inlineReferencesTitle: string;
+    inlineReferencesConfirm: string;
+    inlineReferencesMessage: (key: string) => string;
+    inlineManyReferencesMessage: (keys: string[]) => string;
   };
   quickOpen: {
     placeholder: (commandPrefix: string) => string;
@@ -818,7 +831,7 @@ export interface Messages {
       labelDemo: string;
       copyBlocks: string;
       dragToTabDelay: string;
-      unresolvedMarker: (create: string, edit: string) => string;
+      unresolvedMarker: (create: string, edit: string, back: string) => string;
     };
     sidebar: {
       intro: string;
@@ -864,6 +877,7 @@ export interface Messages {
       usage: string;
       extract: (extractLabel: string) => string;
       inline: (inlineLabel: string) => string;
+      inlineAll: (inlineAllLabel: string) => string;
       unresolved: string;
       tooltip: string;
       split: string;
@@ -895,6 +909,8 @@ export interface Messages {
         goToDefinition: string,
         edit: string,
         create: string,
+        back: string,
+        tracingTitle: string,
       ) => string;
       shadesUnresolved: string;
       shadesUnresolvedDemoHint: string;
@@ -904,7 +920,7 @@ export interface Messages {
       intro: string;
       fill: string;
       seeExample: string;
-      unfilled: string;
+      unfilled: (fillBlank: string) => string;
       multiple: string;
       nested: string;
       chained: string;
@@ -1032,6 +1048,15 @@ export interface Messages {
       table: string;
       demoHint: string;
       partialBranch: string;
+    };
+    tracingNestedValues: {
+      intro: (from: string) => string;
+      arrow: string;
+      blank: string;
+      operation: (from: string) => string;
+      argument: string;
+      unnamed: string;
+      nested: (from: string) => string;
     };
     multilineReferences: {
       intro: string;

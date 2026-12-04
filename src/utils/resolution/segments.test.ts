@@ -16,6 +16,8 @@ const book = runbook({
   URL: "https://{;host}/x",
   DEFAULTED: "https://{;host=api.{TOKEN}}/x",
   VIA_DEFAULT: "<{DEFAULTED}>",
+  FORWARD: "{URL;host={;to}}",
+  FORWARD_LOUD: "{URL;host={;to|uppercase}}",
 });
 
 describe("resolveCommandText", () => {
@@ -38,7 +40,14 @@ describe("resolveCommandText", () => {
       key: "TOKEN",
       text: "s3cr",
       type: CommandSegmentType.RESOLVED,
-      spans: [{ text: "s3cr", depth: 1, source: "TOKEN" }],
+      spans: [
+        {
+          text: "s3cr",
+          depth: 1,
+          source: "TOKEN",
+          operations: "|slice(0;4)",
+        },
+      ],
     });
   });
 });
@@ -91,6 +100,12 @@ describe("maskedText", () => {
     ["{DEFAULTED|uppercase}", MASK],
     ["{DEFAULTED;host=example.com}", "https://example.com/x"],
     ["{HOST|uppercase}", "EXAMPLE.COM"],
+    ["{FORWARD;to={TOKEN}}", `https://${MASK}/x`],
+    ["{FORWARD;to=api.{TOKEN}}", `https://api.${MASK}/x`],
+    ["{FORWARD;to={TOKEN|slice(0;2)}}", `https://${MASK}/x`],
+    ["{FORWARD_LOUD;to={TOKEN}}", `https://${MASK}/x`],
+    ["{FORWARD_LOUD;to={WRAPPED}}", `https://${MASK}/x`],
+    ["{FORWARD;to={HOST}}", "https://example.com/x"],
   ])("masks the secret inside %s", (command, expected) => {
     expect(shown(command)).toBe(expected);
   });

@@ -6,6 +6,7 @@ import {
   CodeEditorProperty,
   CodeMetricProperty,
   EditorLanguage,
+  MonacoEditSource,
   MonacoLayout,
 } from "@/common/editorConfig";
 import { CodeLanguage, CodeRendering, PanelSide } from "@/common/enums";
@@ -33,7 +34,7 @@ import { getFindController, isFindRevealed } from "@/monaco/findWidget";
 import { getCodeMetrics, lineNumberChars } from "@/monaco/metrics";
 import { modelPath } from "@/monaco/modelPath";
 import { boundedEditorOptions, flowingEditorOptions } from "@/monaco/options";
-import { bindRevealScrolling } from "@/monaco/revealScroll";
+import { bindRevealScrolling, revealCaret } from "@/monaco/revealScroll";
 import { bindStickyWidgets } from "@/monaco/stickyWidgets";
 import { hasFocusedSuggestion, triggerSuggest } from "@/monaco/suggest";
 import { ensureMonacoTheme, monacoThemeName } from "@/monaco/theme";
@@ -68,6 +69,7 @@ export interface CodeEditorHandle {
   focus(): void;
   setScrollTop(value: number): void;
   suggest(): void;
+  insertText(at: number, text: string, caret: number): void;
 }
 
 interface Props {
@@ -234,6 +236,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
     const pendingFocusRef = useRef(false);
     const overlayRef = useRef<HTMLDivElement>(null);
     const pendingCaretRef = useRef<number | undefined>(undefined);
+    const pendingRevealRef = useRef(false);
     const pendingScrollTopRef = useRef<number | null>(null);
     const cancelSuggestRef = useRef<(() => void) | null>(null);
     const openingContextMenuRef = useRef(false);
@@ -250,6 +253,9 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
 
     const callbacks = useRef({ onSubmit, onFocus, onBlur, onScrollChange });
     callbacks.current = { onSubmit, onFocus, onBlur, onScrollChange };
+
+    const latest = useRef({ value, onChange });
+    latest.current = { value, onChange };
 
     const gutterRef = useRef(gutter);
     gutterRef.current = gutter;
@@ -325,10 +331,48 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
 
     useEffect(() => () => cancelSuggestRef.current?.(), []);
 
+    const insertText = useCallback(
+      (at: number, text: string, caret: number) => {
+        focus();
+
+        const instance = editorRef.current;
+        const model = instance?.getModel();
+
+        if (!instance || !model) {
+          // Monaco picks the text, caret and reveal up as it mounts
+          const current = latest.current.value;
+          latest.current.onChange(
+            current.slice(0, at) + text + current.slice(at),
+          );
+
+          pendingCaretRef.current = caret;
+          pendingRevealRef.current = true;
+          return;
+        }
+
+        const { lineNumber, column } = model.getPositionAt(at);
+        instance.executeEdits(MonacoEditSource.INSERT, [
+          {
+            range: {
+              startLineNumber: lineNumber,
+              startColumn: column,
+              endLineNumber: lineNumber,
+              endColumn: column,
+            },
+            text,
+          },
+        ]);
+
+        instance.setPosition(model.getPositionAt(caret));
+        revealCaret(instance);
+      },
+      [focus],
+    );
+
     useImperativeHandle(
       forwardedRef,
-      () => ({ focus, setScrollTop, suggest }),
-      [focus, setScrollTop, suggest],
+      () => ({ focus, setScrollTop, suggest, insertText }),
+      [focus, setScrollTop, suggest, insertText],
     );
 
     useLayoutEffect(() => editorRef.current?.layout(), [contentHeight]);
@@ -544,6 +588,11 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
       if (autoFocus || pendingFocusRef.current) {
         pendingFocusRef.current = false;
         inputElement()?.focus({ preventScroll: true });
+      }
+
+      if (pendingRevealRef.current) {
+        pendingRevealRef.current = false;
+        revealCaret(instance);
       }
 
       if (pendingScrollTopRef.current !== null) {

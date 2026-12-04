@@ -8,16 +8,23 @@ import {
   UnresolvedCause,
 } from "@/common/enums";
 import type { Block, Tab } from "@/common/types";
+import { VariableSyntax } from "@/common/variableSyntax";
 import { FramedSection } from "@/components/common/FramedSection";
 import { BlockLinks } from "@/components/common/tooltip/BlockLinks";
 import type { RichTooltipControls } from "@/components/common/tooltip/richTooltip";
-import { PLAIN_TOOLTIP_LINK } from "@/components/common/tooltip/tooltip";
+import {
+  PLAIN_TOOLTIP_LINK,
+  titleName,
+} from "@/components/common/tooltip/tooltip";
+import { VariableSourceName } from "@/components/common/VariableSourceName";
 import {
   LazyVariableTooltipEditor,
+  loadVariableTooltipEditor,
   preloadVariableTooltipEditor,
 } from "@/components/variables/lazyVariableTooltipEditor";
+import { VariablesViewContext } from "@/components/variables/variablesViewContext";
 import { getBlockUnresolvedParts } from "@/hooks/useTabUnresolved";
-import { useTranslation } from "@/i18n";
+import { MessageSlot, splitAtSlots, useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
 import { isEmbedBlockUnresolved } from "@/utils/embeddedRunbook";
 import {
@@ -25,15 +32,20 @@ import {
   getTabVariableMap,
   getVariableKey,
   sourceKey,
+  sourceParam,
   type UnresolvedPart,
 } from "@/utils/resolution";
 import { abbreviate, classNames } from "@/utils/string";
-import { startTransition, Suspense, useMemo, useState } from "react";
+import { isString } from "@/utils/typeGuards";
+import { useContext, useMemo, useState } from "react";
 import { BoxArrowUpRight } from "react-bootstrap-icons";
 
 import "./TabUnresolvedTooltip.css";
 
 const CAUSE_ORDER = Object.values(UnresolvedCause);
+
+const SUMMARY_SLOTS = [MessageSlot.PROBLEMS, MessageSlot.BLOCKS] as const;
+type SummarySlot = (typeof SUMMARY_SLOTS)[number];
 
 const EDITABLE_CAUSES: ReadonlySet<UnresolvedCause> = new Set([
   UnresolvedCause.EMPTY,
@@ -52,12 +64,38 @@ function partLabel(part: UnresolvedPart): string {
   return part.cause === UnresolvedCause.FAILED ? part.text : part.source;
 }
 
+/**
+ * A blank's label gives up its key first, so the param it names stays
+ * readable.
+ */
+function shortenLabel(cause: UnresolvedCause, label: string): string {
+  const { MIN_KEY_LENGTH, MAX_LABEL_LENGTH } = TabUnresolvedConfig;
+  const param =
+    cause === UnresolvedCause.BLANK ? sourceParam(label) : undefined;
+
+  if (param === undefined) {
+    return abbreviate(label, MAX_LABEL_LENGTH);
+  }
+
+  const separator = VariableSyntax.PARAM_SEPARATOR;
+  const tail =
+    separator +
+    abbreviate(param, MAX_LABEL_LENGTH - MIN_KEY_LENGTH - separator.length);
+
+  return (
+    abbreviate(sourceKey(label), MAX_LABEL_LENGTH - Array.from(tail).length) +
+    tail
+  );
+}
+
 interface Props {
   tab: Tab;
   tip: RichTooltipControls;
+  /** Lists only this block's problems. */
+  blockId?: string;
 }
 
-export function TabUnresolvedTooltip({ tab, tip }: Props) {
+export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
   const t = useTranslation();
   const { hide } = tip;
   const tabs = useStore((state) => state.tabs);
@@ -66,6 +104,9 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
   const runbooks = useStore((state) => state.libraryRunbooks);
   const embeddedRunbooks = useStore((state) => state.embeddedRunbooks);
   const { switchTab, revealVariable, defineVariable } = useStoreActions();
+
+  // Only a panel that can show the variables view reveals one
+  const canGoTo = useContext(VariablesViewContext);
 
   const variableMap = getTabVariableMap(tab.variables);
   const secretKeys = getTabSecretKeys(tab.variables);
@@ -90,7 +131,7 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
         problem = {
           cause,
           label,
-          shortLabel: abbreviate(label, TabUnresolvedConfig.MAX_LABEL_LENGTH),
+          shortLabel: shortenLabel(cause, label),
           key,
           blocks: [],
         };
@@ -108,6 +149,10 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
     };
 
     tab.blocks.forEach((block, index) => {
+      if (blockId !== undefined && block.id !== blockId) {
+        return;
+      }
+
       const number = index + 1;
       const parts = getBlockUnresolvedParts(
         block,
@@ -149,7 +194,15 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
     );
 
     return { groups, problemCount: found.size, blockCount };
-  }, [tab.blocks, variableMap, secretKeys, runbooks, embeddedRunbooks, tabs]);
+  }, [
+    tab.blocks,
+    blockId,
+    variableMap,
+    secretKeys,
+    runbooks,
+    embeddedRunbooks,
+    tabs,
+  ]);
 
   const variableIds = useMemo(
     () =>
@@ -173,8 +226,10 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
   };
 
   const edit = (id: string, key: string) => {
-    tip.pin();
-    startTransition(() => setEditing({ id, key }));
+    void loadVariableTooltipEditor().then(() => {
+      tip.pin();
+      setEditing({ id, key });
+    });
   };
 
   const action = ({ cause, key }: Problem) => {
@@ -188,7 +243,7 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
           <button
             type={ButtonType.BUTTON}
             className={PLAIN_TOOLTIP_LINK}
-            title={t.tabs.defineVariableTitle(key)}
+            title={t.tabs.defineVariableTitle(titleName(key))}
             onPointerEnter={preloadVariableTooltipEditor}
             onFocus={preloadVariableTooltipEditor}
             onClick={() => {
@@ -220,8 +275,8 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
               className={PLAIN_TOOLTIP_LINK}
               title={
                 readMode
-                  ? t.command.editValueTitle(key)
-                  : t.command.editVariableTitle(key)
+                  ? t.command.editValueTitle(titleName(key))
+                  : t.command.editVariableTitle(titleName(key))
               }
               onPointerEnter={preloadVariableTooltipEditor}
               onFocus={preloadVariableTooltipEditor}
@@ -230,47 +285,84 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
               {t.command.editVariable}
             </button>
           )}
-          <button
-            type={ButtonType.BUTTON}
-            className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
-            aria-label={t.command.goToDefinition}
-            title={t.command.goToDefinitionTitle(key)}
-            onClick={() => goToVariable(variableId)}
-          >
-            <BoxArrowUpRight className={CssClass.ICON_SM} />
-          </button>
+
+          {canGoTo && (
+            <button
+              type={ButtonType.BUTTON}
+              className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+              aria-label={t.command.goToDefinition}
+              title={t.command.goToDefinitionTitle(titleName(key))}
+              onClick={() => goToVariable(variableId)}
+            >
+              <BoxArrowUpRight className={CssClass.ICON_SM} />
+            </button>
+          )}
         </>
       )
     );
   };
 
+  const actions = (problem: Problem) => {
+    const content = action(problem);
+    return (
+      content && <span className={CssClass.TOOLTIP_DIVIDED}>{content}</span>
+    );
+  };
+
   if (edited) {
     return (
-      <Suspense>
-        <LazyVariableTooltipEditor
-          variableId={edited.id}
-          header={
+      <LazyVariableTooltipEditor
+        variableId={edited.id}
+        onBack={() => setEditing(undefined)}
+        actions={
+          canGoTo && (
             <button
               type={ButtonType.BUTTON}
               className={PLAIN_TOOLTIP_LINK}
-              title={t.command.goToDefinitionTitle(edited.key)}
+              title={t.command.goToDefinitionTitle(titleName(edited.key))}
               onClick={() => goToVariable(edited.id)}
             >
               {t.command.goToDefinition}
               <BoxArrowUpRight className={CssClass.ICON_SM} />
             </button>
-          }
-        />
-      </Suspense>
+          )
+        }
+      />
     );
   }
+
+  const summary =
+    blockId === undefined
+      ? t.tabs.unresolvedSummary(problemCount, blockCount)
+      : t.tabs.unresolvedProblems(problemCount);
+
+  const counts: Record<SummarySlot, number> = {
+    [MessageSlot.PROBLEMS]: problemCount,
+    [MessageSlot.BLOCKS]: blockCount,
+  };
 
   return (
     <div
       className={classNames(CssClass.TOOLTIP_PANEL, "tab-unresolved-tooltip")}
     >
-      <p className={CssClass.TOOLTIP_TITLE}>
-        {t.tabs.unresolvedSummary(problemCount, blockCount)}
+      <p
+        className={classNames(CssClass.TOOLTIP_TITLE, CssClass.TOOLTIP_HEADER)}
+      >
+        {splitAtSlots(summary, SUMMARY_SLOTS).map((piece, index) =>
+          isString(piece) ? (
+            piece
+          ) : (
+            <strong
+              key={index}
+              className={classNames(
+                "tab-unresolved-count",
+                piece.slot === MessageSlot.BLOCKS && "is-blocks",
+              )}
+            >
+              {counts[piece.slot]}
+            </strong>
+          ),
+        )}
       </p>
 
       <div
@@ -283,7 +375,14 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
         {groups.map(([cause, problems]) => (
           <FramedSection
             key={cause}
-            title={t.tabs.unresolvedCause[cause]}
+            title={
+              <>
+                {t.tabs.unresolvedCause[cause]}
+                <span className="tab-unresolved-group-count">
+                  {problems.length}
+                </span>
+              </>
+            }
             striped
           >
             <ul className="tab-unresolved-table">
@@ -304,9 +403,13 @@ export function TabUnresolvedTooltip({ tab, tip }: Props) {
                           : problem.label
                       }
                     >
-                      {problem.shortLabel}
+                      {problem.cause === UnresolvedCause.BLANK ? (
+                        <VariableSourceName source={problem.shortLabel} />
+                      ) : (
+                        problem.shortLabel
+                      )}
                     </code>
-                    {action(problem)}
+                    {actions(problem)}
                   </div>
 
                   <BlockLinks

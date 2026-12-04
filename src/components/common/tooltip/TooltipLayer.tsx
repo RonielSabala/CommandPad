@@ -14,6 +14,7 @@ import {
 } from "@/common/constants/events";
 import type { TooltipVariant } from "@/common/enums";
 import { toPx } from "@/utils/dom";
+import { visibleClientRect } from "@/utils/scrollParent";
 import { classNames } from "@/utils/string";
 import {
   useCallback,
@@ -339,8 +340,16 @@ export function TooltipLayer() {
       }
     };
 
+    // Ignore the page shifting as content reflows
     const onScroll = (event: Event) => {
-      if (!ownsTarget(event.target)) {
+      if (!pinnedRef.current && !ownsTarget(event.target)) {
+        hide();
+      }
+    };
+
+    // Scrolling on purpose closes it
+    const onWheel = (event: WheelEvent) => {
+      if (pinnedRef.current && !ownsTarget(event.target)) {
         hide();
       }
     };
@@ -352,6 +361,7 @@ export function TooltipLayer() {
     document.addEventListener(EventType.POINTER_DOWN, onPointerDown, PASSIVE);
     document.addEventListener(EventType.KEY_DOWN, onKeyDown, PASSIVE);
     document.addEventListener(EventType.SCROLL, onScroll, PASSIVE_CAPTURE);
+    document.addEventListener(EventType.WHEEL, onWheel, PASSIVE);
     window.addEventListener(EventType.RESIZE, hide, PASSIVE);
     window.addEventListener(EventType.BLUR, hide, PASSIVE);
 
@@ -363,6 +373,7 @@ export function TooltipLayer() {
       document.removeEventListener(EventType.POINTER_DOWN, onPointerDown);
       document.removeEventListener(EventType.KEY_DOWN, onKeyDown);
       document.removeEventListener(EventType.SCROLL, onScroll, PASSIVE_CAPTURE);
+      document.removeEventListener(EventType.WHEEL, onWheel);
       window.removeEventListener(EventType.RESIZE, hide);
       window.removeEventListener(EventType.BLUR, hide);
     };
@@ -411,8 +422,9 @@ export function TooltipLayer() {
         return;
       }
 
+      // Centered on what shows of a span scrolled partly out of view
       const next = placeTooltip(
-        active.element.getBoundingClientRect(),
+        visibleClientRect(active.element),
         bubble.getBoundingClientRect(),
         { width: window.innerWidth, height: window.innerHeight },
       );

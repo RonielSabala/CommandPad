@@ -38,6 +38,7 @@ export const DocsSectionId = {
   VARIABLE_BOOLEAN: "variable-boolean",
   VARIABLE_LOGIC: "variable-logic",
   VARIABLE_CONDITIONAL: "variable-conditional",
+  TRACING_NESTED_VALUES: "tracing-nested-values",
   MULTILINE_REFERENCES: "multiline-references",
   ESCAPING_BRACES: "escaping-braces",
 
@@ -138,6 +139,10 @@ export const DOCS_SECTION_ORDER: readonly DocsSectionEntry[] = [
   { id: DocsSectionId.VARIABLE_LOGIC, level: DocsSectionLevel.SUBSECTION },
   {
     id: DocsSectionId.VARIABLE_CONDITIONAL,
+    level: DocsSectionLevel.SUBSECTION,
+  },
+  {
+    id: DocsSectionId.TRACING_NESTED_VALUES,
     level: DocsSectionLevel.SUBSECTION,
   },
   {

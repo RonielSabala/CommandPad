@@ -1,0 +1,19 @@
+.variable-source-separator {
+  color: var(--color-text-muted);
+}
+
+.variable-source-param {
+  color: var(--accent-text);
+}
+
+.variable-source-operation {
+  color: var(--constant-text);
+}
+
+.variable-source-negation {
+  color: var(--code-color);
+}
+
+.variable-source-argument {
+  color: var(--color-text-secondary);
+}

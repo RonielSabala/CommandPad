@@ -185,6 +185,10 @@ export const es: Messages = {
       count === 1 ? "Duplicar variable" : "Duplicar variables",
     renameCase: "Cambiar capitalización de la clave",
     clearValues: (count) => (count === 1 ? "Vaciar valor" : "Vaciar valores"),
+    inlineReferences: (count) =>
+      count === 1
+        ? "Insertar su valor en todas las referencias"
+        : "Insertar sus valores en todas las referencias",
     remove: (count) =>
       count === 1 ? "Eliminar variable" : "Eliminar variables",
     selected: (count) =>
@@ -242,7 +246,9 @@ export const es: Messages = {
     closeAll: "Cerrar todas",
     closeUnresolvedTab: "Cerrar pestaña (este libro tiene partes sin resolver)",
     unresolvedSummary: (problems, blocks) =>
-      `${problems} ${problems === 1 ? "problema" : "problemas"} en ${blocks} ${blocks === 1 ? "bloque" : "bloques"}`,
+      `${MessageSlot.PROBLEMS} ${problems === 1 ? "problema" : "problemas"} en ${MessageSlot.BLOCKS} ${blocks === 1 ? "bloque" : "bloques"}`,
+    unresolvedProblems: (problems) =>
+      `${MessageSlot.PROBLEMS} ${problems === 1 ? "problema" : "problemas"}`,
     unresolvedCause: {
       [UnresolvedCause.UNDEFINED]: "Variables sin definir",
       [UnresolvedCause.EMPTY]: "Valores vacíos",
@@ -492,8 +498,10 @@ export const es: Messages = {
     copy: "Copiar comando",
     copiedUnresolved: (parts) =>
       `Copiado con ${parts} ${parts === 1 ? "parte sin resolver" : "partes sin resolver"}`,
+    showUnresolved: "Mostrar lo que no se resolvió",
     copiedEncrypted: (values) =>
       `Copiado con ${values} ${values === 1 ? "valor cifrado" : "valores cifrados"}`,
+    unlockEncrypted: "Desbloquea el libro para copiar los valores reales",
     placeholder: "ssh {USUARIO}@{HOST}",
     extractVariable: "Extraer en una variable",
     inlineVariable: "Insertar el valor de la variable",
@@ -507,6 +515,12 @@ export const es: Messages = {
     editVariable: "Editar",
     editVariableTitle: (key) => `Cambia la clave y el valor de '${key}'.`,
     editValueTitle: (key) => `Cambia el valor de '${key}'.`,
+    fillBlank: "Rellenar aquí",
+    fillBlankTitle: (param) =>
+      `Agrega '${param}=' a esta referencia en el comando y escribe ahí su valor.`,
+    pickSourceTitle: (key) =>
+      `Elige '${key}' para editarla o ir a su definición.`,
+    derivedFrom: "de",
   },
   note: {
     styleLabel: {
@@ -633,6 +647,14 @@ export const es: Messages = {
       [VaultError.MISMATCH]: "Las dos frases de contraseña no coinciden.",
       [VaultError.UNCHANGED]: "La nueva frase de contraseña es la que ya usas.",
       [VaultError.WRONG_PASSPHRASE]: "Esa frase de contraseña no funcionó.",
+    },
+    footnote: {
+      [VaultPrompt.CREATE]:
+        "Guárdala en un lugar seguro: **una frase de contraseña perdida no se puede recuperar**.",
+      [VaultPrompt.UNLOCK]:
+        "Tu frase de contraseña nunca sale de este navegador y se olvida al cerrar la pestaña.",
+      [VaultPrompt.CHANGE]:
+        "Guarda la nueva en un lugar seguro: **una frase de contraseña perdida no se puede recuperar**.",
     },
   },
   cloudModal: {
@@ -802,6 +824,12 @@ export const es: Messages = {
     replaceImageConfirm: "Reemplazar",
     replaceImageMessage:
       "Este bloque ya contiene una imagen. Al reemplazarla **se descarta la actual**.",
+    inlineReferencesTitle: "Insertar en Todas las Referencias",
+    inlineReferencesConfirm: "Insertar",
+    inlineReferencesMessage: (key) =>
+      `¿Escribir el contenido de \`${key}\` en lugar de cada referencia a ella, en los comandos y en los valores de otras variables? **Esto no se puede deshacer.**`,
+    inlineManyReferencesMessage: (keys) =>
+      `¿Escribir el contenido de estas ${keys.length} variables en lugar de cada referencia a ellas, en los comandos y en los valores de otras variables?\n${codeBulletList(keys, andMore)}\n\n**Esto no se puede deshacer.**`,
   },
   quickOpen: {
     placeholder: (commandPrefix) =>
@@ -1232,6 +1260,7 @@ export const es: Messages = {
       [DocsSectionId.VARIABLE_BOOLEAN]: "Operaciones booleanas",
       [DocsSectionId.VARIABLE_LOGIC]: "Operaciones lógicas",
       [DocsSectionId.VARIABLE_CONDITIONAL]: "Operaciones condicionales",
+      [DocsSectionId.TRACING_NESTED_VALUES]: "Rastrear valores anidados",
       [DocsSectionId.MULTILINE_REFERENCES]: "Referencias largas",
       [DocsSectionId.ESCAPING_BRACES]: "Escapar llaves",
       [DocsSectionId.SECRET_VARIABLES]: "Variables secretas",
@@ -1373,8 +1402,8 @@ Si algo sale mal, deshazlo en este orden:
         "Para copiar bloques a otra pestaña, selecciónalos y arrastra el control de cualquier bloque seleccionado sobre esa pestaña en la barra de pestañas. Las variables referenciadas viajan con los bloques; si la pestaña de destino ya define alguna con un valor distinto, la copia se añade con un nuevo nombre y los bloques copiados se reescriben para referenciarla, de modo que no se tocan los valores de ninguna pestaña.",
       dragToTabDelay:
         "Mientras arrastras bloques sobre la barra de pestañas, mantén el cursor un momento sobre una pestaña para cambiar a ella, y luego suelta.",
-      unresolvedMarker: (create, edit) =>
-        `Cuando el botón de cerrar de una pestaña es un punto rojo relleno, ese libro tiene partes sin resolver, así que un libro que no está listo para usarse se nota sin necesidad de abrirlo. Al pasar el puntero por el punto, vuelve a ser el botón de cerrar, con un resumen de lo que no resuelve: cuántos problemas hay y a cuántos bloques alcanzan, cada problema una sola vez bajo su causa, seguido de los bloques que rompe. Haz clic en un bloque para saltar directamente a él, usa la flecha para abrir la variable de la que viene un problema, o **${create}** para agregar una variable que todavía no existe. En la pestaña abierta, un valor vacío o un hueco sin rellenar también ofrece **${edit}**. Ambos abren el editor de la variable dentro del propio resumen, listo para que escribas el valor sin salir de la pestaña. La tercera pestaña de arriba lleva uno: abre sus variables y dale un valor a \`HOST\`, y el punto desaparece en cuanto todas las referencias resuelven.`,
+      unresolvedMarker: (create, edit, back) =>
+        `Cuando el botón de cerrar de una pestaña es un punto rojo relleno, ese libro tiene partes sin resolver, así que un libro que no está listo para usarse se nota sin necesidad de abrirlo. Al pasar el puntero por el punto, vuelve a ser el botón de cerrar, con un resumen de lo que no resuelve: cuántos problemas hay y a cuántos bloques alcanzan, cada problema una sola vez bajo su causa, seguido de los bloques que rompe. Haz clic en un bloque para saltar directamente a él, usa la flecha para abrir la variable de la que viene un problema, o **${create}** para agregar una variable que todavía no existe. En la pestaña abierta, un valor vacío o un hueco sin rellenar también ofrece **${edit}**. Ambos abren el editor de la variable dentro del propio resumen, listo para que escribas el valor sin salir de la pestaña, y **${back}** en su esquina vuelve al resumen. La tercera pestaña de arriba lleva uno: abre sus variables y dale un valor a \`HOST\`, y el punto desaparece en cuanto todas las referencias resuelven.`,
     },
     sidebar: {
       intro:
@@ -1447,6 +1476,8 @@ Si algo sale mal, deshazlo en este orden:
         `No hace falta escribir una variable a mano. Selecciona cualquier parte de un comando en su editor, haz clic derecho (o pulsa \`Ctrl+.\`) y elige **${extractLabel}**: el texto seleccionado se convierte en una variable nueva, y el comando conserva en su lugar una referencia a ella. Su nombre propuesto queda seleccionado ahí mismo en el editor, así que basta con escribir encima para renombrarla. Pruébalo en la demo de arriba.`,
       inline: (inlineLabel) =>
         `También funciona al revés: pon el cursor sobre una referencia y elige **${inlineLabel}** para escribir el contenido de la variable en su lugar. La variable se conserva. Los valores secretos nunca se escriben, y la opción solo aparece cuando hay una referencia que se resuelve por completo.`,
+      inlineAll: (inlineAllLabel) =>
+        `Para dejar de usar una variable del todo, abre su menú de acciones y elige **${inlineAllLabel}**: cada referencia a ella, en los comandos y en los valores de otras variables, recibe su contenido en su lugar. Como no se puede deshacer, se te pide confirmación antes. La variable se conserva, ya sin usar, para que puedas eliminarla.`,
       unresolved:
         "Si un comando referencia una clave que no existe, o una variable con valor vacío, esa parte se resalta como **sin resolver**, incluso cuando la referencia está dentro del valor de otra variable.",
       tooltip:
@@ -1487,8 +1518,14 @@ Si algo sale mal, deshazlo en este orden:
         "La vista previa resalta el texto resuelto según cuántos valores atravesó. El texto que escribió la variable a la que haces referencia lleva el tono más claro, el que escribió una referencia **dentro** de ese valor se apoya en uno más intenso, y todo lo que esté más adentro comparte el más intenso. Así, de un vistazo sabes qué parte del comando viene de dónde.",
       shadesDemoHint:
         "Aquí `HOST` se construye a partir de `SERVICE`, que a su vez se construye a partir de `NAME`, así que el comando resuelto luce los tres tonos a la vez:",
-      shadesHover: (goToDefinition: string, edit: string, create: string) =>
-        `Cuando los tonos no bastan, pasa el cursor sobre cualquier fragmento resaltado de un comando resuelto: te dice la variable que lo escribió, su botón de flecha (**${goToDefinition}**) te lleva a esa variable en la vista de variables, y **${edit}** abre su clave y su valor ahí mismo en el tooltip, para cambiarlos sin salir del comando. Una referencia a una variable que todavía no existe ofrece **${create}** en su lugar, que la agrega y abre el mismo editor con su valor listo para escribir.`,
+      shadesHover: (
+        goToDefinition: string,
+        edit: string,
+        create: string,
+        back: string,
+        tracingTitle: string,
+      ) =>
+        `Cuando los tonos no bastan, pasa el cursor sobre cualquier fragmento resaltado de un comando resuelto: te dice la variable que lo escribió, después de cada variable por la que pasó, unidas una a otra por \`->\`. Cuando entran huecos y operaciones, el tooltip tiene mucho más que contar, y **${tracingTitle}** lo lee paso a paso. Las acciones del tooltip trabajan sobre el nombre resaltado, la última variable por la que pasó hasta que hagas clic en otro. En el espacio de trabajo su botón de flecha (**${goToDefinition}**) te lleva a esa variable en la vista de variables, y **${edit}** abre su clave y su valor ahí mismo en el tooltip, para cambiarlos sin salir del comando. Una referencia a una variable que todavía no existe ofrece **${create}** en su lugar, que la agrega y abre el mismo editor con su valor listo para escribir. **${back}**, en la esquina del editor, vuelve a los nombres, para que elijas y edites otra variable.`,
       shadesUnresolved:
         "Una referencia que no se resuelve se cuenta igual, en rojo en vez de verde: el resto del comando sigue resolviéndose y solo se marca la parte rota, a la profundidad en la que está. Así un vistazo también te dice qué tan hondo está el problema, no solo que lo hay.",
       shadesUnresolvedDemoHint:
@@ -1502,10 +1539,10 @@ Si algo sale mal, deshazlo en este orden:
       fill: "Marca el espacio en blanco con `{;param}` dentro del valor de la variable. Funciona como una frase para completar: la variable guarda el texto fijo, y tú pones la palabra que falta cada vez que la usas. Donde referencies esa variable, rellena el hueco con `{clave;param=valor_param}`, y tu valor cae justo donde estaba el espacio en blanco.",
       seeExample:
         "Si suena abstracto, no te preocupes: se entiende al instante en cuanto lo ves. Échale un vistazo al ejemplo de abajo antes de seguir leyendo.",
-      unfilled:
-        "Un hueco que nadie rellena se queda en pantalla tal como lo escribiste, marcado en rojo, y el resto del valor se sigue resolviendo a su alrededor. Borra `;name=commandpad` del comando de arriba para ver de un vistazo la parte falta.",
+      unfilled: (fillBlank: string) =>
+        `Un hueco que nadie rellena se queda en pantalla tal como lo escribiste, marcado en rojo, y el resto del valor se sigue resolviendo a su alrededor. Borra \`;name=commandpad\` del comando de arriba para ver de un vistazo la parte que falta. Al pasar el cursor sobre un hueco en rojo aparece **${fillBlank}**, que escribe \`;name=\` en la referencia que lo dejó vacío, con el cursor listo para el valor.`,
       multiple:
-        "Un valor puede tener varios huecos. Dale a cada uno un nombre distinto y rellénalos todos en el mismo comando, separados por punto y coma:",
+        "Un valor puede tener varios huecos. Dale a cada uno un nombre y rellénalos todos en el mismo comando, separados por punto y coma.",
       nested:
         "Un hueco también puede rellenarse con otra variable. Así, un mismo valor puede rellenar el hueco de un comando y usarse por su cuenta en otro:",
       chained:
@@ -1525,7 +1562,7 @@ Si algo sale mal, deshazlo en este orden:
       demoHint:
         "Abajo, el nombre de un proyecto se convierte en el nombre de una carpeta. No te preocupes todavía por lo que hace cada operación, fíjate solo en la forma:",
       chaining:
-        "Una referencia puede llevar varias operaciones, con un `|` cada una, y se aplican de izquierda a derecha. Una operación solo se aplica a un valor que se resolvió por completo: si el valor todavía tiene un hueco sin rellenar o una referencia que no se resolvió, no se aplica ninguna operación: la referencia muestra el valor hasta donde se resolvió, seguido de sus operaciones tal como las escribiste, y se marca en rojo. Cuando una operación falla después de que otras se aplicaron, la referencia muestra lo que estas produjeron y sigue en rojo desde la que falló. Esa es toda la idea; las secciones que siguen ven las operaciones una por una.",
+        "Una referencia puede llevar varias operaciones, con un `|` cada una, y se aplican de izquierda a derecha. Una operación solo se aplica a un valor que se resolvió por completo: si el valor todavía tiene un hueco sin rellenar o una referencia que no se resolvió, no se aplica ninguna operación: la referencia muestra el valor hasta donde se resolvió, seguido de sus operaciones tal como las escribiste, y se marca en rojo. Cuando una operación falla después de que otras se aplicaron, la referencia muestra lo que estas produjeron y sigue en rojo desde la que falló. Pasa el cursor sobre un resultado para ver la variable de la que salió seguida de las operaciones que lo produjeron, tal como las escribiste. Esa es toda la idea; las secciones que siguen ven las operaciones una por una.",
     },
     variableSlicing: {
       intro:
@@ -1650,7 +1687,7 @@ Si algo sale mal, deshazlo en este orden:
     },
     transformedPlaceholders: {
       intro:
-        "El hueco de un marcador parametrizado puede transformar lo que lo rellena, igual que hace el propio valor de una variable. Una operación puede ir justo después del nombre del hueco, `{;nombre|operación}`, y lo que rellene el hueco se reescribe al entrar, antes de llegar siquiera al comando.",
+        "El hueco de un marcador parametrizado puede transformar lo que lo rellena, igual que hace el propio valor de una variable. Una operación puede ir justo después del nombre del hueco, `{;nombre|operación}`, y lo que rellene el hueco se reescribe al entrar, antes de llegar siquiera al comando. Igual que las operaciones de una referencia, nunca leen un relleno que contenga una referencia sin resolver.",
       demoHint:
         "Esto funciona con todas las operaciones de las secciones anteriores.",
     },
@@ -1770,6 +1807,34 @@ Si algo sale mal, deshazlo en este orden:
       partialBranch:
         "Una rama se devuelve tal como la escribiste, así que una referencia dentro de ella que no se resuelva se marca en rojo y el resto de la rama sigue resolviéndose. La rama que nadie tomó no se lee nunca, así que una referencia rota ahí no cuesta nada. La condición es la única parte que debe resolverse: sin una respuesta no hay con qué elegir, así que toda la referencia se queda tal cual.",
     },
+    tracingNestedValues: {
+      intro: (from) =>
+        `Pasa el cursor sobre cualquier texto resaltado de un comando resuelto y su tooltip te dice de dónde salió. Una referencia sencilla da una respuesta corta, pero cuando se mezclan huecos y operaciones, la respuesta crece hasta formar un pequeño árbol. Todo árbol, por grande que sea, se arma con estas pocas piezas:
+
+| Pieza | Significado |
+| --- | --- |
+| \`A -> B\` | B se leyó dentro de A |
+| \`A;b\` | Por el hueco b de A, relleno o con su valor por defecto |
+| **${from}** | Lo que leyó una operación |
+| Una coma | Cosas leídas una al lado de otra |
+| \`A\\|op\` | Por una operación sobre A: uno de sus argumentos, o la rama que pasó IF |
+| \`\\|op\` | Una referencia sin nombre, como \`{\\|calc(...)}\` |
+| Un **${from}** con sangría | Lo que leyó la fila de arriba |
+
+Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cursor sobre el texto resaltado de su comando para verla.`,
+      arrow:
+        "**1. La flecha.** HOME\\_DIR se arma con USER. Pasa el cursor sobre ada en el comando: el tooltip dice `HOME_DIR -> USER`, es decir, el comando leyó HOME\\_DIR y dentro de ella se leyó USER. Pásalo sobre /home/ y dice solo `HOME_DIR`, que escribió esa parte por sí misma.",
+      blank:
+        "**2. Huecos.** DUMP tiene un hueco, name, y el comando lo rellena con DB. Pasa el cursor sobre shop: `DUMP;name -> DB`, el texto pasó por el hueco name de DUMP, que rellenó DB. Ahora borra `;name={DB}` del comando y pasa el cursor sobre all: dice solo `DUMP;name`, porque lo escribió el valor por defecto del propio hueco.",
+      operation: (from) =>
+        `**3. Operaciones.** Una operación convierte lo que leyó en una pieza nueva, así que el tooltip se divide en dos: la primera línea nombra la referencia y sus operaciones, y la línea que empieza por **${from}** enumera lo que leyeron. Pasa el cursor sobre ada\\_lovelace: \`FULL_NAME|snakecase\`, y luego \`FIRST, LAST\`, dos variables leídas una al lado de otra.`,
+      argument:
+        "**4. Argumentos.** El texto también puede llegar a una operación por uno de sus argumentos. Pasa el cursor sobre la dirección: debajo de la primera línea, `URL|replace -> STAGE` dice que STAGE entró por un argumento del replace sobre URL. Cambia STAGE y mira cómo la dirección lo sigue.",
+      unnamed:
+        "**5. Referencias sin nombre.** Una referencia sin variable no tiene nombre que mostrar, así que el tooltip la nombra solo por su operación, empezando por la barra. Pasa el cursor sobre 9: `|calc({CORES} + 1)`, y debajo `|calc -> CORES`, la variable que leyó su argumento.",
+      nested: (from) =>
+        `**6. Operaciones anidadas.** Los nombres de base de datos no admiten guiones, así que el comando los cambia por guiones bajos en SLUG, que es SITE en kebab case. Pasa el cursor sobre acme\\_store: debajo de la primera línea, \`SITE|kebabcase\` es la operación de dentro de SLUG, y el **${from}** con sangría que tiene debajo enumera lo que leyó esa operación: CLIENT.`,
+    },
     multilineReferences: {
       intro:
         "Muchas veces las referencias se vuelven demasiado largas para leerlas en una sola línea. Puedes repartirlas en tantas líneas como quieras: los espacios y saltos de línea que rodean cada parte se ignoran, así que la distribuyes como prefieras.",
@@ -1798,7 +1863,7 @@ Si algo sale mal, deshazlo en este orden:
       covered:
         "Solo se cifran los valores secretos; el resto sigue en texto plano, así que un libro exportado se puede seguir leyendo y comparando. En el disco, un secreto se ve como `cpv1.<sal>.<iv>.<cifrado>`: una etiqueta más todo lo necesario para descifrarlo salvo tu frase de contraseña, por eso el archivo se abre en cualquier máquina que la tenga.",
       unlocking:
-        "Volver a abrir la pestaña bloquea todos los libros de nuevo, pero solo el que tienes delante te pide desbloquearlo; los demás esperan a que los abras. Un escudo junto al nombre del libro muestra su estado: verde y cerrado si está desbloqueado, neutro si está bloqueado, tachado si nada lo protege. Haz clic para desbloquearlo o para ponerle una frase de contraseña. Copiar un comando de un libro bloqueado sigue funcionando, pero sus secretos salen cifrados, así que la copia te avisa de cuántos valores siguen cifrados.",
+        "Volver a abrir la pestaña bloquea todos los libros de nuevo, y ninguno te pide su frase de contraseña por su cuenta: los secretos bloqueados siguen cifrados hasta que los desbloqueas. Un escudo junto al nombre del libro muestra su estado: verde y cerrado si está desbloqueado, neutro si está bloqueado, tachado si nada lo protege. Haz clic para desbloquearlo o para ponerle una frase de contraseña. Copiar un comando de un libro bloqueado sigue funcionando, pero sus secretos salen cifrados, así que la copia te avisa de cuántos valores siguen cifrados. Haz clic en ese aviso para desbloquear el libro ahí mismo, y vuelve a copiar.",
       importing: (skipAllLabel) =>
         `Importar un \`.json\` con secretos funciona igual, con un atajo: si algún libro que ya desbloqueaste en esta sesión usa la frase de contraseña con la que se cifró ese archivo, se abre sin volver a pedírtela. Cuando llegan varios libros bloqueados a la vez (un zip, varios archivos, una importación desde la nube), cada aviso dice cuántos quedan, y **${skipAllLabel}** deja el resto cifrado.`,
       changing: (changeLabel) =>

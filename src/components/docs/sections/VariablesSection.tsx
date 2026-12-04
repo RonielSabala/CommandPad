@@ -1,3 +1,4 @@
+import { DocsSectionId } from "@/common/constants/docs";
 import { SortDirection, VaultPrompt } from "@/common/enums";
 import { BlocksList } from "@/components/blocks/BlocksList";
 import { useTranslation } from "@/i18n";
@@ -31,6 +32,9 @@ export function VariablesDocs() {
       </DemoWorkspace>
       <Prose text={t.docs.variables.extract(t.command.extractVariable)} />
       <Prose text={t.docs.variables.inline(t.command.inlineVariable)} />
+      <Prose
+        text={t.docs.variables.inlineAll(t.variables.inlineReferences(1))}
+      />
       <Prose text={t.docs.variables.constants} />
       <Prose text={t.docs.variables.constantsDemoHint} />
       <DemoWorkspace
@@ -183,6 +187,8 @@ export function VariableReferencesDocs() {
           t.command.goToDefinition,
           t.command.editVariable,
           t.tabs.defineVariable,
+          t.common.back,
+          t.docs.toc[DocsSectionId.TRACING_NESTED_VALUES],
         )}
       />
       <Prose text={t.docs.variableReferences.shadesUnresolved} />
@@ -225,7 +231,9 @@ export function ParameterizedPlaceholdersDocs() {
         <DemoVariableRows />
         <BlocksList />
       </DemoWorkspace>
-      <Prose text={t.docs.parameterizedPlaceholders.unfilled} />
+      <Prose
+        text={t.docs.parameterizedPlaceholders.unfilled(t.command.fillBlank)}
+      />
       <Prose text={t.docs.parameterizedPlaceholders.multiple} />
       <DemoWorkspace
         tabs={[
@@ -930,6 +938,79 @@ export function VariableConditionalDocs() {
         <BlocksList />
       </DemoWorkspace>
       <Prose text={t.docs.variableConditional.partialBranch} />
+    </>
+  );
+}
+
+interface TracingDemoProps {
+  variables: Record<string, string>;
+  command: string;
+}
+
+function TracingDemo({ variables, command }: TracingDemoProps) {
+  return (
+    <DemoWorkspace
+      tabs={[
+        {
+          variables: Object.entries(variables).map(([key, value]) =>
+            demoVariable(key, value),
+          ),
+          blocks: [demoCommand(command)],
+        },
+      ]}
+    >
+      <DemoVariableRows />
+      <BlocksList />
+    </DemoWorkspace>
+  );
+}
+
+export function TracingNestedValuesDocs() {
+  const t = useTranslation();
+  const docs = t.docs.tracingNestedValues;
+  const from = t.command.derivedFrom;
+
+  return (
+    <>
+      <Prose text={docs.intro(from)} />
+      <Prose text={docs.arrow} />
+      <TracingDemo
+        variables={{ USER: "ada", HOME_DIR: "/home/{USER}" }}
+        command="cd {HOME_DIR}"
+      />
+      <Prose text={docs.blank} />
+      <TracingDemo
+        variables={{ DB: "shop", DUMP: "backups/{;name=all}.sql" }}
+        command="pg_dump -f {DUMP;name={DB}}"
+      />
+      <Prose text={docs.operation(from)} />
+      <TracingDemo
+        variables={{
+          FIRST: "Ada",
+          LAST: "Lovelace",
+          FULL_NAME: "{FIRST} {LAST}",
+        }}
+        command="sudo useradd {FULL_NAME|snakecase}"
+      />
+      <Prose text={docs.argument} />
+      <TracingDemo
+        variables={{ URL: "https://staging.example.com", STAGE: "prod" }}
+        command="curl {URL|replace(staging;{STAGE})}"
+      />
+      <Prose text={docs.unnamed} />
+      <TracingDemo
+        variables={{ CORES: "8" }}
+        command="make -j {|calc({CORES} + 1)}"
+      />
+      <Prose text={docs.nested(from)} />
+      <TracingDemo
+        variables={{
+          CLIENT: "Acme",
+          SITE: "{CLIENT} Store",
+          SLUG: "{SITE|kebabcase}",
+        }}
+        command="createdb {SLUG|replace(-;_)}"
+      />
     </>
   );
 }

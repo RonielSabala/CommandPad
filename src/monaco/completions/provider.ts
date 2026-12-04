@@ -21,22 +21,33 @@ function provideCompletionItems(
     return { suggestions: [] };
   }
 
-  // A reference may be laid out over several lines
+  // A reference may be laid out over several lines, on both sides of the caret
   const firstLine = Math.max(
     MonacoLayout.FIRST_LINE,
     position.lineNumber - VariableCompletionConfig.MAX_REFERENCE_LINES,
+  );
+  const lastLine = Math.min(
+    model.getLineCount(),
+    position.lineNumber + VariableCompletionConfig.MAX_REFERENCE_LINES,
   );
   const text = model.getValueInRange(
     new monaco.Range(
       firstLine,
       MonacoLayout.FIRST_COLUMN,
-      position.lineNumber,
-      position.column,
+      lastLine,
+      model.getLineMaxColumn(lastLine),
     ),
   );
 
-  const lineStart = text.length - (position.column - 1);
-  const context = readCompletionContext(text, text.length, lineStart);
+  const index =
+    model.getOffsetAt(position) -
+    model.getOffsetAt({
+      lineNumber: firstLine,
+      column: MonacoLayout.FIRST_COLUMN,
+    });
+  const lineStart = index - (position.column - 1);
+  const context = readCompletionContext(text, index, lineStart);
+
   if (!context) {
     return { suggestions: [] };
   }

@@ -1,7 +1,8 @@
 import { checkResolution, checkValues, partial } from "@/test";
 import { describe, expect, it } from "vitest";
 
-import { getTemplateParamNames } from "./params";
+import { getTemplateParamNames, namedParams } from "./params";
+import { splitReferenceBody } from "./token";
 
 checkResolution("filling a template blank", {
   variables: {
@@ -30,6 +31,7 @@ checkResolution("a blank declares its own default", {
     BRANCH: "feature/{;name=none|kebabcase}",
     NESTED: "{;a} {;b={;a|uppercase}}",
     SELF: "{;a={;a}}",
+    CHAINED: "{;a={;b=z}}",
   },
   cases: [
     ["{GREETING}", "Hi Sam"],
@@ -41,6 +43,9 @@ checkResolution("a blank declares its own default", {
     ["{NESTED;a=hi}", "hi HI"],
     // A default that reads itself resolves to nothing
     ["{SELF}", partial("{;a={;a}}")],
+    // A default's own blanks fall back on their defaults too
+    ["{CHAINED}", "z"],
+    ["{CHAINED;b=y}", "y"],
   ],
 });
 
@@ -57,15 +62,31 @@ checkResolution("a blank carries operations of its own", {
   ],
 });
 
+checkResolution("a blank's operation never reads a fill that holds a failure", {
+  variables: {
+    SHOUT: "x{;p|uppercase}y",
+    HALF: "cp {missing}",
+    TWO: "{;a}/{;p|uppercase}",
+    DEFAULTED: "x{;p={HALF}|uppercase}y",
+  },
+  cases: [
+    ["{SHOUT;p={HALF}}", partial("x{cp {missing}|uppercase}y")],
+    ["{DEFAULTED}", partial("x{cp {missing}|uppercase}y")],
+    ["{TWO;a=z;p={HALF}}", partial("z/{cp {missing}|uppercase}")],
+  ],
+});
+
 checkResolution("filling a blank resolves what the fill produced", {
   variables: {
     TARGET: "projects/{;name}/src",
     OUTER: "{TARGET;name={;b_param}}",
     ESCAPED: String.raw`\{TARGET;name={;b_param}}`,
+    HALF: "cp {missing}",
   },
   cases: [
     ["{OUTER;b_param=test}", "projects/test/src"],
     ["{ESCAPED;b_param=test}", "{TARGET;name=test}"],
+    ["{TARGET;name={HALF}}", partial("projects/cp {missing}/src")],
   ],
 });
 
@@ -100,6 +121,7 @@ checkResolution("only the variable that declares a blank can fill it", {
     WRAPPED_DEFAULT: "{DEFAULTED}",
     FORWARDED: "{TEMPLATE;x={;y}}",
     SAME_NAME: "{TEMPLATE;x={;x}}",
+    FORWARDED_DEFAULT: "{TEMPLATE;x={;y=d}}",
   },
   cases: [
     ["{TEMPLATE;x=z}", "a z"],
@@ -110,6 +132,8 @@ checkResolution("only the variable that declares a blank can fill it", {
     ["{WRAPPED_DEFAULT;x=z}", "d"],
     ["{FORWARDED;y=z}", "a z"],
     ["{SAME_NAME;x=z}", "a z"],
+    ["{FORWARDED_DEFAULT}", "a d"],
+    ["{FORWARDED_DEFAULT;y=z}", "a z"],
   ],
 });
 
@@ -140,6 +164,46 @@ checkValues("an escaped blank keeps its backslash until a command reads it", {
     VIA: String.raw`a \{;b}`,
   },
 });
+
+checkValues("an operation never reads a blank that passes through", {
+  variables: {
+    PROJECT: "x{;p}y",
+    SHOUT: "{;p|uppercase}",
+    MEASURED: "{PROJECT|len}",
+    LOUD: "{SHOUT;p={PROJECT}}",
+    REPLACED: "{HOST|replace(o;{PROJECT})}",
+    HOST: "host",
+    FORWARDED: "{SHOUT;p={;q}}",
+  },
+  expected: {
+    PROJECT: "x{;p}y",
+    SHOUT: "{;p|uppercase}",
+    MEASURED: "{x{;p}y|len}",
+    LOUD: "{x{;p}y|uppercase}",
+    REPLACED: "{HOST|replace(o;x{;p}y)}",
+    HOST: "host",
+    FORWARDED: "{SHOUT;p={;q}}",
+  },
+});
+
+checkResolution(
+  "a value's operation over a passing blank fails as in a command",
+  {
+    variables: {
+      PROJECT: "x{;p}y",
+      MEASURED: "{PROJECT|len}",
+      FORWARDED: "{;q|uppercase}",
+      LOUD: "{FORWARDED;q={;r}}",
+      PICKED: "{|IF(true;{PROJECT};no)}",
+    },
+    cases: [
+      ["{PICKED}", partial("x{;p}y")],
+      ["{MEASURED}", partial("{x{;p}y|len}")],
+      ["{MEASURED;p=z}", partial("{x{;p}y|len}")],
+      ["{LOUD;r=z}", "Z"],
+    ],
+  },
+);
 
 checkValues("a blank stays a blank until something fills it", {
   variables: {
@@ -186,5 +250,25 @@ describe("getTemplateParamNames", () => {
 
   it("ignores a brace group that is not a blank", () => {
     expect(getTemplateParamNames("awk '{;a;b}'")).toEqual([]);
+  });
+});
+
+describe("namedParams", () => {
+  const named = (raw: string) => namedParams(splitReferenceBody(raw));
+
+  it("names every blank a param chunk writes, filled or not", () => {
+    expect(named("HOST;env=prod; region ;zone=")).toEqual([
+      "env",
+      "region",
+      "zone",
+    ]);
+  });
+
+  it("reads past operations and inside no nested reference", () => {
+    expect(named("HOST;a={X;b=1}|uppercase;c=2")).toEqual(["a", "c"]);
+  });
+
+  it("skips a chunk that names nothing", () => {
+    expect(named("HOST;;=x")).toEqual([]);
   });
 });

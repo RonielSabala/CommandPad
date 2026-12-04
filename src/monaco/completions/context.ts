@@ -1,10 +1,13 @@
 import { LINE_BREAK } from "@/common/config";
 import { ReferenceChunk, ReferenceSurface } from "@/common/enums";
 import { CallSyntax, VariableSyntax } from "@/common/variableSyntax";
+import type { OpenReference, ReferenceBodyChunk } from "@/utils/resolution";
 import {
   getTokenKey,
+  namedParams,
   openReferenceAt,
   readNegation,
+  referenceEndAt,
   splitReferenceBody,
 } from "@/utils/resolution";
 import { trimmedStart } from "@/utils/string";
@@ -50,11 +53,31 @@ export interface CompletionContext {
   chunk: ReferenceChunk;
   key: string;
   start: number;
+  /** The blanks the reference names outside the chunk being typed. */
+  named: readonly string[];
+}
+
+/** The blanks a reference names outside the chunk typed at `index`. */
+function namedElsewhere(
+  text: string,
+  index: number,
+  reference: OpenReference,
+  before: readonly ReferenceBodyChunk[],
+): string[] {
+  const end = referenceEndAt(text, reference.start);
+  const after =
+    end === null
+      ? []
+      : splitReferenceBody(
+          text.slice(index, end - VariableSyntax.BRACE_CLOSE.length),
+        ).slice(1);
+
+  return namedParams([...before.slice(0, -1), ...after]);
 }
 
 /**
  * The chunk being typed at `index`, or `null` when the caret is not in one an
- * editor can complete.
+ * editor can complete. `text` may go on past `index`.
  */
 export function readCompletionContext(
   text: string,
@@ -89,5 +112,9 @@ export function readCompletionContext(
     chunk,
     key: getTokenKey(reference.raw),
     start: index - typedText.length + leading,
+    named:
+      chunk === ReferenceChunk.PARAM
+        ? namedElsewhere(text, index, reference, chunks)
+        : [],
   };
 }

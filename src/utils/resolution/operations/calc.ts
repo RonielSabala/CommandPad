@@ -6,6 +6,7 @@ import type { OperationDefinition } from "./types";
 
 export const CALC_OPERATION: OperationDefinition = defineCallOperation({
   arity: CalcSyntax.ARITY,
+  ignoresInput: true,
   builders: {
     [CalcSyntax.KEYWORD]: ([expression = ""]) => {
       const value = evaluateArithmetic(expression);

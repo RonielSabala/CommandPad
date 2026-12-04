@@ -7,7 +7,7 @@ import {
 import { RAW, checkResolution, checkValues, partial } from "@/test";
 import { describe, expect, it } from "vitest";
 
-import { applyOperations, getOperationKeywords } from ".";
+import { applyOperations, getOperationKeywords, operationCall } from ".";
 import type { OperationContext } from "./types";
 
 const { TRUE, FALSE } = BooleanSyntax;
@@ -21,6 +21,32 @@ describe("getOperationKeywords", () => {
   });
 });
 
+describe("operationCall", () => {
+  it.each([
+    ["uppercase", { keyword: "uppercase" }],
+    ["!isempty", { negation: "!", keyword: "isempty" }],
+    ["date()", { keyword: "date", args: [] }],
+    [
+      "replace(staging;{STAGE})",
+      { keyword: "replace", args: ["staging", "{STAGE}"] },
+    ],
+    ["calc({CORES} + 1)", { keyword: "calc", args: ["{CORES} + 1"] }],
+    // A separator inside a reference, or past the arity, is content
+    ["IF({A;x=1};y;z)", { keyword: "IF", args: ["{A;x=1}", "y", "z"] }],
+    ["replace(a;b;c)", { keyword: "replace", args: ["a", "b;c"] }],
+    [
+      "!startswith(a;b)",
+      { negation: "!", keyword: "startswith", args: ["a", "b"] },
+    ],
+  ])("splits %s", (text, call) => {
+    expect(operationCall(text)).toEqual(call);
+  });
+
+  it("leaves an unknown keyword whole", () => {
+    expect(operationCall("nope(a;b)")).toBeNull();
+  });
+});
+
 describe("applyOperations", () => {
   it("dispatches a call written with whitespace around its keyword", () => {
     expect(
@@ -29,11 +55,11 @@ describe("applyOperations", () => {
         [{ text: `  ${SliceSyntax.KEYWORD} (1;)  ` }],
         CONTEXT,
       ),
-    ).toEqual({ text: "bc", ok: true });
+    ).toMatchObject({ text: "bc", ok: true });
   });
 
   it("passes the text through when there is nothing to apply", () => {
-    expect(applyOperations("abc", [], CONTEXT)).toEqual({
+    expect(applyOperations("abc", [], CONTEXT)).toMatchObject({
       text: "abc",
       ok: true,
     });
@@ -46,13 +72,13 @@ describe("applyOperations", () => {
         [{ text: CaseSyntax.UPPER }, { text: `${SliceSyntax.KEYWORD}(0;7)` }],
         CONTEXT,
       ),
-    ).toEqual({ text: "PAYMENT", ok: true });
+    ).toMatchObject({ text: "PAYMENT", ok: true });
   });
 
   it("hands each operation the reference's own key", () => {
     expect(
       applyOperations("anything", [{ text: OperationSyntax.KEY }], CONTEXT),
-    ).toEqual({
+    ).toMatchObject({
       text: "HOST",
       ok: true,
     });
@@ -65,7 +91,7 @@ describe("applyOperations", () => {
         [{ text: CaseSyntax.UPPER }, { text: "nope" }],
         CONTEXT,
       ),
-    ).toEqual({
+    ).toMatchObject({
       text: "ABC",
       ok: false,
       failedAt: 1,
@@ -79,7 +105,7 @@ describe("applyOperations", () => {
         [{ text: CaseSyntax.UPPER }, { text: `${SliceSyntax.KEYWORD}()` }],
         CONTEXT,
       ),
-    ).toEqual({
+    ).toMatchObject({
       text: "ABC",
       ok: false,
       failedAt: 1,
@@ -87,7 +113,7 @@ describe("applyOperations", () => {
   });
 
   it("reports the untouched text when the first operation fails", () => {
-    expect(applyOperations("abc", [{ text: "nope" }], CONTEXT)).toEqual({
+    expect(applyOperations("abc", [{ text: "nope" }], CONTEXT)).toMatchObject({
       text: "abc",
       ok: false,
       failedAt: 0,

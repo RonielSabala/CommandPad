@@ -6,6 +6,33 @@
   min-width: min(var(--tab-unresolved-min-width), 80vw);
 }
 
+.tab-unresolved-count {
+  color: var(--unresolved-color);
+}
+
+.tab-unresolved-count.is-blocks {
+  color: var(--accent);
+}
+
+/* Group headings step back from the title. */
+.tab-unresolved-list .framed-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.tab-unresolved-group-count {
+  min-width: 1.5em;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
 .tab-unresolved-list {
   max-height: var(--tab-unresolved-max-height);
 }
@@ -42,12 +69,19 @@
   overflow-wrap: anywhere;
 }
 
-.tab-unresolved-problem .btn-flat-icon {
-  padding: 0;
-  color: var(--accent);
+.tab-unresolved-label .variable-source-param {
+  color: inherit;
 }
 
-.tab-unresolved-problem .btn-flat-icon:hover,
-.tab-unresolved-problem .btn-flat-icon:focus-visible {
-  color: var(--accent-text);
+.tab-unresolved-label .variable-source-separator {
+  color: var(--color-text-primary);
+}
+
+.tab-unresolved-problem > :not(.tab-unresolved-label) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.tab-unresolved-problem .btn-flat-icon {
+  padding: 0;
 }

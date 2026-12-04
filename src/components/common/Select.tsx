@@ -88,13 +88,17 @@ export function Select<T extends string>({
   const [query, setQuery] = useState("");
   const [focusSearch, setFocusSearch] = useState(false);
   const [menuStyle, setMenuStyle] = useState<CSSProperties>();
+  const [opensAbove, setOpensAbove] = useState(false);
+
   const mode = useStore((state) => state.mode);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const previousOptionsRef = useRef(options);
+
   const searchable =
     !!searchPlaceholder && options.length > SelectConfig.MAX_VISIBLE_OPTIONS;
+
   const shownOptions = searchable
     ? options.filter((option) =>
         matchesQuery(
@@ -164,25 +168,6 @@ export function Select<T extends string>({
     };
   }, [open, portal]);
 
-  useLayoutEffect(() => {
-    if (!open || !portal) {
-      return;
-    }
-
-    const rect = rootRef.current?.getBoundingClientRect();
-    if (rect) {
-      setMenuStyle({
-        top: rect.bottom,
-        minWidth: matchTriggerWidth
-          ? `max(var(--select-menu-min-width), ${toPx(rect.width)})`
-          : undefined,
-        ...(align === SelectAlign.END
-          ? { right: window.innerWidth - rect.right }
-          : { left: rect.left }),
-      });
-    }
-  }, [open, portal, align, matchTriggerWidth]);
-
   // Clamp the option list
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -244,6 +229,36 @@ export function Select<T extends string>({
     }
   }, [open]);
 
+  // Place the menu once its list is clamped
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (!open || !menu || !rect) {
+      return;
+    }
+
+    const style = getComputedStyle(menu);
+    const gap = parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+    const below = window.innerHeight - rect.bottom - gap;
+    const above = rect.top - gap;
+    const opensAbove = menu.offsetHeight > below && above > below;
+    setOpensAbove(opensAbove);
+
+    if (portal) {
+      setMenuStyle({
+        ...(opensAbove
+          ? { bottom: window.innerHeight - rect.top }
+          : { top: rect.bottom }),
+        minWidth: matchTriggerWidth
+          ? `max(var(--select-menu-min-width), ${toPx(rect.width)})`
+          : undefined,
+        ...(align === SelectAlign.END
+          ? { right: window.innerWidth - rect.right }
+          : { left: rect.left }),
+      });
+    }
+  }, [open, portal, align, matchTriggerWidth]);
+
   const select = (next: T) => {
     onChange(next);
     setOpen(false);
@@ -254,6 +269,7 @@ export function Select<T extends string>({
       ref={menuRef}
       className={classNames(
         CssClass.SELECT_MENU,
+        opensAbove && CssClass.SELECT_MENU_ABOVE,
         portal ? CssClass.SELECT_MENU_PORTAL : `align-${align}`,
         matchTriggerWidth && "match-trigger-width",
       )}

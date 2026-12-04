@@ -1,6 +1,9 @@
 import { ReferenceConfig } from "@/common/config";
-import type { ResolvedSpan } from "@/common/types";
+import type { ResolvedSpan, SpanOrigin } from "@/common/types";
+import { VariableSyntax } from "@/common/variableSyntax";
 import { trimmedStart } from "@/utils/string";
+
+const NO_ORIGINS: readonly SpanOrigin[] = [];
 
 export function flatSpans(text: string, source?: string): ResolvedSpan[] {
   return text ? [{ text, depth: 0, source }] : [];
@@ -12,9 +15,7 @@ export function literalGroupSpans(
   source?: string,
 ): ResolvedSpan[] {
   return spans.map((span) =>
-    span.depth === 0 || span.unresolved
-      ? { text: span.text, depth: 0, source }
-      : span,
+    span.depth === 0 ? { text: span.text, depth: 0, source } : span,
   );
 }
 
@@ -22,8 +23,9 @@ export function unresolvedSpans(
   text: string,
   depth = 0,
   source?: string,
+  via?: string,
 ): ResolvedSpan[] {
-  return text ? [{ text, depth, source, unresolved: true }] : [];
+  return text ? [{ text, depth, source, unresolved: true, via }] : [];
 }
 
 export function hasUnresolvedSpans(
@@ -52,8 +54,127 @@ export function hasUnresolvedOutside(
   return false;
 }
 
-export function nestSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
-  return spans.map((span) => ({ ...span, depth: span.depth + 1 }));
+/** `tail` with `head` in front, either one possibly missing. */
+export function chainVia(
+  head: string | undefined,
+  tail: string | undefined,
+): string | undefined {
+  return head && tail
+    ? `${head}${ReferenceConfig.CHAIN_SEPARATOR}${tail}`
+    : head || tail;
+}
+
+export interface SourceLink {
+  source: string;
+  operations?: string;
+}
+
+/** Where a link's source ends and the operations it went through begin. */
+function sourceEnd(link: string): number {
+  const at = link.indexOf(VariableSyntax.OPERATION_SEPARATOR);
+  return at === -1 ? link.length : at;
+}
+
+export function parseLink(link: string): SourceLink {
+  const end = sourceEnd(link);
+  return end === link.length
+    ? { source: link }
+    : { source: link.slice(0, end), operations: link.slice(end) };
+}
+
+/** Where the blank in a link's source is named. */
+function paramAt(link: string, end: number): number {
+  const at = link.indexOf(VariableSyntax.PARAM_SEPARATOR);
+  return at < end ? at : -1;
+}
+
+/** The variable a span's `source`, or any link, names. */
+export function sourceKey(source: string): string {
+  const end = sourceEnd(source);
+  const param = paramAt(source, end);
+  const keyEnd = param === -1 ? end : param;
+
+  return keyEnd === source.length ? source : source.slice(0, keyEnd);
+}
+
+/** The blank a span's `source`, or any link, names. */
+export function sourceParam(source: string): string | undefined {
+  const end = sourceEnd(source);
+  const param = paramAt(source, end);
+
+  return param === -1
+    ? undefined
+    : source.slice(param + VariableSyntax.PARAM_SEPARATOR.length, end);
+}
+
+export function pathLinks(path: string): string[] {
+  return path.split(ReferenceConfig.CHAIN_SEPARATOR);
+}
+
+function lastLink(path: string): string {
+  const at = path.lastIndexOf(ReferenceConfig.CHAIN_SEPARATOR);
+  return at === -1
+    ? path
+    : path.slice(at + ReferenceConfig.CHAIN_SEPARATOR.length);
+}
+
+/** Every key whose text `origins` say an operation read, added to `keys`. */
+export function originWriters(
+  origins: readonly SpanOrigin[],
+  keys: string[] = [],
+): string[] {
+  for (const { path, derivedFrom } of origins) {
+    const writer = sourceKey(lastLink(path));
+    if (writer) {
+      keys.push(writer);
+    }
+
+    if (derivedFrom) {
+      originWriters(derivedFrom, keys);
+    }
+  }
+
+  return keys;
+}
+
+/** Whether an operation that read `spans` read any other key's text. */
+export function readsOtherKeys(spans: readonly ResolvedSpan[]): boolean {
+  return spans.some(
+    (span) => !span.unresolved && (span.depth > 0 || !!span.derivedFrom),
+  );
+}
+
+/** Whether `via` is `chain` or runs on past it. */
+export function viaRunsThrough(
+  via: string | undefined,
+  chain: string,
+): boolean {
+  return (
+    !!via &&
+    via.startsWith(chain) &&
+    (via.length === chain.length ||
+      via.startsWith(ReferenceConfig.CHAIN_SEPARATOR, chain.length))
+  );
+}
+
+/** `span` one level down inside `key`'s. */
+function nestedSpan(
+  span: ResolvedSpan,
+  key: string,
+  depth: number,
+): ResolvedSpan {
+  // Only a span past its first level came through `key`
+  return span.depth > 0
+    ? { ...span, depth, via: chainVia(key, span.via) }
+    : { ...span, depth };
+}
+
+/** The spans of the reference to `key`, one level down. */
+export function nestSpans(
+  spans: readonly ResolvedSpan[],
+  key: string,
+): ResolvedSpan[] {
+  return spans.map((span) => nestedSpan(span, key, span.depth + 1));
 }
 
 export function spansText(spans: readonly ResolvedSpan[]): string {
@@ -68,7 +189,20 @@ function sameItems<T>(
   return a === b || (a.length === b.length && a.every((x, i) => same(x, b[i])));
 }
 
-const NO_KEYS: readonly string[] = [];
+export function sameOrigin(a: SpanOrigin, b: SpanOrigin): boolean {
+  return (
+    a.path === b.path &&
+    a.operations === b.operations &&
+    sameOrigins(a.derivedFrom, b.derivedFrom)
+  );
+}
+
+function sameOrigins(
+  a: readonly SpanOrigin[] = NO_ORIGINS,
+  b: readonly SpanOrigin[] = NO_ORIGINS,
+): boolean {
+  return sameItems(a, b, sameOrigin);
+}
 
 function sameSpan(a: ResolvedSpan, b: ResolvedSpan): boolean {
   return (
@@ -76,11 +210,9 @@ function sameSpan(a: ResolvedSpan, b: ResolvedSpan): boolean {
     a.depth === b.depth &&
     a.source === b.source &&
     !a.unresolved === !b.unresolved &&
-    sameItems(
-      a.derivedFrom ?? NO_KEYS,
-      b.derivedFrom ?? NO_KEYS,
-      (x, y) => x === y,
-    )
+    a.operations === b.operations &&
+    a.via === b.via &&
+    sameOrigins(a.derivedFrom, b.derivedFrom)
   );
 }
 
@@ -89,6 +221,18 @@ export function sameSpans(
   b: readonly ResolvedSpan[],
 ): boolean {
   return sameItems(a, b, sameSpan);
+}
+
+/** Whether `mergeSpans` joins `b` onto its neighbor `a`. */
+export function spansJoin(a: ResolvedSpan, b: ResolvedSpan): boolean {
+  return (
+    a.depth === b.depth &&
+    a.source === b.source &&
+    a.unresolved === b.unresolved &&
+    a.derivedFrom === b.derivedFrom &&
+    a.operations === b.operations &&
+    a.via === b.via
+  );
 }
 
 /** Joins the neighbors sitting at one depth under one source and drops the empty ones. */
@@ -101,13 +245,7 @@ export function mergeSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
     }
 
     const last = merged[merged.length - 1];
-    if (
-      last &&
-      last.depth === span.depth &&
-      last.source === span.source &&
-      last.unresolved === span.unresolved &&
-      last.derivedFrom === span.derivedFrom
-    ) {
+    if (last && spansJoin(last, span)) {
       last.text += span.text;
       continue;
     }
@@ -118,12 +256,19 @@ export function mergeSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
   return merged;
 }
 
-export function previewSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
+/** The spans of a command's reference to `key`, as its preview shows them. */
+export function previewSpans(
+  spans: readonly ResolvedSpan[],
+  key: string,
+): ResolvedSpan[] {
   return mergeSpans(
-    spans.map((span) => ({
-      ...span,
-      depth: Math.min(span.depth + 1, ReferenceConfig.MAX_NESTING_DEPTH),
-    })),
+    spans.map((span) =>
+      nestedSpan(
+        span,
+        key,
+        Math.min(span.depth + 1, ReferenceConfig.MAX_NESTING_DEPTH),
+      ),
+    ),
   );
 }
 
@@ -183,15 +328,22 @@ export function trimSpans(spans: readonly ResolvedSpan[]): ResolvedSpan[] {
   return end > start ? sliceSpans(spans, start, end) : [];
 }
 
-/** Places `spans` under the span that wrote the blank they filled. */
+/**
+ * Places `spans` under the blank `source` names, which sits `depth` levels in
+ * and came through `via`.
+ */
 export function placeSpans(
   spans: readonly ResolvedSpan[],
   depth: number,
   source: string | undefined,
+  via: string | undefined,
 ): ResolvedSpan[] {
-  return spans.map((span) => ({
-    ...span,
-    depth: span.depth + depth,
-    source: span.depth === 0 ? source : span.source,
-  }));
+  const below = chainVia(via, source);
+
+  // Only a span past its first level came through the blank
+  return spans.map((span) =>
+    span.depth === 0
+      ? { ...span, depth, source, via }
+      : { ...span, depth: span.depth + depth, via: chainVia(below, span.via) },
+  );
 }

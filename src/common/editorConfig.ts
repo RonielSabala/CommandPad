@@ -223,6 +223,10 @@ export const MonacoCursorSource = {
   MOUSE: "mouse",
 } as const;
 
+export const MonacoEditSource = {
+  INSERT: "commandpad.insert",
+} as const;
+
 export const DragScrollConfig = {
   EDGE_PX: 56,
   RAMP_PX: 56,
@@ -262,7 +266,7 @@ export const MonacoSuggest = {
 export const VariableCompletionConfig = {
   /** The snippet parks the caret inside a call's parentheses. */
   SNIPPET_CARET: "$0",
-  /** How far back a reference laid out over several lines is read. */
+  /** How far a reference laid out over several lines is read on each side of the caret. */
   MAX_REFERENCE_LINES: 20,
   /** How much of a runbook's name a suggestion shows. */
   MAX_ORIGIN_LENGTH: 16,
@@ -320,15 +324,15 @@ export const MonacoContextMenu = {
 } as const;
 
 export const EditorActionId = {
-  EXTRACT_VARIABLE: "commandpad.extractVariable",
   INLINE_VARIABLE: "commandpad.inlineVariable",
+  EXTRACT_VARIABLE: "commandpad.extractVariable",
   ESCAPE_VARIABLE: "commandpad.escapeVariable",
   UNESCAPE_VARIABLE: "commandpad.unescapeVariable",
 } as const;
 
 export const EditorActionOrder = {
-  EXTRACT_VARIABLE: 1,
-  INLINE_VARIABLE: 2,
+  INLINE_VARIABLE: 1,
+  EXTRACT_VARIABLE: 2,
   ESCAPE_VARIABLE: 3,
   UNESCAPE_VARIABLE: 4,
 } as const;

@@ -12,6 +12,7 @@
 #docs-scroll {
   grid-area: scroll;
   overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
 }
 
 #docs-article {

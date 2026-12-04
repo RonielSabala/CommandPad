@@ -44,11 +44,13 @@ const BUILDERS: Record<ReferenceChunk, SuggestionBuilder> = {
   [ReferenceChunk.PARAM]: (context, completions) => {
     const variable = completions.find(({ key }) => key === context.key);
 
-    return (variable?.params ?? []).map((name) => ({
-      label: name,
-      kind: monaco.languages.CompletionItemKind.Property,
-      insertText: `${name}${VariableSyntax.PARAM_ASSIGNMENT}`,
-    }));
+    return (variable?.params ?? [])
+      .filter((name) => !context.named.includes(name))
+      .map((name) => ({
+        label: name,
+        kind: monaco.languages.CompletionItemKind.Property,
+        insertText: `${name}${VariableSyntax.PARAM_ASSIGNMENT}`,
+      }));
   },
 
   [ReferenceChunk.OPERATION]: () =>

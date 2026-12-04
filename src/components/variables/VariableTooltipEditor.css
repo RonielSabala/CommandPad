@@ -1,3 +1,7 @@
+.tooltip:has(.variable-tooltip-editor) {
+  max-width: none;
+}
+
 .variable-tooltip-editor {
   --block-backdrop: var(--color-surface);
 
@@ -8,9 +12,20 @@
   padding-block: var(--space-3);
 }
 
-.variable-tooltip-editor > .tooltip-link {
+/* Editor bar */
+
+.variable-tooltip-editor-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.variable-tooltip-editor-bar > .tooltip-link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  align-self: flex-end;
+}
+
+.variable-tooltip-editor-back {
+  margin-inline-end: auto;
 }

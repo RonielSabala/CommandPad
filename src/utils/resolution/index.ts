@@ -8,12 +8,15 @@ export {
   resolveCommandToString,
   resolvedBlocksByteLength
 } from "./command";
-export { inlineReferences } from "./inline";
+export { blankFill } from "./fill";
+export type { BlankFill } from "./fill";
+export { inlineKeyReferences, inlineReferences } from "./inline";
 export { extractedVariableKey, uniqueVariableKey } from "./keys";
 export {
   applyOperations,
   getCaseOperationKeywords,
   getOperationKeywords,
+  operationCall,
   readNegation
 } from "./operations";
 export type { OperationKeyword } from "./operations/types";
@@ -26,7 +29,12 @@ export {
   unresolvedOverrideParts,
   withOverride
 } from "./overrides";
-export { getTemplateParamNames, sourceKey } from "./params";
+export {
+  chainOperations,
+  getTemplateParamNames,
+  namedParams,
+  sourcePath
+} from "./params";
 export {
   renameAllCommandTokens,
   renameAllValueTokens,
@@ -42,6 +50,13 @@ export {
   resolvedSegmentKeys
 } from "./segments";
 export {
+  parseLink,
+  pathLinks,
+  sameOrigin,
+  sourceKey,
+  sourceParam
+} from "./spans";
+export {
   braceToken,
   braceTokenKeyRange,
   dropBraceEscapes,
@@ -49,9 +64,15 @@ export {
   escapeBraces,
   getTokenKey,
   openReferenceAt,
+  referenceEndAt,
+  scanReferences,
   splitReferenceBody
 } from "./token";
-export type { OpenReference, ReferenceMatch } from "./token";
+export type {
+  OpenReference,
+  ReferenceBodyChunk,
+  ReferenceMatch
+} from "./token";
 export type {
   ResolvedValue,
   VariableLookup,

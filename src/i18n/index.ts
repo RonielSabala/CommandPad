@@ -1,6 +1,6 @@
 export { LanguageProvider } from "./LanguageProvider";
 export { detectLanguage, getMessages, isLanguage, MESSAGES } from "./messages";
-export { MessageSlot, splitAtSlot } from "./slots";
+export { MessageSlot, splitAtSlot, splitAtSlots } from "./slots";
 export {
   Language,
   LANGUAGE_LABELS,

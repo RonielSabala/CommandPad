@@ -180,13 +180,26 @@ export interface RunbookLinks {
 
 // Resolved commands
 
+export interface SpanOrigin {
+  /** The links it came through. */
+  path: string;
+  /** The operations that produced it. */
+  operations?: string;
+  /** What those operations read. */
+  derivedFrom?: readonly SpanOrigin[];
+}
+
 export interface ResolvedSpan {
   text: string;
   depth: number;
   source?: string;
   unresolved?: boolean;
-  /** The other keys whose text an operation worked this span out from. */
-  derivedFrom?: readonly string[];
+  /** What the operations that worked this span out read. */
+  derivedFrom?: readonly SpanOrigin[];
+  /** The operations that produced this span. */
+  operations?: string;
+  /** The sources this span came through. */
+  via?: string;
 }
 
 export interface CommandSegment {

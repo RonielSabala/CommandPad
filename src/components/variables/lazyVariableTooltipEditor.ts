@@ -1,9 +1,30 @@
-import { lazy } from "react";
+import { createElement, type ComponentProps } from "react";
 
-const loadEditor = () => import("./VariableTooltipEditor");
+import type { VariableTooltipEditor } from "./VariableTooltipEditor";
 
-export const LazyVariableTooltipEditor = lazy(async () => ({
-  default: (await loadEditor()).VariableTooltipEditor,
-}));
+let Editor: typeof VariableTooltipEditor | undefined;
+let loading: Promise<void> | undefined;
 
-export const preloadVariableTooltipEditor = () => void loadEditor();
+/** Loads the editor once. Open it only after this settles. */
+export function loadVariableTooltipEditor(): Promise<void> {
+  loading ??= import("./VariableTooltipEditor").then(
+    (module) => {
+      Editor = module.VariableTooltipEditor;
+    },
+    (error: unknown) => {
+      loading = undefined;
+      throw error;
+    },
+  );
+
+  return loading;
+}
+
+export const preloadVariableTooltipEditor = () =>
+  void loadVariableTooltipEditor().catch(() => {});
+
+export function LazyVariableTooltipEditor(
+  props: ComponentProps<typeof VariableTooltipEditor>,
+) {
+  return Editor ? createElement(Editor, props) : null;
+}

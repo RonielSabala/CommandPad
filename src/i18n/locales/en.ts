@@ -185,6 +185,8 @@ export const en: Messages = {
       count === 1 ? "Duplicate variable" : "Duplicate variables",
     renameCase: "Change key case",
     clearValues: (count) => (count === 1 ? "Clear value" : "Clear values"),
+    inlineReferences: (count) =>
+      count === 1 ? "Inline all references" : "Inline all their references",
     remove: (count) => (count === 1 ? "Remove variable" : "Remove variables"),
     selected: (count) =>
       count === 1 ? "1 variable selected" : `${count} variables selected`,
@@ -233,7 +235,9 @@ export const en: Messages = {
     closeAll: "Close all",
     closeUnresolvedTab: "Close tab (this runbook has unresolved parts)",
     unresolvedSummary: (problems, blocks) =>
-      `${problems} ${problems === 1 ? "problem" : "problems"} in ${blocks} ${blocks === 1 ? "block" : "blocks"}`,
+      `${MessageSlot.PROBLEMS} ${problems === 1 ? "problem" : "problems"} in ${MessageSlot.BLOCKS} ${blocks === 1 ? "block" : "blocks"}`,
+    unresolvedProblems: (problems) =>
+      `${MessageSlot.PROBLEMS} ${problems === 1 ? "problem" : "problems"}`,
     unresolvedCause: {
       [UnresolvedCause.UNDEFINED]: "Undefined variables",
       [UnresolvedCause.EMPTY]: "Empty values",
@@ -480,8 +484,10 @@ export const en: Messages = {
     copy: "Copy command",
     copiedUnresolved: (parts) =>
       `Copied with ${parts} unresolved ${parts === 1 ? "part" : "parts"}`,
+    showUnresolved: "Show what is unresolved",
     copiedEncrypted: (values) =>
       `Copied with ${values} encrypted ${values === 1 ? "value" : "values"}`,
+    unlockEncrypted: "Unlock the runbook to copy the real values",
     placeholder: "ssh {USER}@{HOST}",
     extractVariable: "Extract into a variable",
     inlineVariable: "Inline the variable",
@@ -495,6 +501,12 @@ export const en: Messages = {
     editVariable: "Edit",
     editVariableTitle: (key) => `Change the key and value of '${key}'.`,
     editValueTitle: (key) => `Change the value of '${key}'.`,
+    fillBlank: "Fill here",
+    fillBlankTitle: (param) =>
+      `Add '${param}=' to this reference in the command and type its value there.`,
+    pickSourceTitle: (key) =>
+      `Pick '${key}' to edit it or go to its definition.`,
+    derivedFrom: "from",
   },
   note: {
     styleLabel: {
@@ -621,6 +633,14 @@ export const en: Messages = {
       [VaultError.MISMATCH]: "The two passphrases do not match.",
       [VaultError.UNCHANGED]: "The new passphrase is the one you already use.",
       [VaultError.WRONG_PASSPHRASE]: "That passphrase did not work.",
+    },
+    footnote: {
+      [VaultPrompt.CREATE]:
+        "Keep it somewhere safe: **a lost passphrase can't be recovered**.",
+      [VaultPrompt.UNLOCK]:
+        "Your passphrase never leaves this browser and is forgotten when you close the tab.",
+      [VaultPrompt.CHANGE]:
+        "Keep the new one somewhere safe: **a lost passphrase can't be recovered**.",
     },
   },
   cloudModal: {
@@ -785,6 +805,12 @@ export const en: Messages = {
     replaceImageConfirm: "Replace",
     replaceImageMessage:
       "This block already holds an image. Replacing it **discards the current one**.",
+    inlineReferencesTitle: "Inline All References",
+    inlineReferencesConfirm: "Inline",
+    inlineReferencesMessage: (key) =>
+      `Write the content of \`${key}\` in place of every reference to it, in commands and in other variables' values? **This cannot be undone.**`,
+    inlineManyReferencesMessage: (keys) =>
+      `Write the content of these ${keys.length} variables in place of every reference to them, in commands and in other variables' values?\n${codeBulletList(keys, andMore)}\n\n**This cannot be undone.**`,
   },
   quickOpen: {
     placeholder: (commandPrefix) =>
@@ -1207,6 +1233,7 @@ export const en: Messages = {
       [DocsSectionId.VARIABLE_BOOLEAN]: "Boolean operations",
       [DocsSectionId.VARIABLE_LOGIC]: "Logical operations",
       [DocsSectionId.VARIABLE_CONDITIONAL]: "Conditional operations",
+      [DocsSectionId.TRACING_NESTED_VALUES]: "Tracing nested values",
       [DocsSectionId.MULTILINE_REFERENCES]: "Long references",
       [DocsSectionId.ESCAPING_BRACES]: "Escaping braces",
       [DocsSectionId.SECRET_VARIABLES]: "Secret variables",
@@ -1344,8 +1371,8 @@ If something goes wrong, undo it in this order:
         "To copy blocks into another tab, select them and drag any selected block's handle onto that tab in the tabs bar. Referenced variables travel with the blocks; if the target tab already defines one of them with a different value, the copy is added under a new name and the copied blocks are rewritten to reference it, so neither tab's values are touched.",
       dragToTabDelay:
         "While dragging blocks over the tabs bar, hover a tab for a moment to switch to it, then drop.",
-      unresolvedMarker: (create, edit) =>
-        `When a tab's close button is a solid red dot, that runbook has unresolved parts, so a runbook that isn't ready to run stands out without opening it. Point at the dot and it turns back into the close button, with a summary of what doesn't resolve: how many problems there are and how many blocks they reach, each problem listed once under its cause, followed by the blocks it breaks. Click a block to jump straight to it, use the arrow to open the variable a problem comes from, or **${create}** to add a variable that doesn't exist yet. On the open tab, an empty value or an unfilled placeholder also offers **${edit}**. Both open the variable's editor right in the summary, ready to type the value without leaving the tab. The third tab above wears one: open its variables and give \`HOST\` a value, and the dot goes as soon as every reference resolves.`,
+      unresolvedMarker: (create, edit, back) =>
+        `When a tab's close button is a solid red dot, that runbook has unresolved parts, so a runbook that isn't ready to run stands out without opening it. Point at the dot and it turns back into the close button, with a summary of what doesn't resolve: how many problems there are and how many blocks they reach, each problem listed once under its cause, followed by the blocks it breaks. Click a block to jump straight to it, use the arrow to open the variable a problem comes from, or **${create}** to add a variable that doesn't exist yet. On the open tab, an empty value or an unfilled placeholder also offers **${edit}**. Both open the variable's editor right in the summary, ready to type the value without leaving the tab, and **${back}** in its corner returns to the summary. The third tab above wears one: open its variables and give \`HOST\` a value, and the dot goes as soon as every reference resolves.`,
     },
     sidebar: {
       intro: "The sidebar holds the runbook library and the variables panel.",
@@ -1417,6 +1444,8 @@ If something goes wrong, undo it in this order:
         `You do not have to write a variable out by hand. Select any piece of a command in its editor, then right-click it (or press \`Ctrl+.\`) and pick **${extractLabel}**: the selected text becomes a new variable, and the command keeps a reference to it in its place. Its guessed name is selected right there in the editor, so just type over it to rename it. Try it on the demo above.`,
       inline: (inlineLabel) =>
         `The opposite works too: put the caret on a reference and pick **${inlineLabel}** to write the variable's content in its place. The variable itself is kept. Secret values are never written out, and the option only shows up when there is a reference that fully resolves.`,
+      inlineAll: (inlineAllLabel) =>
+        `To stop using a variable altogether, open its actions menu and pick **${inlineAllLabel}**: every reference to it, in commands and in other variables' values, gets its content written in place. Since this can't be undone, you are asked to confirm first. The variable is kept, now unused, so you can remove it.`,
       unresolved:
         "If a command references a key that does not exist, or a variable with an empty value, that part is highlighted as **unresolved**, even when the reference sits inside another variable's value.",
       tooltip:
@@ -1457,8 +1486,14 @@ If something goes wrong, undo it in this order:
         "The preview highlights resolved text by how far it was read through. Text the variable you referenced wrote takes the lightest tint, text a reference **inside** that value wrote sits on a deeper one, and anything further in shares the deepest. One glance then tells you which part of a command came from where.",
       shadesDemoHint:
         "Here `HOST` is built from `SERVICE`, which is built from `NAME`, so the resolved command wears all three tints at once:",
-      shadesHover: (goToDefinition: string, edit: string, create: string) =>
-        `When the tints alone are not enough, hover over any highlighted piece of a resolved command: it names the variable that wrote it, its arrow button (**${goToDefinition}**) takes you to that variable in the variables view, and **${edit}** opens its key and value right there in the tooltip, so you can change them without leaving the command. A reference to a variable that doesn't exist yet offers **${create}** instead, which adds it and opens the same editor with its value ready to type.`,
+      shadesHover: (
+        goToDefinition: string,
+        edit: string,
+        create: string,
+        back: string,
+        tracingTitle: string,
+      ) =>
+        `When the tints alone are not enough, hover over any highlighted piece of a resolved command: it names the variable that wrote it, after every variable it was read through, each one joined to the next by \`->\`. Once blanks and operations come in, the tooltip has a lot more to say, and **${tracingTitle}** reads it step by step. The tooltip's actions work on the highlighted name, the last variable it was read through until you click another. In the workspace its arrow button (**${goToDefinition}**) takes you to that variable in the variables view, and **${edit}** opens its key and value right there in the tooltip, so you can change them without leaving the command. A reference to a variable that doesn't exist yet offers **${create}** instead, which adds it and opens the same editor with its value ready to type. **${back}**, in the editor's corner, returns to the names, so you can pick and edit another variable.`,
       shadesUnresolved:
         "A reference that does not resolve is counted the same way, in red instead of green: the rest of the command still resolves and only the broken part is marked, at the depth it sits at. So one glance also tells you how deep a problem is, not just that there is one.",
       shadesUnresolvedDemoHint:
@@ -1472,10 +1507,10 @@ If something goes wrong, undo it in this order:
       fill: "Mark the blank with `{;param}` inside the variable's value. It works like a fill-in-the-blank sentence: the variable holds the fixed wording, and you drop in the missing word each time you use it. Wherever you reference that variable, fill the blank with `{key;param=param_value}`, and your value lands right where the blank sat.",
       seeExample:
         "If that sounds abstract, don't worry: it clicks the moment you see it. Take a look at the example below before reading on.",
-      unfilled:
-        "A blank nobody fills stays on screen exactly as you wrote it, marked in red, and the rest of the value still resolves around it. Delete `;name=commandpad` from the command above to see at a glance the missing part.",
+      unfilled: (fillBlank: string) =>
+        `A blank nobody fills stays on screen exactly as you wrote it, marked in red, and the rest of the value still resolves around it. Delete \`;name=commandpad\` from the command above to see at a glance the missing part. Hovering over a red blank offers **${fillBlank}**, which writes \`;name=\` into the reference that left it empty, with the caret ready for the value.`,
       multiple:
-        "A value can have several blanks. Give each one a different name, then fill them all in the same command, separated by semicolons:",
+        "A value can have several blanks. Give each one a name, then fill them all in the same command, separated by semicolons.",
       nested:
         "A blank can even be filled with another variable. That way the same value can fill a blank in one command and be used on its own in another:",
       chained:
@@ -1495,7 +1530,7 @@ If something goes wrong, undo it in this order:
       demoHint:
         "Below, a project's name becomes a folder name. Don't worry about what each operation does yet, only about the shape:",
       chaining:
-        "A reference can carry several operations, one `|` each, and they run left to right. An operation only runs on a value that fully resolved: if the value still holds an unfilled blank or a reference that did not resolve, no operation runs: the reference shows the value as far as it resolved, followed by its operations as written, and is marked in red. When one operation fails after others applied, the reference shows what those produced and stays red from the one that failed. That is the whole idea; the sections that follow take the operations one by one.",
+        "A reference can carry several operations, one `|` each, and they run left to right. An operation only runs on a value that fully resolved: if the value still holds an unfilled blank or a reference that did not resolve, no operation runs: the reference shows the value as far as it resolved, followed by its operations as written, and is marked in red. When one operation fails after others applied, the reference shows what those produced and stays red from the one that failed. Hover over a result to see the variable it came from followed by the operations that produced it, as you wrote them. That is the whole idea; the sections that follow take the operations one by one.",
     },
     variableSlicing: {
       intro:
@@ -1620,7 +1655,7 @@ If something goes wrong, undo it in this order:
     },
     transformedPlaceholders: {
       intro:
-        "A parameterized placeholder's blank can transform whatever fills it, the same way a variable's own value does. An operation can go right after the blank's name, `{;name|operation}`, and whatever fills the blank is respelled on its way in before it ever reaches the command.",
+        "A parameterized placeholder's blank can transform whatever fills it, the same way a variable's own value does. An operation can go right after the blank's name, `{;name|operation}`, and whatever fills the blank is respelled on its way in before it ever reaches the command. Like a reference's operations, they never read a fill that holds a reference that did not resolve.",
       demoHint: "This works with every operation from the sections above.",
     },
     unnamedReferences: {
@@ -1739,6 +1774,34 @@ If something goes wrong, undo it in this order:
       partialBranch:
         "A branch is handed back as you wrote it, so a reference inside it that does not resolve is marked in red and the rest of the branch still resolves. The branch nobody took is never read at all, so a broken reference parked there costs nothing. The condition is the one part that must resolve: without an answer there is nothing to choose with, so the whole reference stays as written.",
     },
+    tracingNestedValues: {
+      intro: (from) =>
+        `Hover any highlighted text in a resolved command and its tooltip tells you where that text came from. A plain reference gives a short answer, but once blanks and operations mix, the answer grows into a small tree. Every tree, however big, is made of these few pieces:
+
+| Piece | Meaning |
+| --- | --- |
+| \`A -> B\` | B was read inside A |
+| \`A;b\` | Through A's blank b, filled or left to its default |
+| **${from}** | What an operation read |
+| A comma | Things read side by side |
+| \`A\\|op\` | Through an operation on A: one of its arguments, or the branch IF handed on |
+| \`\\|op\` | An unnamed reference, like \`{\\|calc(...)}\` |
+| An indented **${from}** | What the row above it read |
+
+Each step below shows one piece with a small example of its own. Hover the highlighted text in its command to see it.`,
+      arrow:
+        "**1. The arrow.** HOME\\_DIR is built from USER. Hover ada in the command: the tooltip reads `HOME_DIR -> USER`, so the command read HOME\\_DIR, and USER was read inside it. Hover /home/ and it is just `HOME_DIR`, which wrote that part itself.",
+      blank:
+        "**2. Blanks.** DUMP has a blank, name, and the command fills it with DB. Hover shop: `DUMP;name -> DB`, the text went through DUMP's blank name, which DB filled. Now delete `;name={DB}` from the command and hover all: it reads just `DUMP;name`, because the blank's own default wrote it.",
+      operation: (from) =>
+        `**3. Operations.** An operation turns what it read into one new piece, so the tooltip splits in two: the first line names the reference and its operations, and the line starting with **${from}** lists what they read. Hover ada\\_lovelace: \`FULL_NAME|snakecase\`, then \`FIRST, LAST\`, two variables read side by side.`,
+      argument:
+        "**4. Arguments.** Text can also reach an operation through one of its arguments. Hover the address: below the first line, `URL|replace -> STAGE` says STAGE came in through an argument of the replace on URL. Change STAGE and watch the address follow.",
+      unnamed:
+        "**5. Unnamed references.** A reference with no variable has no name to show, so the tooltip names it by its operation alone, starting with the bar. Hover 9: `|calc({CORES} + 1)`, and below it `|calc -> CORES`, the variable its argument read.",
+      nested: (from) =>
+        `**6. Nested operations.** Database names can't hold dashes, so the command swaps them for underscores in SLUG, which is SITE in kebab case. Hover acme\\_store: below the first line, \`SITE|kebabcase\` is the operation inside SLUG, and the indented **${from}** under it lists what that operation read: CLIENT.`,
+    },
     multilineReferences: {
       intro:
         "References often get too long to read on a single line. You can spread them over as many lines as you like instead: the spaces and line breaks around each part are ignored, so the layout is yours to choose.",
@@ -1767,7 +1830,7 @@ If something goes wrong, undo it in this order:
       covered:
         "Only secret values are encrypted; everything else stays plain text, so an exported runbook is still readable and diffable. On disk a secret looks like `cpv1.<salt>.<iv>.<ciphertext>`: a label plus everything needed to decrypt it except your passphrase, which is why the file opens on any machine that has it.",
       unlocking:
-        "Reopening the tab locks every runbook again, but only the one in front of you asks to unlock; the rest wait until you open them. A shield by a runbook's name shows its state: green and closed when unlocked, plain when locked, crossed out when nothing protects it. Click it to unlock, or to set a passphrase. Copying a command from a locked runbook still works, but its secrets come out as ciphertext, so the copy warns you how many values are still encrypted.",
+        "Reopening the tab locks every runbook again, and none asks for its passphrase on its own: locked secrets stay encrypted until you unlock them. A shield by a runbook's name shows its state: green and closed when unlocked, plain when locked, crossed out when nothing protects it. Click it to unlock, or to set a passphrase. Copying a command from a locked runbook still works, but its secrets come out as ciphertext, so the copy warns you how many values are still encrypted. Click that warning to unlock the runbook right there, then copy again.",
       importing: (skipAllLabel) =>
         `Importing a \`.json\` that holds secrets is the same story, with one shortcut: if any runbook you already unlocked this session uses the passphrase that file was encrypted with, it opens without asking you for it again. When several locked runbooks arrive together (a zip, a batch of files, a cloud import), each prompt says how many are still waiting, and **${skipAllLabel}** leaves the rest encrypted.`,
       changing: (changeLabel) =>
