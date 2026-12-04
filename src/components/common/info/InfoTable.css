@@ -1,3 +1,7 @@
+.tooltip:has(.info-table) {
+  max-width: none;
+}
+
 .info-table {
   min-width: var(--info-table-min-width);
   max-width: var(--info-table-max-width);

@@ -1,3 +1,7 @@
+.tooltip:has(.variable-tooltip-editor) {
+  max-width: none;
+}
+
 .variable-tooltip-editor {
   --block-backdrop: var(--color-surface);
 

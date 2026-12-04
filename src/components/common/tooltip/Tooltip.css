@@ -79,7 +79,6 @@
 
 .tooltip.is-pinned {
   z-index: var(--z-dropdown);
-  max-width: none;
 }
 
 .tooltip.is-interactive {
