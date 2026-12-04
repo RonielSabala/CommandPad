@@ -174,6 +174,7 @@ export interface Messages {
     duplicate: (count: number) => string;
     renameCase: string;
     clearValues: (count: number) => string;
+    inlineReferences: (count: number) => string;
     remove: (count: number) => string;
     selected: (count: number) => string;
     dragResizeSplit: string;
@@ -872,6 +873,7 @@ export interface Messages {
       usage: string;
       extract: (extractLabel: string) => string;
       inline: (inlineLabel: string) => string;
+      inlineAll: (inlineAllLabel: string) => string;
       unresolved: string;
       tooltip: string;
       split: string;

@@ -185,6 +185,8 @@ export const en: Messages = {
       count === 1 ? "Duplicate variable" : "Duplicate variables",
     renameCase: "Change key case",
     clearValues: (count) => (count === 1 ? "Clear value" : "Clear values"),
+    inlineReferences: (count) =>
+      count === 1 ? "Inline all references" : "Inline all their references",
     remove: (count) => (count === 1 ? "Remove variable" : "Remove variables"),
     selected: (count) =>
       count === 1 ? "1 variable selected" : `${count} variables selected`,
@@ -1436,6 +1438,8 @@ If something goes wrong, undo it in this order:
         `You do not have to write a variable out by hand. Select any piece of a command in its editor, then right-click it (or press \`Ctrl+.\`) and pick **${extractLabel}**: the selected text becomes a new variable, and the command keeps a reference to it in its place. Its guessed name is selected right there in the editor, so just type over it to rename it. Try it on the demo above.`,
       inline: (inlineLabel) =>
         `The opposite works too: put the caret on a reference and pick **${inlineLabel}** to write the variable's content in its place. The variable itself is kept. Secret values are never written out, and the option only shows up when there is a reference that fully resolves.`,
+      inlineAll: (inlineAllLabel) =>
+        `To stop using a variable altogether, open its actions menu and pick **${inlineAllLabel}**: every reference to it, in commands and in other variables' values, gets its content written in place. The variable is kept, now unused, so you can remove it.`,
       unresolved:
         "If a command references a key that does not exist, or a variable with an empty value, that part is highlighted as **unresolved**, even when the reference sits inside another variable's value.",
       tooltip:

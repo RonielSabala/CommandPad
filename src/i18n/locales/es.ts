@@ -185,6 +185,10 @@ export const es: Messages = {
       count === 1 ? "Duplicar variable" : "Duplicar variables",
     renameCase: "Cambiar capitalización de la clave",
     clearValues: (count) => (count === 1 ? "Vaciar valor" : "Vaciar valores"),
+    inlineReferences: (count) =>
+      count === 1
+        ? "Insertar su valor en todas las referencias"
+        : "Insertar sus valores en todas las referencias",
     remove: (count) =>
       count === 1 ? "Eliminar variable" : "Eliminar variables",
     selected: (count) =>
@@ -1466,6 +1470,8 @@ Si algo sale mal, deshazlo en este orden:
         `No hace falta escribir una variable a mano. Selecciona cualquier parte de un comando en su editor, haz clic derecho (o pulsa \`Ctrl+.\`) y elige **${extractLabel}**: el texto seleccionado se convierte en una variable nueva, y el comando conserva en su lugar una referencia a ella. Su nombre propuesto queda seleccionado ahí mismo en el editor, así que basta con escribir encima para renombrarla. Pruébalo en la demo de arriba.`,
       inline: (inlineLabel) =>
         `También funciona al revés: pon el cursor sobre una referencia y elige **${inlineLabel}** para escribir el contenido de la variable en su lugar. La variable se conserva. Los valores secretos nunca se escriben, y la opción solo aparece cuando hay una referencia que se resuelve por completo.`,
+      inlineAll: (inlineAllLabel) =>
+        `Para dejar de usar una variable del todo, abre su menú de acciones y elige **${inlineAllLabel}**: cada referencia a ella, en los comandos y en los valores de otras variables, recibe su contenido en su lugar. La variable se conserva, ya sin usar, para que puedas eliminarla.`,
       unresolved:
         "Si un comando referencia una clave que no existe, o una variable con valor vacío, esa parte se resalta como **sin resolver**, incluso cuando la referencia está dentro del valor de otra variable.",
       tooltip:

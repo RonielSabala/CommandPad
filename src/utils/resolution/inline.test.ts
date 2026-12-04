@@ -1,7 +1,8 @@
+import { ReferenceSurface } from "@/common/enums";
 import { runbook, secret } from "@/test";
 import { describe, expect, it } from "vitest";
 
-import { inlineReferences } from "./inline";
+import { inlineKeyReferences, inlineReferences } from "./inline";
 
 describe("inlineReferences", () => {
   const { variables } = runbook({
@@ -60,5 +61,49 @@ describe("inlineReferences", () => {
 
   it("never writes out a secret reached through an operation", () => {
     expect(inline("{AUTH|uppercase}")).toBe("{AUTH|uppercase}");
+  });
+});
+
+describe("inlineKeyReferences", () => {
+  const { variables } = runbook({
+    X: "dummy",
+    HOST: "{USER}@example.com",
+    USER: "admin",
+    NAME: "web",
+    TOKEN: secret("s3cr3t"),
+    WRAP: "{;inner}",
+  });
+
+  const inline = (
+    text: string,
+    key: string,
+    surface: ReferenceSurface = ReferenceSurface.COMMAND,
+  ) => inlineKeyReferences(text, key, variables, surface);
+
+  it("inlines every reference to the key and only those", () => {
+    expect(inline("{X} {NAME} {X|uppercase}", "X")).toBe("dummy {NAME} DUMMY");
+  });
+
+  it("keeps the references inside a bare reference's value live", () => {
+    expect(inline("ssh {HOST}", "HOST")).toBe("ssh {USER}@example.com");
+  });
+
+  it("keeps a reference nested inside another reference", () => {
+    expect(inline("{WRAP;inner={X}}", "X")).toBe("{WRAP;inner={X}}");
+  });
+
+  it("never writes out a secret", () => {
+    expect(inline("{TOKEN}", "TOKEN")).toBe("{TOKEN}");
+  });
+
+  it("leaves an escaped reference as written on both surfaces", () => {
+    expect(inline(String.raw`\{X} {X}`, "X")).toBe(String.raw`\{X} dummy`);
+    expect(inline(String.raw`\{X} {X}`, "X", ReferenceSurface.VALUE)).toBe(
+      String.raw`\{X} dummy`,
+    );
+  });
+
+  it("leaves text without the key untouched", () => {
+    expect(inline("{NAME}", "X")).toBe("{NAME}");
   });
 });

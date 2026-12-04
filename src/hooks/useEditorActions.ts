@@ -28,6 +28,19 @@ export function useEditorActions(): EditorAction[] {
 
     return [
       {
+        id: EditorActionId.INLINE_VARIABLE,
+        label: t.command.inlineVariable,
+        order: EditorActionOrder.INLINE_VARIABLE,
+        caretRange: escapableReferenceAt,
+        isAvailable: (text) => inlineVariables(text) !== text,
+        run: ({ text, replace }) => {
+          const inlined = inlineVariables(text);
+          if (inlined !== text) {
+            replace(inlined);
+          }
+        },
+      },
+      {
         id: EditorActionId.EXTRACT_VARIABLE,
         label: t.command.extractVariable,
         order: EditorActionOrder.EXTRACT_VARIABLE,
@@ -41,19 +54,6 @@ export function useEditorActions(): EditorAction[] {
           rename(braceToken(key), braceTokenKeyRange(key), (newKey) =>
             updateVariable(id, VariableField.KEY, newKey),
           );
-        },
-      },
-      {
-        id: EditorActionId.INLINE_VARIABLE,
-        label: t.command.inlineVariable,
-        order: EditorActionOrder.INLINE_VARIABLE,
-        caretRange: escapableReferenceAt,
-        isAvailable: (text) => inlineVariables(text) !== text,
-        run: ({ text, replace }) => {
-          const inlined = inlineVariables(text);
-          if (inlined !== text) {
-            replace(inlined);
-          }
         },
       },
       {

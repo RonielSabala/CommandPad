@@ -7,7 +7,12 @@ import { hasUnresolvedSpans } from "./spans";
 import type { ReferenceMatch } from "./token";
 import { scanReferences, splitReferenceBody } from "./token";
 import type { VariableMap } from "./types";
-import { getVariableKey, getVariableMap } from "./variables";
+import {
+  cachedPerVariables,
+  getTabVariableMap,
+  getVariableKey,
+  getVariableMap,
+} from "./variables";
 
 /** Computes `compute` on the first call and hands back the same value after. */
 function lazy<T>(compute: () => T): () => T {
@@ -32,17 +37,11 @@ interface InlineScope {
   rawValues: () => Map<string, string>;
 }
 
-const SCOPES = new WeakMap<Variable[], InlineScope>();
-
-function inlineScope(variables: Variable[]): InlineScope {
-  let scope = SCOPES.get(variables);
-  if (scope) {
-    return scope;
-  }
-
+const inlineScope = cachedPerVariables<InlineScope>((variables) => {
   const visible = lazy(() => variables.filter((variable) => !variable.secret));
-  scope = {
-    variableMap: lazy(() => getVariableMap(variables)),
+
+  return {
+    variableMap: () => getTabVariableMap(variables),
     visibleMap: lazy(() => getVariableMap(visible())),
     rawValues: lazy(
       () =>
@@ -54,10 +53,7 @@ function inlineScope(variables: Variable[]): InlineScope {
         ),
     ),
   };
-
-  SCOPES.set(variables, scope);
-  return scope;
-}
+});
 
 function resolvedText(
   match: ReferenceMatch,
@@ -76,19 +72,25 @@ function resolvedText(
     : null;
 }
 
-/** Replaces every named reference in `text` that fully resolves with its content. */
-export function inlineReferences(text: string, variables: Variable[]): string {
+function inlineMatching(
+  text: string,
+  variables: Variable[],
+  surface: ReferenceSurface,
+  inlines: (key: string) => boolean,
+): string {
   const scope = inlineScope(variables);
   let result = "";
   let lastEnd = 0;
 
-  for (const match of scanReferences(text, ReferenceSurface.COMMAND)) {
-    if (resolvedText(match, scope.variableMap()) === null) {
+  for (const match of scanReferences(text, surface)) {
+    const [keyChunk, ...rest] = splitReferenceBody(match.raw);
+    const key = keyChunk.text.trim();
+
+    if (!inlines(key) || resolvedText(match, scope.variableMap()) === null) {
       continue;
     }
 
-    const [keyChunk, ...rest] = splitReferenceBody(match.raw);
-    const raw = scope.rawValues().get(keyChunk.text.trim());
+    const raw = scope.rawValues().get(key);
     const content =
       raw !== undefined &&
       rest.length === 0 &&
@@ -103,4 +105,21 @@ export function inlineReferences(text: string, variables: Variable[]): string {
   }
 
   return result + text.slice(lastEnd);
+}
+
+/** Replaces every named reference in `text` that fully resolves with its content. */
+export function inlineReferences(text: string, variables: Variable[]): string {
+  return inlineMatching(text, variables, ReferenceSurface.COMMAND, () => true);
+}
+
+/** Replaces the references to `key` written at the top level of `text`. */
+export function inlineKeyReferences(
+  text: string,
+  key: string,
+  variables: Variable[],
+  surface: ReferenceSurface,
+): string {
+  return key && text.includes(key)
+    ? inlineMatching(text, variables, surface, (other) => other === key)
+    : text;
 }

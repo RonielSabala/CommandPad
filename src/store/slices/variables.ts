@@ -38,6 +38,7 @@ import { withActiveTab } from "@/store/tabState";
 import type { StoreState } from "@/store/types";
 import {
   createVariable,
+  withInlinedReferences,
   withNewVariable,
   withVariableKeys,
 } from "@/store/variableState";
@@ -60,6 +61,7 @@ type VariablesActions = Pick<
   | "removeOtherVariableOptions"
   | "applyVariableKeyCase"
   | "clearVariableValues"
+  | "inlineVariableReferences"
   | "reorderVariables"
   | "clearVariableFlash"
   | "consumeVariableFocus"
@@ -496,6 +498,21 @@ export function createVariablesSlice(
             targets.has(v.id) && v.value ? { ...v, value: "" } : v,
           ),
         })),
+      );
+
+      get().saveState();
+    },
+
+    inlineVariableReferences: (variableId) => {
+      const state = get();
+      if (state.mode === AppMode.READ) {
+        return;
+      }
+
+      // One at a time
+      const targets = [...targetVariableIds(state, variableId)];
+      set((s) =>
+        withActiveTab(s, (tab) => targets.reduce(withInlinedReferences, tab)),
       );
 
       get().saveState();

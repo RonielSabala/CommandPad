@@ -1,14 +1,16 @@
-import { mapBlockCommandTexts } from "@/blocks";
-import { VariableKind } from "@/common/enums";
+import { getBlockCommandTexts, mapBlockCommandTexts } from "@/blocks";
+import { ReferenceSurface, VariableKind } from "@/common/enums";
 import type { Tab, Variable, VariableSection } from "@/common/types";
 import { generateId } from "@/utils/id";
 import {
   getVariableKey,
+  inlineKeyReferences,
   renameAllCommandTokens,
   renameAllValueTokens,
 } from "@/utils/resolution";
 import { revealVariables } from "@/utils/variableSections";
 
+import { getActiveTab, targetVariableIds } from "./selectors";
 import { withActiveTab } from "./tabState";
 import type { StoreState } from "./types";
 
@@ -23,14 +25,13 @@ export function createVariable(
     : { ...variable, language: state.defaultVariableLanguage };
 }
 
-function withRenamedReferences(
+/** Rewrites a variable's value and options. */
+function mapVariableTexts(
   variable: Variable,
-  renames: ReadonlyMap<string, string>,
+  transform: (text: string) => string,
 ): Variable {
-  const value = renameAllValueTokens(variable.value, renames);
-  const options = variable.options?.map((option) =>
-    renameAllValueTokens(option, renames),
-  );
+  const value = transform(variable.value);
+  const options = variable.options?.map(transform);
 
   const optionsChanged = options?.some(
     (option, index) => option !== variable.options?.[index],
@@ -39,6 +40,84 @@ function withRenamedReferences(
   return value === variable.value && !optionsChanged
     ? variable
     : { ...variable, value, options };
+}
+
+function withRenamedReferences(
+  variable: Variable,
+  renames: ReadonlyMap<string, string>,
+): Variable {
+  return mapVariableTexts(variable, (text) =>
+    renameAllValueTokens(text, renames),
+  );
+}
+
+const sameItems = (items: readonly unknown[], next: readonly unknown[]) =>
+  next.every((item, index) => item === items[index]);
+
+function referenceInliner(tab: Tab, variableId: string) {
+  const { variables } = tab;
+  const target = variables.find((variable) => variable.id === variableId);
+  const key = target && !target.secret ? getVariableKey(target) : "";
+
+  if (!key) {
+    return null;
+  }
+
+  const inlineOn = (surface: ReferenceSurface) => (text: string) =>
+    inlineKeyReferences(text, key, variables, surface);
+
+  return {
+    target,
+    inCommand: inlineOn(ReferenceSurface.COMMAND),
+    inValue: inlineOn(ReferenceSurface.VALUE),
+  };
+}
+
+/**
+ * Writes the content of the variable `variableId` in place of every reference
+ * to it in the tab's blocks and other variables.
+ */
+export function withInlinedReferences(tab: Tab, variableId: string): Tab {
+  const inliner = referenceInliner(tab, variableId);
+  if (!inliner) {
+    return tab;
+  }
+
+  const { target, inCommand, inValue } = inliner;
+  const blocks = tab.blocks.map((block) =>
+    mapBlockCommandTexts(block, inCommand),
+  );
+  const variables = tab.variables.map((variable) =>
+    variable === target ? variable : mapVariableTexts(variable, inValue),
+  );
+
+  return sameItems(tab.blocks, blocks) && sameItems(tab.variables, variables)
+    ? tab
+    : { ...tab, blocks, variables };
+}
+
+/** Whether `withInlinedReferences` would change the tab. */
+function hasInlinableReferences(tab: Tab, variableId: string): boolean {
+  const inliner = referenceInliner(tab, variableId);
+  if (!inliner) {
+    return false;
+  }
+
+  const { target, inCommand, inValue } = inliner;
+  const changes = (inline: (text: string) => string) => (text: string) =>
+    inline(text) !== text;
+
+  return (
+    tab.blocks.some((block) =>
+      getBlockCommandTexts(block).some(changes(inCommand)),
+    ) ||
+    tab.variables.some(
+      (variable) =>
+        variable !== target &&
+        (changes(inValue)(variable.value) ||
+          !!variable.options?.some(changes(inValue))),
+    )
+  );
 }
 
 /**
@@ -78,6 +157,25 @@ export function withVariableKeys(
       : tab.blocks;
 
   return { ...tab, blocks, variables };
+}
+
+/** Whether a variable a row action on `variableId` targets has a reference to inline. */
+export function hasReferencesToInline(
+  state: StoreState,
+  variableId: string,
+): boolean {
+  const tab = getActiveTab(state);
+  if (!tab) {
+    return false;
+  }
+
+  for (const id of targetVariableIds(state, variableId)) {
+    if (hasInlinableReferences(tab, id)) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 function appendVariable(tab: Tab, variable: Variable): Tab {

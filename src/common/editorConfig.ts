@@ -324,15 +324,15 @@ export const MonacoContextMenu = {
 } as const;
 
 export const EditorActionId = {
-  EXTRACT_VARIABLE: "commandpad.extractVariable",
   INLINE_VARIABLE: "commandpad.inlineVariable",
+  EXTRACT_VARIABLE: "commandpad.extractVariable",
   ESCAPE_VARIABLE: "commandpad.escapeVariable",
   UNESCAPE_VARIABLE: "commandpad.unescapeVariable",
 } as const;
 
 export const EditorActionOrder = {
-  EXTRACT_VARIABLE: 1,
-  INLINE_VARIABLE: 2,
+  INLINE_VARIABLE: 1,
+  EXTRACT_VARIABLE: 2,
   ESCAPE_VARIABLE: 3,
   UNESCAPE_VARIABLE: 4,
 } as const;

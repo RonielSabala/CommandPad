@@ -10,7 +10,7 @@ export {
 } from "./command";
 export { blankFill } from "./fill";
 export type { BlankFill } from "./fill";
-export { inlineReferences } from "./inline";
+export { inlineKeyReferences, inlineReferences } from "./inline";
 export { extractedVariableKey, uniqueVariableKey } from "./keys";
 export {
   applyOperations,
