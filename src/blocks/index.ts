@@ -98,6 +98,37 @@ export function setBlockFolded(block: Block, folded: boolean): Block {
   return folding.setFolded(block, folded);
 }
 
+export function getOutlineLevel(block: Block): number | null {
+  return definitionFor(block).outline?.level(block) ?? null;
+}
+
+/** Whether the block stays outside a section it trails. */
+export function isSectionSeparator(block: Block): boolean {
+  return definitionFor(block).outline?.separator ?? false;
+}
+
+/** Whether the block opens a section it can fold. */
+export function opensSection(block: Block): boolean {
+  const outline = definitionFor(block).outline;
+  return !!outline?.folding && outline.level(block) !== null;
+}
+
+export function isSectionFolded(block: Block): boolean {
+  return (
+    opensSection(block) &&
+    (definitionFor(block).outline?.folding?.isFolded(block) ?? false)
+  );
+}
+
+export function setSectionFolded(block: Block, folded: boolean): Block {
+  const folding = definitionFor(block).outline?.folding;
+  if (!folding || !opensSection(block) || isSectionFolded(block) === folded) {
+    return block;
+  }
+
+  return folding.setFolded(block, folded);
+}
+
 export function getBlockLabelText(block: Block): string | null {
   return definitionFor(block).getLabelText?.(block) ?? null;
 }

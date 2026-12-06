@@ -23,7 +23,15 @@ export interface BlockDefinition<T extends BlockType = BlockType> {
 
   commandTexts?: BlockCommandTexts<T>;
   folding?: BlockFolding<T>;
+  outline?: BlockOutline<T>;
   getLabelText?(block: BlockOfType<T>): string | null;
+}
+
+export interface BlockOutline<T extends BlockType> {
+  /** The block's `OutlineLevel`. */
+  level(block: BlockOfType<T>): number | null;
+  separator?: boolean;
+  folding?: BlockFolding<T>;
 }
 
 export interface BlockMarkdownContext {
@@ -63,6 +71,14 @@ export interface AnyBlockDefinition {
   folding?: {
     isFolded(block: Block): boolean;
     setFolded(block: Block, folded: boolean): Block;
+  };
+  outline?: {
+    level(block: Block): number | null;
+    separator?: boolean;
+    folding?: {
+      isFolded(block: Block): boolean;
+      setFolded(block: Block, folded: boolean): Block;
+    };
   };
   getLabelText?(block: Block): string | null;
 }

@@ -60,6 +60,10 @@
   white-space: normal;
 }
 
+ol.note-list {
+  padding-left: calc(var(--space-12) + (var(--note-list-digits, 1) - 1) * 1ch);
+}
+
 .note-list .note-list {
   margin: var(--space-2) 0 0;
 }

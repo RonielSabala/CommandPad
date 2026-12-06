@@ -57,7 +57,12 @@ export {
   isRunbookOpen
 } from "./selectors";
 export { tabContent } from "./tabState";
-export type { AppStoreApi, StoreState, VaultPassphrases } from "./types";
+export type {
+  AppStoreApi,
+  EmbeddedImageSlide,
+  StoreState,
+  VaultPassphrases
+} from "./types";
 export { hasReferencesToInline } from "./variableState";
 
 export function createAppStore(options: AppStoreOptions = {}): AppStoreApi {

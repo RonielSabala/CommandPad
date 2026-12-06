@@ -3,8 +3,11 @@ import {
   getBlockLabelText,
   isBlockFoldable,
   isBlockFolded,
+  isSectionFolded,
   mapBlockCommandTexts,
+  opensSection,
   setBlockFolded,
+  setSectionFolded,
 } from "@/blocks";
 import {
   AppMode,
@@ -13,6 +16,11 @@ import {
   RunbookView,
 } from "@/common/enums";
 import type { Block, Tab } from "@/common/types";
+import {
+  getBlockOutline,
+  revealBlocks,
+  withFoldedSections,
+} from "@/utils/blockOutline";
 import { withSetMember } from "@/utils/collections";
 import { generateId } from "@/utils/id";
 import { carryVariables, renameAllCommandTokens } from "@/utils/resolution";
@@ -43,11 +51,30 @@ type BlocksActions = Pick<
   | "updateBlock"
   | "setRunbookOverrides"
   | "toggleAllBlocksFolded"
+  | "toggleHeadingFolded"
   | "toggleCollapseAll"
   | "reorderBlocks"
   | "clearFlash"
   | "consumeBlockFocus"
 >;
+
+interface PlacedBlocks {
+  blocks: Block[];
+  /** The placed blocks a folded section doesn't hide. */
+  shown: Set<string>;
+}
+
+/** Unfolds a section the placed run of blocks landed inside. */
+function placeBlocks(blocks: Block[], placed: readonly Block[]): PlacedBlocks {
+  const first = placed[0];
+  const revealed = first ? revealBlocks(blocks, [first.id]) : blocks;
+  const { hidden } = getBlockOutline(revealed);
+
+  return {
+    blocks: revealed,
+    shown: new Set(placed.map((b) => b.id).filter((id) => !hidden.has(id))),
+  };
+}
 
 export function createBlocksSlice(
   kit: StoreKit,
@@ -87,7 +114,7 @@ export function createBlocksSlice(
             blocks.splice(anchorIndex + offset, 0, newBlock);
           }
 
-          return { ...tab, blocks };
+          return { ...tab, blocks: revealBlocks(blocks, [newBlock.id]) };
         }),
         pendingFocusBlockId: newBlock.id,
       }));
@@ -128,34 +155,39 @@ export function createBlocksSlice(
       }
 
       const isFromSelection = actsOnBlockSelection(state, blockId);
-      const idsToDuplicate = isFromSelection
-        ? [...state.selectedBlockIds].sort(
-            (a, b) =>
-              active.blocks.findIndex((bl) => bl.id === a) -
-              active.blocks.findIndex((bl) => bl.id === b),
-          )
-        : [blockId];
+      const idsToDuplicate = withFoldedSections(
+        active.blocks,
+        isFromSelection ? state.selectedBlockIds : [blockId],
+      );
 
       const lastId = idsToDuplicate[idsToDuplicate.length - 1];
       const lastIndex = active.blocks.findIndex((b) => b.id === lastId);
 
+      const copyIds = new Map<string, string>();
       const duplicated = idsToDuplicate
         .map((id) => {
           const source = active.blocks.find((b) => b.id === id);
-          return source ? { ...source, id: generateId() } : null;
+          if (!source) {
+            return null;
+          }
+
+          const copy = { ...source, id: generateId() };
+          copyIds.set(id, copy.id);
+
+          return copy;
         })
         .filter((b): b is Block => b !== null);
 
+      const blocks = [...active.blocks];
+      blocks.splice(lastIndex + 1, 0, ...duplicated);
+      const placed = placeBlocks(blocks, duplicated);
+
       set((s) => ({
-        ...withActiveTab(s, (tab) => {
-          const blocks = [...tab.blocks];
-          blocks.splice(lastIndex + 1, 0, ...duplicated);
-          return { ...tab, blocks };
-        }),
-        flashBlockIds: new Set(duplicated.map((b) => b.id)),
+        ...withActiveTab(s, (tab) => ({ ...tab, blocks: placed.blocks })),
+        flashBlockIds: placed.shown,
         pendingFocusBlockId: isFromSelection
           ? null
-          : (duplicated[duplicated.length - 1]?.id ?? null),
+          : (copyIds.get(blockId) ?? null),
       }));
       get().saveState();
     },
@@ -173,7 +205,7 @@ export function createBlocksSlice(
       }
 
       // Copy in source document order, regardless of selection order
-      const copying = new Set(blockIds);
+      const copying = new Set(withFoldedSections(source.blocks, blockIds));
       const ordered = source.blocks.filter((b) => copying.has(b.id));
       if (ordered.length === 0) {
         return;
@@ -194,6 +226,8 @@ export function createBlocksSlice(
       }));
 
       let copied: Tab | undefined;
+      let placed: PlacedBlocks | undefined;
+
       set((s) => {
         const tabs = s.tabs.map((t) => {
           if (t.id !== targetTabId) {
@@ -212,9 +246,10 @@ export function createBlocksSlice(
             ...copies,
           );
 
+          placed = placeBlocks(blocks, copies);
           copied = {
             ...t,
-            blocks,
+            blocks: placed.blocks,
             variables: [...t.variables, ...carriedVariables],
           };
 
@@ -223,7 +258,7 @@ export function createBlocksSlice(
 
         return {
           ...relabelTab({ ...s, tabs }, copied ?? null),
-          flashBlockIds: new Set(copies.map((b) => b.id)),
+          flashBlockIds: placed?.shown ?? new Set(),
         };
       });
 
@@ -301,6 +336,25 @@ export function createBlocksSlice(
       get().saveState();
     },
 
+    toggleHeadingFolded: (blockId) => {
+      const block = getActiveTab(get())?.blocks.find((b) => b.id === blockId);
+      if (!block || !opensSection(block)) {
+        return;
+      }
+
+      const folded = !isSectionFolded(block);
+      set((s) =>
+        withActiveTab(s, (tab) => ({
+          ...tab,
+          blocks: tab.blocks.map((b) =>
+            b.id === blockId ? setSectionFolded(b, folded) : b,
+          ),
+        })),
+      );
+
+      get().saveState();
+    },
+
     toggleCollapseAll: () => {
       const state = get();
       const tab = getActiveTab(state);
@@ -342,15 +396,27 @@ export function createBlocksSlice(
         return;
       }
 
-      const movingIds = actsOnBlockSelection(state, sourceId)
-        ? [...state.selectedBlockIds]
-        : [sourceId];
+      // A folded heading moves with its section
+      const movingIds = withFoldedSections(
+        active.blocks,
+        actsOnBlockSelection(state, sourceId)
+          ? state.selectedBlockIds
+          : [sourceId],
+      );
 
       const targetIndex = active.blocks.findIndex((b) => b.id === targetId);
       const sourceIndex = active.blocks.findIndex((b) => b.id === sourceId);
       if (sourceIndex < 0 || targetIndex < 0) {
         return;
       }
+
+      // Dropped below a folded heading lands after what it hides
+      const movingDown = sourceIndex < targetIndex;
+      const anchorId = movingDown
+        ? (withFoldedSections(active.blocks, [targetId])
+            .filter((id) => !movingIds.includes(id))
+            .at(-1) ?? targetId)
+        : targetId;
 
       const movingBlocks = movingIds
         .map((id) => active.blocks.find((b) => b.id === id))
@@ -361,13 +427,15 @@ export function createBlocksSlice(
       set((s) =>
         withActiveTabRelabeled(s, (tab) => {
           const remaining = tab.blocks.filter((b) => !movingIds.includes(b.id));
-          const newTargetIndex = remaining.findIndex((b) => b.id === targetId);
+          const newTargetIndex = remaining.findIndex((b) => b.id === anchorId);
 
-          const insertIndex =
-            sourceIndex < targetIndex ? newTargetIndex + 1 : newTargetIndex;
+          const insertIndex = movingDown ? newTargetIndex + 1 : newTargetIndex;
           remaining.splice(insertIndex, 0, ...movingBlocks);
 
-          return { ...tab, blocks: remaining };
+          return {
+            ...tab,
+            blocks: placeBlocks(remaining, movingBlocks).blocks,
+          };
         }),
       );
       get().saveState();

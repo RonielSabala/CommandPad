@@ -70,6 +70,8 @@ export interface Messages {
     untitledRunbook: string;
     showDescription: string;
     hideDescription: string;
+    expandSection: string;
+    collapseSection: string;
   };
   header: {
     reloadTitle: string;
@@ -199,8 +201,6 @@ export interface Messages {
     sectionsSelected: (count: number) => string;
     itemsSelected: (count: number) => string;
     sectionCount: (count: number) => string;
-    expandSection: string;
-    collapseSection: string;
   };
   tabs: {
     newTab: string;
@@ -420,6 +420,7 @@ export interface Messages {
   note: {
     styleLabel: Record<NoteStyle, string>;
     stylePlaceholder: Record<NoteStyle, string>;
+    sectionCount: (count: number) => string;
     followLink: string;
     followLinkBinding: (binding: string) => string;
     formatToolbar: string;
@@ -1106,6 +1107,11 @@ export interface Messages {
       noNesting: string;
       links: string;
       wrapKeys: string;
+      folding: (heading: string, subheading: string) => string;
+      foldingExtent: string;
+      foldDemoHeading: string;
+      foldDemoSubheading: string;
+      foldDemoNext: string;
     };
     imageBlock: {
       intro: string;
@@ -1130,6 +1136,7 @@ export interface Messages {
       demoHint: (showVariables: string) => string;
       overrides: string;
       readOnly: (open: string) => string;
+      folding: string;
       cloud: (local: string, signIn: string, refresh: string) => string;
       secrets: (unlock: string) => string;
       limits: string;

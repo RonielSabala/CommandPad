@@ -10,4 +10,7 @@ export const dividerBlockDefinition: BlockDefinition<typeof BlockType.DIVIDER> =
     create: (id) => ({ id, type: BlockType.DIVIDER }),
     normalize: (block) => block,
     toMarkdown: () => MarkdownSyntax.DIVIDER,
+
+    // Separates sections
+    outline: { level: () => null, separator: true },
   };

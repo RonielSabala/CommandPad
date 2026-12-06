@@ -208,6 +208,16 @@ export const DuplicateNameConfig = {
 
 // Blocks
 
+export const OutlineLevel = {
+  HEADING: 1,
+  SUBHEADING: 2,
+} as const;
+
+export const NoteListConfig = {
+  /** How many digits an ordered list's widest number has. */
+  DIGITS_PROPERTY: "--note-list-digits",
+} as const;
+
 export const ImageBlockConfig = {
   MAX_BYTES: 5 * 1024 * 1024,
   ACCEPT: "image/*",

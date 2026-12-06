@@ -37,6 +37,7 @@ export interface NoteBlock {
   type: typeof BlockType.NOTE;
   text: string;
   style?: NoteStyle;
+  collapsed?: boolean;
 }
 
 export interface ImageBlock {

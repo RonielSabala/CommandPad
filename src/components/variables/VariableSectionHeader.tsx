@@ -1,6 +1,8 @@
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import { tooltip } from "@/components/common/tooltip/tooltip";
-import { SidebarSectionChevronIcon } from "@/components/icons";
+import { CssClass } from "@/common/constants/css";
+import {
+  SectionFoldCount,
+  SectionFoldToggle,
+} from "@/components/common/SectionFold";
 import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
 import type { MouseEventHandler, ReactNode, Ref } from "react";
@@ -28,9 +30,6 @@ export function VariableSectionHeader({
 }: Props) {
   const t = useTranslation();
   const foldable = count > 0;
-  const toggleLabel = collapsed
-    ? t.variables.expandSection
-    : t.variables.collapseSection;
 
   return (
     <div
@@ -43,41 +42,19 @@ export function VariableSectionHeader({
       onClick={onClick}
     >
       {foldable && (
-        <button
-          className={classNames(
-            "variable-section-toggle",
-            CssClass.BTN,
-            CssClass.BTN_FLAT_ICON,
-            CssClass.SELECT_KEY_INERT,
-          )}
-          onClick={onToggle}
-          aria-expanded={!collapsed}
-          aria-label={toggleLabel}
-          {...tooltip(toggleLabel)}
-        >
-          <SidebarSectionChevronIcon
-            className={classNames(
-              "variable-section-chevron",
-              STANDARD_ICON_CLASS,
-            )}
-          />
-        </button>
+        <SectionFoldToggle
+          collapsed={collapsed}
+          onToggle={onToggle}
+          className="variable-section-fold"
+        />
       )}
 
       {children}
 
       {foldable && (
-        <button
-          className={classNames(
-            "variable-section-count",
-            CssClass.NO_USER_SELECT,
-            CssClass.SELECT_KEY_INERT,
-          )}
-          onClick={onToggle}
-          tabIndex={-1}
-        >
+        <SectionFoldCount onToggle={onToggle} className="variable-section-fold">
           {t.variables.sectionCount(count)}
-        </button>
+        </SectionFoldCount>
       )}
     </div>
   );

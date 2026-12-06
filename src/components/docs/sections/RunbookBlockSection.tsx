@@ -63,6 +63,7 @@ export function EmbeddingRunbooksDocs() {
       </DemoWorkspace>
       <Prose text={docs.overrides} />
       <Prose text={docs.readOnly(t.runbookBlock.open)} />
+      <Prose text={docs.folding} />
       <Prose
         text={docs.cloud(
           t.destinationModal.local,

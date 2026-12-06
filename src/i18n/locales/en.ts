@@ -45,6 +45,8 @@ export const en: Messages = {
     untitledRunbook: "Untitled runbook",
     showDescription: "Show description",
     hideDescription: "Hide description",
+    expandSection: "Expand section",
+    collapseSection: "Collapse section",
   },
   header: {
     reloadTitle: "Reload CommandPad",
@@ -224,8 +226,6 @@ export const en: Messages = {
       count === 1 ? "1 item selected" : `${count} items selected`,
     sectionCount: (count) =>
       count === 1 ? "1 variable" : `${count} variables`,
-    expandSection: "Expand section",
-    collapseSection: "Collapse section",
   },
   tabs: {
     newTab: "New tab",
@@ -519,6 +519,7 @@ export const en: Messages = {
       [NoteStyle.SUBHEADING]: "Section subheading...",
       [NoteStyle.BODY]: "Section body...",
     },
+    sectionCount: (count) => (count === 1 ? "1 block" : `${count} blocks`),
     followLink: "Follow link",
     followLinkBinding: (binding: string) => `(${binding})`,
     formatToolbar: "Formatting",
@@ -1889,6 +1890,13 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "Bare URLs are detected automatically and become clickable links. To open a link, hold `Ctrl` and click it, or hover it and click **Follow link** in its tooltip.",
       wrapKeys:
         "Select text in a note or in a variable section name and a formatting toolbar appears above it, with bold, italics, strikethrough, inline code, and numbered or bulleted lists, plus a button at the end that clears every style from the selection. Hover a button to see its shortcut. A button is highlighted when the selection already has that style, and clicking it removes the style; it is disabled when the selection only partly covers styled text, since styles don't combine. With several lines selected, each line gets its own style. Typing any parenthesis character (**(**, **[**, or **{**) or quote (**\"** or **'**) wraps it in that pair.",
+      folding: (heading, subheading) =>
+        `Long runbooks are easier to read when you can hide the parts you don't need. A **${heading}** or **${subheading}** with blocks under it gets a chevron beside it: click it to fold those blocks away, and click it again to bring them back. While folded, the heading says how many blocks it hides. Try it below:`,
+      foldingExtent:
+        "A heading folds everything up to the next heading, including its subheadings. A subheading folds up to the next subheading or heading. A divider right before the next heading stays visible, so it keeps separating the two sections.",
+      foldDemoHeading: "Back up a file",
+      foldDemoSubheading: "Check the copy",
+      foldDemoNext: "Restore the file",
     },
     imageBlock: {
       intro:
@@ -1924,6 +1932,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "A value you set on the block is an override. It belongs to this block and never changes the embedded runbook, so each runbook that embeds it only states what differs. It can reference this runbook's own variables or the embedded runbook's, and the arrow beside it drops it again. While you type a reference, the suggestions list this runbook's variables first and the embedded ones after them, and the selected one names the runbook it comes from.",
       readOnly: (open) =>
         `Embedded blocks are read-only: you can copy a command or view an image, but not edit them. To change the runbook itself, press **${open}**. Every runbook that embeds it picks up the edit, and renaming it doesn't break the link.`,
+      folding:
+        "Headings inside an embedded runbook fold just like your own, and so do its variable sections. That folding is only yours: it starts from how the runbook was saved and never changes it.",
       cloud: (local, signIn, refresh) =>
         `The runbook can also live in the cloud. Switch **${local}** to a provider and type the file's path, such as \`ops/deploy.json\`. Once you're signed in, the box suggests what's in the folder typed so far: picking a folder opens it, \`..\` goes back up a level, and picking a file loads it. Press \`Ctrl+Space\` to list the folder again. Embedding it reads the file, it doesn't import it, and **${refresh}** reads it again. While you're signed out, the block waits for you to press **${signIn}**.`,
       secrets: (unlock) =>

@@ -13,6 +13,7 @@ import {
   useStoreActions,
   useStoreApi,
 } from "@/store/store";
+import { getBlockOutline, visibleBlocks } from "@/utils/blockOutline";
 import { applyDragImage } from "@/utils/dom";
 import { getBlockScope } from "@/utils/resolution";
 import { classNames, classSelector } from "@/utils/string";
@@ -28,6 +29,7 @@ export const BlockItem = memo(function BlockItem({
   block,
   variableMap,
   secretKeys,
+  sectionSize,
 }: Props) {
   const store = useStoreApi();
   const isSelected = useStore((state) => state.selectedBlockIds.has(block.id));
@@ -161,6 +163,7 @@ export const BlockItem = memo(function BlockItem({
         block={block}
         variableMap={variableMap}
         secretKeys={secretKeys}
+        sectionSize={sectionSize}
       />
 
       <div
@@ -189,6 +192,7 @@ export const BlockItem = memo(function BlockItem({
   );
 });
 
+/** The rows of the blocks no folded heading hides. */
 export function BlockItems({
   blocks,
   variables,
@@ -196,7 +200,9 @@ export function BlockItems({
   blocks: Block[];
   variables: Variable[];
 }) {
-  return blocks.map((block) => {
+  const outline = getBlockOutline(blocks);
+
+  return visibleBlocks(blocks, outline).map((block) => {
     const scope = getBlockScope(block, variables);
 
     return (
@@ -205,6 +211,7 @@ export function BlockItems({
         block={block}
         variableMap={scope.variableMap}
         secretKeys={scope.secretKeys}
+        sectionSize={outline.sizes.get(block.id)}
       />
     );
   });

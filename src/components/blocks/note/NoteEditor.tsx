@@ -28,6 +28,7 @@ import {
 
 import "./NoteEditor.css";
 import { NoteFormatToolbar } from "./NoteFormatToolbar";
+import { NoteLine } from "./NoteLine";
 import { NotePreview } from "./NotePreview";
 import { useNoteFormatting } from "./useNoteFormatting";
 import { useTabInsertion } from "./useTabInsertion";
@@ -39,6 +40,9 @@ interface Props {
   styleClass?: string;
   className?: string;
   header?: ReactNode;
+  /** Beside the text. */
+  before?: ReactNode;
+  after?: ReactNode;
   focusRequested?: boolean;
   onFocusHandled?: () => void;
 }
@@ -86,6 +90,8 @@ export function NoteEditor({
   styleClass,
   className,
   header,
+  before,
+  after,
   focusRequested,
   onFocusHandled,
 }: Props) {
@@ -191,100 +197,108 @@ export function NoteEditor({
       )}
     >
       {header}
-      <label
-        className={classNames(
-          "note-auto-width",
-          styleClass,
-          CssClass.SELECT_KEY_INERT,
-        )}
-        data-value={value || placeholder}
-        onMouseDown={handleMouseDown}
-      >
-        <textarea
-          ref={textareaRef}
+
+      <NoteLine before={before} after={after}>
+        <label
           className={classNames(
-            "note-textarea",
+            "note-auto-width",
             styleClass,
             CssClass.SELECT_KEY_INERT,
           )}
-          placeholder={placeholder}
-          spellCheck={spellcheck}
-          lang={language}
-          rows={1}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === Key.ESCAPE) {
-              event.currentTarget.blur();
-              return;
-            }
+          data-value={value || placeholder}
+          onMouseDown={handleMouseDown}
+        >
+          <textarea
+            ref={textareaRef}
+            className={classNames(
+              "note-textarea",
+              styleClass,
+              CssClass.SELECT_KEY_INERT,
+            )}
+            placeholder={placeholder}
+            spellCheck={spellcheck}
+            lang={language}
+            rows={1}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === Key.ESCAPE) {
+                event.currentTarget.blur();
+                return;
+              }
 
-            handleFormatKey(event);
-            handleTabKey(event);
-          }}
-          onSelect={(event) => readSelection(event.currentTarget)}
-          onMouseDown={(event) => {
-            const { currentTarget: textarea } = event;
-            const { selectionStart: from, selectionEnd: to } = textarea;
-            pressedRange.current = { from, to };
-            setSelection(null);
+              handleFormatKey(event);
+              handleTabKey(event);
+            }}
+            onSelect={(event) => readSelection(event.currentTarget)}
+            onMouseDown={(event) => {
+              const { currentTarget: textarea } = event;
+              const { selectionStart: from, selectionEnd: to } = textarea;
+              pressedRange.current = { from, to };
+              setSelection(null);
 
-            if (
-              from === to ||
-              event.button !== MouseButton.LEFT ||
-              event.detail !== ClickCount.SINGLE ||
-              event.shiftKey ||
-              !textareaRangeContains(
+              if (
+                from === to ||
+                event.button !== MouseButton.LEFT ||
+                event.detail !== ClickCount.SINGLE ||
+                event.shiftKey ||
+                !textareaRangeContains(
+                  textarea,
+                  from,
+                  to,
+                  event.clientX,
+                  event.clientY,
+                )
+              ) {
+                return;
+              }
+
+              const caretAt = locateTextareaCarets(textarea);
+              const caret = caretAt(event.clientX, event.clientY);
+              if (caret === undefined) {
+                return;
+              }
+
+              event.preventDefault();
+              pressedRange.current = null;
+              textarea.setSelectionRange(caret, caret);
+              selectOnDrag(
                 textarea,
-                from,
-                to,
-                event.clientX,
-                event.clientY,
-              )
-            ) {
-              return;
-            }
+                caret,
+                () => readSelection(textarea),
+                caretAt,
+              );
+            }}
+            onMouseUp={({ currentTarget }) => {
+              const { from, to } = pressedRange.current ?? {};
+              const { selectionStart, selectionEnd } = currentTarget;
 
-            const caretAt = locateTextareaCarets(textarea);
-            const caret = caretAt(event.clientX, event.clientY);
-            if (caret === undefined) {
-              return;
-            }
+              if (
+                from !== to &&
+                from === selectionStart &&
+                to === selectionEnd
+              ) {
+                return;
+              }
 
-            event.preventDefault();
-            pressedRange.current = null;
-            textarea.setSelectionRange(caret, caret);
-            selectOnDrag(
-              textarea,
-              caret,
-              () => readSelection(textarea),
-              caretAt,
-            );
-          }}
-          onMouseUp={({ currentTarget }) => {
-            const { from, to } = pressedRange.current ?? {};
-            const { selectionStart, selectionEnd } = currentTarget;
+              readSelection(currentTarget);
+            }}
+            onFocus={() => setFocused(true)}
+            onBlur={() => {
+              setFocused(false);
+              setSelection(null);
+            }}
+          />
 
-            if (from !== to && from === selectionStart && to === selectionEnd) {
-              return;
-            }
-
-            readSelection(currentTarget);
-          }}
-          onFocus={() => setFocused(true)}
-          onBlur={() => {
-            setFocused(false);
-            setSelection(null);
-          }}
-        />
-        <NotePreview
-          ref={previewRef}
-          text={value}
-          placeholder={placeholder}
-          styleClass={styleClass}
-          requiresLinkModifier
-        />
-      </label>
+          <NotePreview
+            ref={previewRef}
+            text={value}
+            placeholder={placeholder}
+            styleClass={styleClass}
+            requiresLinkModifier
+          />
+        </label>
+      </NoteLine>
 
       {focused && !readMode && selection && selection.from !== selection.to && (
         <NoteFormatToolbar

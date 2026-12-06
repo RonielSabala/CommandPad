@@ -45,6 +45,8 @@ export const es: Messages = {
     untitledRunbook: "Libro sin título",
     showDescription: "Mostrar descripción",
     hideDescription: "Ocultar descripción",
+    expandSection: "Expandir sección",
+    collapseSection: "Contraer sección",
   },
   header: {
     reloadTitle: "Recargar CommandPad",
@@ -235,8 +237,6 @@ export const es: Messages = {
         : `${count} elementos seleccionados`,
     sectionCount: (count) =>
       count === 1 ? "1 variable" : `${count} variables`,
-    expandSection: "Expandir sección",
-    collapseSection: "Contraer sección",
   },
   tabs: {
     newTab: "Nueva pestaña",
@@ -533,6 +533,7 @@ export const es: Messages = {
       [NoteStyle.SUBHEADING]: "Sección de subtítulo...",
       [NoteStyle.BODY]: "Sección de cuerpo...",
     },
+    sectionCount: (count) => (count === 1 ? "1 bloque" : `${count} bloques`),
     followLink: "Seguir enlace",
     followLinkBinding: (binding: string) => `(${binding})`,
     formatToolbar: "Formato",
@@ -1922,6 +1923,13 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         "Las URLs sueltas se detectan automáticamente y se convierten en enlaces clicables. Para abrir un enlace, mantén `Ctrl` y haz clic en él, o pasa el puntero por encima y haz clic en **Seguir enlace** en su tooltip.",
       wrapKeys:
         "Selecciona texto en una nota o en el nombre de una sección de variables y aparece encima una barra de formato, con negrita, cursiva, tachado, código en línea y listas numeradas o con viñetas, y un botón al final que borra todos los estilos de la selección. Pasa el puntero por un botón para ver su atajo. Un botón se resalta cuando la selección ya tiene ese estilo, y al pulsarlo se quita; se desactiva cuando la selección cubre solo parte de un texto con estilo, porque los estilos no se combinan. Con varias líneas seleccionadas, cada línea recibe su propio estilo. Escribir cualquier carácter de paréntesis (**(**, **[** o **{**) o comillas (**\"** o **'**) lo envuelve en ese par.",
+      folding: (heading, subheading) =>
+        `Un libro largo se lee mejor cuando puedes ocultar las partes que no necesitas. Un **${heading}** o **${subheading}** con bloques debajo muestra una flecha a su lado: haz clic en ella para plegar esos bloques y otra vez para volver a mostrarlos. Mientras está plegado, el título indica cuántos bloques oculta. Pruébalo aquí abajo:`,
+      foldingExtent:
+        "Un título pliega todo hasta el siguiente título, incluidos sus subtítulos. Un subtítulo pliega hasta el siguiente subtítulo o título. Un divisor justo antes del siguiente título queda a la vista, así que sigue separando las dos secciones.",
+      foldDemoHeading: "Respaldar un archivo",
+      foldDemoSubheading: "Comprobar la copia",
+      foldDemoNext: "Restaurar el archivo",
     },
     imageBlock: {
       intro:
@@ -1957,6 +1965,8 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         "Un valor que fijas en el bloque es una sobrescritura. Pertenece a este bloque y nunca cambia el runbook incrustado, así que cada runbook que lo incrusta indica solo lo que cambia. Puede referenciar las variables de este runbook o las del runbook incrustado, y la flecha a su lado la descarta. Mientras escribes una referencia, las sugerencias muestran primero las variables de este runbook y después las incrustadas, y la seleccionada indica el runbook del que viene.",
       readOnly: (open) =>
         `Los bloques incrustados son de solo lectura: puedes copiar un comando o ver una imagen, pero no editarlos. Para cambiar el propio runbook, pulsa **${open}**. Todos los runbooks que lo incrustan recogen el cambio, y renombrarlo no rompe el enlace.`,
+      folding:
+        "Los títulos de un runbook incrustado se pliegan igual que los tuyos, y también sus secciones de variables. Ese plegado es solo tuyo: parte de cómo se guardó el runbook y nunca lo cambia.",
       cloud: (local, signIn, refresh) =>
         `El runbook también puede estar en la nube. Cambia **${local}** por un proveedor y escribe la ruta del archivo, como \`ops/deploy.json\`. Con la sesión iniciada, la caja sugiere lo que hay en la carpeta escrita hasta ahora: elegir una carpeta la abre, \`..\` sube un nivel y elegir un archivo lo carga. Pulsa \`Ctrl+Space\` para volver a listar la carpeta. Incrustarlo lee el archivo, no lo importa, y **${refresh}** lo vuelve a leer. Mientras no hayas iniciado sesión, el bloque espera a que pulses **${signIn}**.`,
       secrets: (unlock) =>

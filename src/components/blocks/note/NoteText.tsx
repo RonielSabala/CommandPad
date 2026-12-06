@@ -1,4 +1,4 @@
-import { LINE_FILLER } from "@/common/config";
+import { LINE_FILLER, NoteListConfig } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
 import { Anchor, DataAttr, HtmlTag } from "@/common/constants/dom";
 import { AppMode, NoteNodeType, NoteSegmentType } from "@/common/enums";
@@ -19,7 +19,7 @@ import { PLAIN_TOOLTIP_LINK } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import { useStore } from "@/store/store";
 import { parseNoteNodes } from "@/utils/markdown";
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 
 import "./NoteText.css";
 
@@ -185,8 +185,14 @@ function NoteListView({
     </li>
   ));
 
+  const digits = String(list.start + list.items.length - 1).length;
+
   return list.ordered ? (
-    <ol className="note-list" start={list.start}>
+    <ol
+      className="note-list"
+      start={list.start}
+      style={{ [NoteListConfig.DIGITS_PROPERTY]: digits } as CSSProperties}
+    >
       {items}
     </ol>
   ) : (
