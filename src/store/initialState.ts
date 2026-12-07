@@ -1,5 +1,6 @@
 import {
   createDefaultPanels,
+  PinnedHeadingCount,
   QuickOpenRecents,
   SettingDefault,
   VariableSplit,
@@ -47,6 +48,7 @@ export function createInitialState(): StoreData {
     variableKeyRatio: VariableSplit.DEFAULT,
     minimapEnabled: SettingDefault.MINIMAP,
     minimapPosition: SettingDefault.MINIMAP_POSITION,
+    maxPinnedHeadings: PinnedHeadingCount.DEFAULT,
     quickOpenRecents: QuickOpenRecents.DEFAULT,
     runbookSectionCollapsed: false,
     variablesSectionCollapsed: false,

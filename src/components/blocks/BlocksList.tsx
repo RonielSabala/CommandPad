@@ -1,3 +1,4 @@
+import { PinnedHeadingConfig } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
 import { DataAttr, ElementId, ScrollIntoView } from "@/common/constants/dom";
 import { useScopedTab } from "@/components/tabs/tabScope";
@@ -12,21 +13,25 @@ import {
 } from "@/store/store";
 import { scrollRowIntoView } from "@/utils/dom";
 import { classNames } from "@/utils/string";
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, type CSSProperties } from "react";
 
 import { BlockItems } from "./BlockItem";
 import "./BlocksList.css";
 import { CompletionsContext } from "./listContext";
+import { PinnedHeadings } from "./PinnedHeadings";
 
 /** The blocks of the tab in scope. */
 export const BlocksList = memo(function BlocksList({
   shown = true,
+  pinnedHeadings = 0,
 }: {
   shown?: boolean;
+  pinnedHeadings?: number;
 }) {
   const tab = useScopedTab();
   const blocks = tab?.blocks ?? EMPTY_BLOCKS;
   const variables = tab?.variables ?? EMPTY_VARIABLES;
+  const pinsHeadings = pinnedHeadings > 0;
 
   const pendingFocusBlockId = useStore((state) => state.pendingFocusBlockId);
   const imageViewerBlockId = useStore((state) => state.imageViewerBlockId);
@@ -66,9 +71,22 @@ export const BlocksList = memo(function BlocksList({
     <CompletionsContext.Provider value={completions}>
       <div
         id={shown ? ElementId.BLOCKS_LIST : undefined}
-        className={classNames(CssClass.BLOCKS_LIST, CssClass.REORDER_LIST)}
+        className={classNames(
+          CssClass.BLOCKS_LIST,
+          CssClass.REORDER_LIST,
+          pinsHeadings && "pins-headings",
+        )}
+        style={
+          {
+            [PinnedHeadingConfig.COUNT_PROPERTY]: pinnedHeadings,
+          } as CSSProperties
+        }
         ref={listRef}
       >
+        {pinsHeadings && shown && (
+          <PinnedHeadings blocks={blocks} count={pinnedHeadings} />
+        )}
+
         <BlockItems blocks={blocks} variables={variables} />
       </div>
     </CompletionsContext.Provider>

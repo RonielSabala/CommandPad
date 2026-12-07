@@ -168,6 +168,7 @@ export interface StoreState {
   variableKeyRatio: number;
   minimapEnabled: boolean;
   minimapPosition: PanelSide;
+  maxPinnedHeadings: number;
   quickOpenRecents: number;
   runbookSectionCollapsed: boolean;
   variablesSectionCollapsed: boolean;
@@ -283,6 +284,7 @@ export interface StoreState {
   toggleMinimap: () => void;
   setMinimapPosition: (side: PanelSide) => void;
   toggleMinimapPosition: () => void;
+  setMaxPinnedHeadings: (count: number) => void;
   setQuickOpenRecents: (count: number) => void;
   togglePanel: (panelId: PanelId) => void;
   togglePanelSide: (panelId: PanelId) => void;

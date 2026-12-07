@@ -12,6 +12,8 @@ export interface BlockOutline {
   hidden: ReadonlyMap<string, readonly string[]>;
   /** How many blocks each block that opens a section holds. */
   sizes: ReadonlyMap<string, number>;
+  /** How many sections each block is inside. */
+  depths: ReadonlyMap<string, number>;
 }
 
 interface OpenSection {
@@ -42,6 +44,7 @@ function buildOutline(
 ): BlockOutline {
   const hidden = new Map<string, string[]>();
   const sizes = new Map<string, number>();
+  const depths = new Map<string, number>();
 
   const levels = closingLevels(blocks);
   const open: OpenSection[] = [];
@@ -52,6 +55,10 @@ function buildOutline(
       while (open.length > 0 && open[open.length - 1].level >= level) {
         open.pop();
       }
+    }
+
+    if (open.length > 0) {
+      depths.set(block.id, open.length);
     }
 
     for (const { id, folded } of open) {
@@ -73,7 +80,7 @@ function buildOutline(
     }
   });
 
-  return { hidden, sizes };
+  return { hidden, sizes, depths };
 }
 
 const OUTLINE_CACHE = new WeakMap<readonly Block[], BlockOutline>();
@@ -104,6 +111,96 @@ export function visibleBlocks(
   return outline.hidden.size === 0
     ? blocks
     : blocks.filter((block) => !outline.hidden.has(block.id));
+}
+
+/** How many sections `block` is inside. */
+export function sectionDepth(outline: BlockOutline, block: Block): number {
+  return outline.depths.get(block.id) ?? 0;
+}
+
+interface ShownSection {
+  block: Block;
+  depth: number;
+  start: number;
+  end: number;
+}
+
+/** The sections with something showing among `rows`, the visible blocks. */
+function shownSections(
+  rows: readonly Block[],
+  outline: BlockOutline,
+): ShownSection[] {
+  const depths = rows.map((block) => sectionDepth(outline, block));
+
+  return rows.flatMap((block, start) => {
+    const depth = depths[start];
+    let end = start + 1;
+
+    while (end < rows.length && depths[end] > depth) {
+      end++;
+    }
+
+    return end > start + 1 ? [{ block, depth, start, end }] : [];
+  });
+}
+
+export interface PinnedSection {
+  block: Block;
+  /** How many headings are pinned above it. */
+  slot: number;
+  start: number;
+  end: number;
+  /** The heading at `start`. */
+  startId: string;
+  /** Whether a heading comes right after it. */
+  meetsHeading: boolean;
+}
+
+/** Where each section's heading pins when only the innermost `count` do. */
+export function pinnedSections(
+  rows: readonly Block[],
+  outline: BlockOutline,
+  count: number,
+): PinnedSection[] {
+  const sections = count > 0 ? shownSections(rows, outline) : [];
+
+  const pins = sections.flatMap(({ block, depth, start, end }, index) => {
+    const slot = Math.min(depth, count - 1);
+    const spans: PinnedSection[] = [];
+
+    // The last heading to hold the place
+    let holder = { block, start, end: start };
+    const pinUntil = (until: number) => {
+      if (holder.end < until) {
+        spans.push({
+          block,
+          slot,
+          start: holder.start,
+          end: until,
+          startId: holder.block.id,
+          meetsHeading: until < rows.length && opensSection(rows[until]),
+        });
+      }
+    };
+
+    for (
+      let next = index + 1;
+      next < sections.length && sections[next].start < end;
+      next++
+    ) {
+      const inner = sections[next];
+      if (inner.depth === depth + count) {
+        pinUntil(inner.start);
+        holder = inner;
+      }
+    }
+
+    pinUntil(end);
+    return spans;
+  });
+
+  // The upper slots come last
+  return pins.sort((a, b) => b.slot - a.slot);
 }
 
 /** Unfolds every section hiding one of `ids`. */

@@ -1,3 +1,4 @@
+import { CssClass } from "@/common/constants/css";
 import {
   SectionFoldCount,
   SectionFoldToggle,
@@ -24,7 +25,7 @@ export function NoteLine({ fold, children }: Props) {
   const t = useTranslation();
 
   return (
-    <div className={classNames("note-line", fold && "has-fold")}>
+    <div className={classNames(CssClass.NOTE_LINE, fold && "has-fold")}>
       {fold && (
         <SectionFoldToggle collapsed={fold.folded} onToggle={fold.onToggle} />
       )}

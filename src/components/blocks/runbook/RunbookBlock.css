@@ -2,8 +2,12 @@
   --block-backdrop: var(--color-bg);
   --runbook-block-padding: var(--space-6) var(--space-8);
   --runbook-block-header-height: var(--space-16);
+  --runbook-block-header-top: calc(
+    var(--sticky-inset) + var(--pinned-height, 0px)
+  );
   --sticky-inset-top: calc(
-    var(--sticky-inset) + var(--runbook-block-header-height) + var(--space-6)
+    var(--runbook-block-header-top) + var(--runbook-block-header-height) +
+      var(--space-6)
   );
 
   display: flex;
@@ -25,7 +29,7 @@ body.read-mode .runbook-block {
 
 .runbook-block-header {
   position: sticky;
-  top: var(--sticky-inset);
+  top: var(--runbook-block-header-top);
   z-index: var(--z-docked);
   display: flex;
   align-items: center;

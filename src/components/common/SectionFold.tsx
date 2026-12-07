@@ -10,6 +10,7 @@ interface ToggleProps {
   collapsed: boolean;
   onToggle: () => void;
   className?: string;
+  tabIndex?: number;
 }
 
 /** The chevron that folds a section away. */
@@ -17,6 +18,7 @@ export function SectionFoldToggle({
   collapsed,
   onToggle,
   className,
+  tabIndex,
 }: ToggleProps) {
   const t = useTranslation();
   const label = collapsed ? t.common.expandSection : t.common.collapseSection;
@@ -32,6 +34,7 @@ export function SectionFoldToggle({
         className,
       )}
       onClick={onToggle}
+      tabIndex={tabIndex}
       aria-expanded={!collapsed}
       aria-label={label}
       {...tooltip(label)}

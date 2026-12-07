@@ -960,6 +960,12 @@ export const es: Messages = {
         "Cuántas líneas muestra un comando o el valor de una variable antes de plegar el resto.",
       value: (lines) => `${lines} líneas`,
     },
+    pinnedHeadings: {
+      title: "Títulos fijados",
+      description: "Cuántos títulos se quedan arriba mientras te desplazas.",
+      value: (count) =>
+        count === 0 ? "Ninguno" : count === 1 ? "1 título" : `${count} títulos`,
+    },
     variableSplit: {
       title: "División de las variables",
       description:
@@ -1927,6 +1933,8 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         `Un libro largo se lee mejor cuando puedes ocultar las partes que no necesitas. Un **${heading}** o **${subheading}** con bloques debajo muestra una flecha a su lado: haz clic en ella para plegar esos bloques y otra vez para volver a mostrarlos. Mientras está plegado, el título indica cuántos bloques oculta. Pruébalo aquí abajo:`,
       foldingExtent:
         "Un título pliega todo hasta el siguiente título, incluidos sus subtítulos. Un subtítulo pliega hasta el siguiente subtítulo o título. Un divisor justo antes del siguiente título queda a la vista, así que sigue separando las dos secciones.",
+      pinnedHeadings:
+        "En el espacio de trabajo, el título y el subtítulo que estás leyendo se quedan arriba en la pestaña mientras te desplazas por sus bloques. Haz clic en la flecha que aparece ahí para plegar la sección sin volver a subir, o en el texto para ir a donde empieza.",
       foldDemoHeading: "Respaldar un archivo",
       foldDemoSubheading: "Comprobar la copia",
       foldDemoNext: "Restaurar el archivo",
@@ -2070,7 +2078,7 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
       ) =>
         `Elige una categoría a la izquierda:
 * **${appearanceLabel}**: el tema claro u oscuro, o el que usa tu dispositivo, y el idioma de la interfaz.
-* **${editorLabel}**: el lenguaje con el que empieza un comando o una variable nuevos, el ancho de una tabulación, el prompt ${COMMAND_PROMPT_PREFIX} del editor de un comando, cuántas líneas muestra un comando largo antes de plegarse, cómo se reparte una fila de variable entre clave y valor, el corrector ortográfico de las notas, y el minimapa y el lado en el que se sitúa.
+* **${editorLabel}**: el lenguaje con el que empieza un comando o una variable nuevos, el ancho de una tabulación, el prompt ${COMMAND_PROMPT_PREFIX} del editor de un comando, cuántas líneas muestra un comando largo antes de plegarse, cuántos títulos se quedan fijados arriba, cómo se reparte una fila de variable entre clave y valor, el corrector ortográfico de las notas, y el minimapa y el lado en el que se sitúa.
 * **${keyboardLabel}**: todos los atajos, con buscador. Haz clic en un atajo, pulsa las teclas nuevas y luego \`Enter\` o la marca de verificación junto a ellas para quedártelas, o \`Escape\` o la cruz para cancelar. Si otra acción ya usa esas teclas, la app te dice cuál, y al aceptar pasan a la nueva. El menú de cada fila también quita un atajo o recupera su valor predeterminado, y **${resetAllLabel}** recupera todos los predeterminados.
 * **${workspaceLabel}**: cuántos libros abiertos recientemente lista primero la apertura rápida. **${resetLabel}** borra de este navegador todas las pestañas, libros, variables y preferencias. No se puede deshacer, así que la app siempre te pide confirmación antes.`,
     },

@@ -119,10 +119,12 @@
   --z-raised: 1;
   --z-sticky: 2;
   --z-docked: 3;
-  --z-dropdown: 4;
-  --z-modal: 5;
-  --z-popover: 6;
-  --z-tooltip: 7;
+  --z-pinned-shadow: 4;
+  --z-pinned: 5;
+  --z-dropdown: 6;
+  --z-modal: 7;
+  --z-popover: 8;
+  --z-tooltip: 9;
 
   /* --- LAYOUT DIMENSIONS --- */
 
@@ -214,6 +216,10 @@
   );
 
   --sticky-inset: var(--space-4);
+
+  /* A note's text, and the style buttons' row above it */
+  --note-line-height: 1.65;
+  --note-line-inset-top: 1.5625rem;
 
   /* Clamping a surface at a line limit */
   --clamp-line-height: var(--code-line-height-base);

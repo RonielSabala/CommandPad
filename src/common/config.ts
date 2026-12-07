@@ -159,6 +159,13 @@ export const QuickOpenRecents = {
   DEFAULT: 5,
 } as const;
 
+export const PinnedHeadingCount = {
+  MIN: 0,
+  MAX: 2,
+  STEP: 1,
+  DEFAULT: 2,
+} as const;
+
 // Tabs, runbooks and the library
 
 export const DEFAULT_TAB_LABEL = "Untitled";
@@ -211,6 +218,13 @@ export const DuplicateNameConfig = {
 export const OutlineLevel = {
   HEADING: 1,
   SUBHEADING: 2,
+} as const;
+
+export const PinnedHeadingConfig = {
+  UNBOUNDED_MARGIN: "1000000px",
+  DEPTH_PROPERTY: "--heading-depth",
+  COUNT_PROPERTY: "--pinned-headings",
+  SLOT_PROPERTY: "--pinned-slot",
 } as const;
 
 export const NoteListConfig = {

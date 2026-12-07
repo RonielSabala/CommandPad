@@ -42,6 +42,7 @@ export function RunbookPreview() {
   const tabsContentRef = useRef<HTMLDivElement>(null);
   const isEmpty = useScopedTab((tab) => !tab?.blocks.length);
 
+  const pinnedHeadings = useStore((state) => state.maxPinnedHeadings);
   const minimapEnabled = useStore((state) => state.minimapEnabled);
   const minimapOnLeft = useStore(
     (state) => state.minimapPosition === PanelSide.LEFT,
@@ -110,7 +111,12 @@ export function RunbookPreview() {
           />
         )}
 
-        <KeptTabs>{(shown) => <BlocksList shown={shown} />}</KeptTabs>
+        <KeptTabs>
+          {(shown) => (
+            <BlocksList shown={shown} pinnedHeadings={pinnedHeadings} />
+          )}
+        </KeptTabs>
+
         <AddBlockRow />
       </div>
 

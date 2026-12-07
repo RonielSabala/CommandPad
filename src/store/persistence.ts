@@ -45,7 +45,12 @@ import {
   isString,
 } from "@/utils/typeGuards";
 
-import { toClampMaxLines, toQuickOpenRecents, toTabWidth } from "./uiState";
+import {
+  toClampMaxLines,
+  toMaxPinnedHeadings,
+  toQuickOpenRecents,
+  toTabWidth,
+} from "./uiState";
 
 const PANEL_IDS = Object.keys(PANEL_DEFINITIONS) as PanelId[];
 
@@ -123,6 +128,7 @@ interface PersistedUiState {
   variableKeyRatio: number;
   minimapEnabled: boolean;
   minimapPosition: PanelSide;
+  maxPinnedHeadings: number;
   quickOpenRecents: number;
   lastExportDestination: SyncDestination;
   lastExportFormat: ExportFormat;
@@ -150,6 +156,7 @@ export function saveUiState(ui: PersistedUiState): void {
         variableKeyRatio: ui.variableKeyRatio,
         minimapEnabled: ui.minimapEnabled,
         minimapPosition: ui.minimapPosition,
+        maxPinnedHeadings: ui.maxPinnedHeadings,
         quickOpenRecents: ui.quickOpenRecents,
         lastExportDestination: ui.lastExportDestination,
         lastExportFormat: ui.lastExportFormat,
@@ -208,6 +215,9 @@ export function loadUiState(): Partial<PersistedUiState> | null {
         : {}),
       ...(isEnumValue(PanelSide, saved.minimapPosition)
         ? { minimapPosition: saved.minimapPosition }
+        : {}),
+      ...(isNumber(saved.maxPinnedHeadings)
+        ? { maxPinnedHeadings: toMaxPinnedHeadings(saved.maxPinnedHeadings) }
         : {}),
       ...(isNumber(saved.quickOpenRecents)
         ? { quickOpenRecents: toQuickOpenRecents(saved.quickOpenRecents) }

@@ -3,7 +3,7 @@
 .note-auto-width::after {
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  line-height: 1.65;
+  line-height: var(--note-line-height);
   tab-size: var(--tab-size);
   padding: var(--space-2) 0;
 }

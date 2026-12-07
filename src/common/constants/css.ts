@@ -121,6 +121,7 @@ export const CssClass = {
 
   // Notes
   NOTE_EDITOR: "note-editor",
+  NOTE_LINE: "note-line",
   NOTE_LINK: "note-link",
   NOTE_TABLE: "note-table",
   NOTE_CODE: "note-code",

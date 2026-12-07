@@ -16,6 +16,7 @@
   display: flex;
   justify-self: start;
   gap: var(--space-2);
+  height: calc(var(--note-line-inset-top) - var(--space-2));
   margin-bottom: var(--space-2);
   background: var(--block-backdrop);
   border-radius: var(--radius-sm);

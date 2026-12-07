@@ -1,3 +1,7 @@
+import { CssClass } from "@/common/constants/css";
+
+import { classSelector } from "./string";
+
 const FIXED_POSITION = "fixed";
 const UNCLIPPED_OVERFLOW = "visible";
 const SCROLLABLE_OVERFLOW = ["auto", "scroll", "overlay"];
@@ -28,13 +32,15 @@ export function findScrollContainer(element: HTMLElement): HTMLElement {
   return findScroller(element, () => true);
 }
 
-/** The band of the viewport that scroller actually shows, in client coordinates. */
-export function scrollParentBox(scroller: HTMLElement): {
+interface VisibleBox {
   top: number;
   bottom: number;
   left: number;
   right: number;
-} {
+}
+
+/** The band of the viewport that scroller actually shows, in client coordinates. */
+export function scrollParentBox(scroller: HTMLElement): VisibleBox {
   if (scroller === document.scrollingElement) {
     const { innerWidth: right, innerHeight: bottom } = window;
     return { top: 0, bottom, left: 0, right };
@@ -42,6 +48,21 @@ export function scrollParentBox(scroller: HTMLElement): {
 
   const { top, bottom, left, right } = scroller.getBoundingClientRect();
   return { top, bottom, left, right };
+}
+
+/** The band `scroller` shows `element` in, below what is pinned over its row. */
+export function visibleBoxFor(
+  element: Element,
+  scroller: HTMLElement,
+): VisibleBox {
+  const box = scrollParentBox(scroller);
+  const row = element.closest(classSelector(CssClass.BLOCK_ITEM));
+
+  if (row) {
+    box.top += parseFloat(getComputedStyle(row).scrollMarginTop);
+  }
+
+  return box;
 }
 
 /** The part of `element`'s box its clipping ancestors leave on screen. */

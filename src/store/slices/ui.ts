@@ -11,11 +11,12 @@ import {
   withActiveTab,
   withActiveTabRelabeled,
 } from "@/store/tabState";
-import type { StoreState } from "@/store/types";
+import type { StoreData, StoreState } from "@/store/types";
 import {
   oppositeSide,
   sidebarSectionsSnapshot,
   toClampMaxLines,
+  toMaxPinnedHeadings,
   toQuickOpenRecents,
   toTabWidth,
   withPanel,
@@ -40,6 +41,7 @@ type UiActions = Pick<
   | "toggleMinimap"
   | "setMinimapPosition"
   | "toggleMinimapPosition"
+  | "setMaxPinnedHeadings"
   | "setQuickOpenRecents"
   | "togglePanel"
   | "togglePanelSide"
@@ -57,6 +59,17 @@ type UiActions = Pick<
 
 export function createUiSlice(kit: StoreKit): UiActions {
   const { set, get, persist, debouncedSaveState, saveTabs, saveUi } = kit;
+
+  /** Sets and saves `key`. */
+  const changeSetting = <K extends keyof StoreData>(
+    key: K,
+    value: StoreData[K],
+  ) => {
+    if (get()[key] !== value) {
+      set({ [key]: value } as Pick<StoreData, K>);
+      saveUi();
+    }
+  };
 
   return {
     setAppMode: (mode) => {
@@ -108,14 +121,7 @@ export function createUiSlice(kit: StoreKit): UiActions {
       return buildRunbookSource(content);
     },
 
-    setTheme: (theme) => {
-      if (get().theme === theme) {
-        return;
-      }
-
-      set({ theme });
-      saveUi();
-    },
+    setTheme: (theme) => changeSetting("theme", theme),
 
     setSystemTheme: (systemTheme) => {
       if (get().systemTheme !== systemTheme) {
@@ -129,82 +135,39 @@ export function createUiSlice(kit: StoreKit): UiActions {
       );
     },
 
-    toggleSpellcheck: () => {
-      set((s) => ({ spellcheckEnabled: !s.spellcheckEnabled }));
-      saveUi();
-    },
+    toggleSpellcheck: () =>
+      changeSetting("spellcheckEnabled", !get().spellcheckEnabled),
 
-    setTabWidth: (width) => {
-      const tabWidth = toTabWidth(width);
-      if (get().tabWidth === tabWidth) {
-        return;
-      }
+    setTabWidth: (width) => changeSetting("tabWidth", toTabWidth(width)),
 
-      set({ tabWidth });
-      saveUi();
-    },
+    toggleCommandPrompt: () =>
+      changeSetting("commandPromptEnabled", !get().commandPromptEnabled),
 
-    toggleCommandPrompt: () => {
-      set((s) => ({ commandPromptEnabled: !s.commandPromptEnabled }));
-      saveUi();
-    },
+    setClampMaxLines: (lines) =>
+      changeSetting("clampMaxLines", toClampMaxLines(lines)),
 
-    setClampMaxLines: (lines) => {
-      const clampMaxLines = toClampMaxLines(lines);
-      if (get().clampMaxLines === clampMaxLines) {
-        return;
-      }
+    setDefaultCommandLanguage: (language) =>
+      changeSetting("defaultCommandLanguage", language),
 
-      set({ clampMaxLines });
-      saveUi();
-    },
+    setDefaultVariableLanguage: (language) =>
+      changeSetting("defaultVariableLanguage", language),
 
-    setDefaultCommandLanguage: (language) => {
-      set({ defaultCommandLanguage: language });
-      saveUi();
-    },
+    setLanguage: (language) => changeSetting("language", language),
 
-    setDefaultVariableLanguage: (language) => {
-      set({ defaultVariableLanguage: language });
-      saveUi();
-    },
+    toggleMinimap: () => changeSetting("minimapEnabled", !get().minimapEnabled),
 
-    setLanguage: (language) => {
-      if (get().language === language) {
-        return;
-      }
-
-      set({ language });
-      saveUi();
-    },
-
-    toggleMinimap: () => {
-      set((s) => ({ minimapEnabled: !s.minimapEnabled }));
-      saveUi();
-    },
-
-    setMinimapPosition: (minimapPosition) => {
-      if (get().minimapPosition === minimapPosition) {
-        return;
-      }
-
-      set({ minimapPosition });
-      saveUi();
-    },
+    setMinimapPosition: (minimapPosition) =>
+      changeSetting("minimapPosition", minimapPosition),
 
     toggleMinimapPosition: () => {
       get().setMinimapPosition(oppositeSide(get().minimapPosition));
     },
 
-    setQuickOpenRecents: (count) => {
-      const quickOpenRecents = toQuickOpenRecents(count);
-      if (get().quickOpenRecents === quickOpenRecents) {
-        return;
-      }
+    setMaxPinnedHeadings: (count) =>
+      changeSetting("maxPinnedHeadings", toMaxPinnedHeadings(count)),
 
-      set({ quickOpenRecents });
-      saveUi();
-    },
+    setQuickOpenRecents: (count) =>
+      changeSetting("quickOpenRecents", toQuickOpenRecents(count)),
 
     togglePanel: (panelId) => {
       set((s) =>

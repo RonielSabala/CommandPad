@@ -670,6 +670,11 @@ export interface Messages {
       description: string;
       value: (lines: number) => string;
     };
+    pinnedHeadings: {
+      title: string;
+      description: string;
+      value: (count: number) => string;
+    };
     variableSplit: {
       title: string;
       description: string;
@@ -1109,6 +1114,7 @@ export interface Messages {
       wrapKeys: string;
       folding: (heading: string, subheading: string) => string;
       foldingExtent: string;
+      pinnedHeadings: string;
       foldDemoHeading: string;
       foldDemoSubheading: string;
       foldDemoNext: string;

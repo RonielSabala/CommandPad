@@ -184,6 +184,7 @@ export function NoteBlockDocs() {
       </DemoWorkspace>
 
       <Prose text={t.docs.noteBlock.foldingExtent} />
+      <Prose text={t.docs.noteBlock.pinnedHeadings} />
     </>
   );
 }

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   getBlockOutline,
   keepVisible,
+  pinnedSections,
   revealBlocks,
   visibleBlocks,
   withFoldedSections,
@@ -249,5 +250,111 @@ describe("withFoldedSections", () => {
   it("carries nothing for an unfolded heading", () => {
     const blocks = [heading("H"), command("a")];
     expect(ids(withFoldedSections(blocks, ["H"]))).toEqual(["H"]);
+  });
+});
+
+describe("pinnedSections", () => {
+  const pins = (blocks: Block[], count: number) => {
+    const outline = getBlockOutline(blocks);
+    return pinnedSections(visibleBlocks(blocks, outline), outline, count);
+  };
+
+  const spans = (blocks: Block[], count = 2) =>
+    pins(blocks, count).map(({ block, slot, start, end }) => [
+      block.id,
+      slot,
+      start,
+      end,
+    ]);
+
+  it("spans nested sections and leaves out a trailing divider", () => {
+    expect(
+      spans([
+        body("intro"),
+        heading("H"),
+        command("a"),
+        subheading("S"),
+        command("b"),
+        divider("d"),
+        heading("H2"),
+        command("c"),
+      ]),
+    ).toEqual([
+      ["S", 1, 3, 5],
+      ["H", 0, 1, 5],
+      ["H2", 0, 6, 8],
+    ]);
+  });
+
+  it("counts visible rows and skips folded and empty sections", () => {
+    expect(
+      spans([
+        heading("H"),
+        subheading("S", true),
+        command("a"),
+        command("b"),
+        subheading("S2"),
+        command("c"),
+        heading("F", true),
+        command("d"),
+        heading("E"),
+      ]),
+    ).toEqual([
+      ["S2", 1, 2, 4],
+      ["H", 0, 0, 4],
+    ]);
+  });
+
+  it("gives the only place to the innermost heading", () => {
+    const blocks = [
+      heading("H"),
+      command("a"),
+      subheading("S"),
+      command("b"),
+      subheading("S2"),
+      command("c"),
+      subheading("F", true),
+      command("d"),
+      heading("H2"),
+      command("e"),
+    ];
+
+    expect(spans(blocks, 1)).toEqual([
+      ["H", 0, 0, 2],
+      ["H", 0, 4, 7],
+      ["S", 0, 2, 4],
+      ["S2", 0, 4, 6],
+      ["H2", 0, 7, 9],
+    ]);
+    expect(pins(blocks, 1)[1].startId).toBe("S2");
+  });
+
+  it("knows which spans end at a heading", () => {
+    const blocks = [
+      heading("H"),
+      command("a"),
+      subheading("S"),
+      command("b"),
+      divider("d"),
+      subheading("S2"),
+      command("c"),
+    ];
+
+    expect(
+      pins(blocks, 1).map(({ block, end, meetsHeading }) => [
+        block.id,
+        end,
+        meetsHeading,
+      ]),
+    ).toEqual([
+      ["H", 2, true],
+      ["H", 5, true],
+      ["S", 4, false],
+      ["S2", 7, false],
+    ]);
+  });
+
+  it("pins nothing when none may", () => {
+    expect(spans([heading("H"), command("a")], 0)).toEqual([]);
   });
 });

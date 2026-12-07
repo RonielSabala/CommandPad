@@ -934,6 +934,12 @@ export const en: Messages = {
         "How many lines a command or a variable's value shows before the rest folds away.",
       value: (lines) => `${lines} lines`,
     },
+    pinnedHeadings: {
+      title: "Pinned headings",
+      description: "How many headings stay at the top while you scroll.",
+      value: (count) =>
+        count === 0 ? "None" : count === 1 ? "1 heading" : `${count} headings`,
+    },
     variableSplit: {
       title: "Variable split",
       description:
@@ -1894,6 +1900,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         `Long runbooks are easier to read when you can hide the parts you don't need. A **${heading}** or **${subheading}** with blocks under it gets a chevron beside it: click it to fold those blocks away, and click it again to bring them back. While folded, the heading says how many blocks it hides. Try it below:`,
       foldingExtent:
         "A heading folds everything up to the next heading, including its subheadings. A subheading folds up to the next subheading or heading. A divider right before the next heading stays visible, so it keeps separating the two sections.",
+      pinnedHeadings:
+        "In the workspace, the heading and subheading you are reading stay at the top of the tab while you scroll through their blocks. Click the chevron there to fold the section without scrolling back up, or click the text to go back to where it starts.",
       foldDemoHeading: "Back up a file",
       foldDemoSubheading: "Check the copy",
       foldDemoNext: "Restore the file",
@@ -2037,7 +2045,7 @@ Each step below shows one piece with a small example of its own. Hover the highl
       ) =>
         `Pick a category on the left:
 * **${appearanceLabel}**: the light or dark theme, or the one your device uses, and the interface language.
-* **${editorLabel}**: the language a new command or variable starts in, how wide a tab is, the ${COMMAND_PROMPT_PREFIX} prompt in a command's editor, how many lines a long command shows before it folds, how a variable row splits between key and value, spell check in notes, and the minimap and the side it sits on.
+* **${editorLabel}**: the language a new command or variable starts in, how wide a tab is, the ${COMMAND_PROMPT_PREFIX} prompt in a command's editor, how many lines a long command shows before it folds, how many headings stay pinned at the top, how a variable row splits between key and value, spell check in notes, and the minimap and the side it sits on.
 * **${keyboardLabel}**: every shortcut, searchable. Click a shortcut, press the new keys, then \`Enter\` or the check mark beside them to keep them, or \`Escape\` or the cross to cancel. If another action already uses those keys, the app says which, and accepting moves them over. Each row's menu also removes a shortcut or puts back its default, and **${resetAllLabel}** restores every default.
 * **${workspaceLabel}**: how many recently opened runbooks quick open lists first. **${resetLabel}** wipes every tab, runbook, variable and preference from this browser. It cannot be undone, so the app always asks you to confirm first.`,
     },
