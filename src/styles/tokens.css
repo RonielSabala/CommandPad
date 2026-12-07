@@ -217,9 +217,17 @@
 
   --sticky-inset: var(--space-4);
 
-  /* A note's text, and the style buttons' row above it */
   --note-line-height: 1.65;
-  --note-line-inset-top: 1.5625rem;
+  --note-style-font-size: var(--text-sm);
+  --note-style-line-height: calc(var(--note-style-font-size) * 1.2);
+  --note-style-padding-block: var(--space-1);
+  --note-style-border-width: 1px;
+  --note-style-gap: var(--space-2);
+  --note-line-inset-top: calc(
+    var(--note-style-line-height) + 2 *
+      (var(--note-style-padding-block) + var(--note-style-border-width)) +
+      var(--note-style-gap)
+  );
 
   /* Clamping a surface at a line limit */
   --clamp-line-height: var(--code-line-height-base);
