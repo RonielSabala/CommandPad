@@ -11,6 +11,7 @@ import { noteBlockDefinition } from "./note";
 import { runbookBlockDefinition } from "./runbook";
 import type {
   AnyBlockDefinition,
+  AnyBlockFolding,
   BlockDefinitions,
   BlockMarkdownContext,
 } from "./types";
@@ -81,6 +82,16 @@ export function mapBlockCommandTexts(
   return definitionFor(block).commandTexts?.map(block, transform) ?? block;
 }
 
+function withFolding(
+  folding: AnyBlockFolding | undefined,
+  block: Block,
+  folded: boolean,
+): Block {
+  return folding && folding.isFolded(block) !== folded
+    ? folding.setFolded(block, folded)
+    : block;
+}
+
 export function isBlockFoldable(block: Block): boolean {
   return definitionFor(block).folding !== undefined;
 }
@@ -90,12 +101,7 @@ export function isBlockFolded(block: Block): boolean {
 }
 
 export function setBlockFolded(block: Block, folded: boolean): Block {
-  const folding = definitionFor(block).folding;
-  if (!folding || folding.isFolded(block) === folded) {
-    return block;
-  }
-
-  return folding.setFolded(block, folded);
+  return withFolding(definitionFor(block).folding, block, folded);
 }
 
 export function getOutlineLevel(block: Block): number | null {
@@ -114,19 +120,11 @@ export function opensSection(block: Block): boolean {
 }
 
 export function isSectionFolded(block: Block): boolean {
-  return (
-    opensSection(block) &&
-    (definitionFor(block).outline?.folding?.isFolded(block) ?? false)
-  );
+  return definitionFor(block).outline?.folding?.isFolded(block) ?? false;
 }
 
 export function setSectionFolded(block: Block, folded: boolean): Block {
-  const folding = definitionFor(block).outline?.folding;
-  if (!folding || !opensSection(block) || isSectionFolded(block) === folded) {
-    return block;
-  }
-
-  return folding.setFolded(block, folded);
+  return withFolding(definitionFor(block).outline?.folding, block, folded);
 }
 
 export function getBlockLabelText(block: Block): string | null {

@@ -23,11 +23,11 @@ export interface BlockDefinition<T extends BlockType = BlockType> {
 
   commandTexts?: BlockCommandTexts<T>;
   folding?: BlockFolding<T>;
-  outline?: BlockOutline<T>;
+  outline?: BlockOutlineRole<T>;
   getLabelText?(block: BlockOfType<T>): string | null;
 }
 
-export interface BlockOutline<T extends BlockType> {
+export interface BlockOutlineRole<T extends BlockType> {
   /** The block's `OutlineLevel`. */
   level(block: BlockOfType<T>): number | null;
   separator?: boolean;
@@ -58,6 +58,11 @@ export type BlockDefinitions = {
   [T in BlockType]: BlockDefinition<T>;
 };
 
+export interface AnyBlockFolding {
+  isFolded(block: Block): boolean;
+  setFolded(block: Block, folded: boolean): Block;
+}
+
 export interface AnyBlockDefinition {
   type: BlockType;
   runtimeFields?: readonly string[];
@@ -68,17 +73,11 @@ export interface AnyBlockDefinition {
     get(block: Block): string[];
     map(block: Block, transform: (text: string) => string): Block;
   };
-  folding?: {
-    isFolded(block: Block): boolean;
-    setFolded(block: Block, folded: boolean): Block;
-  };
+  folding?: AnyBlockFolding;
   outline?: {
     level(block: Block): number | null;
     separator?: boolean;
-    folding?: {
-      isFolded(block: Block): boolean;
-      setFolded(block: Block, folded: boolean): Block;
-    };
+    folding?: AnyBlockFolding;
   };
   getLabelText?(block: Block): string | null;
 }

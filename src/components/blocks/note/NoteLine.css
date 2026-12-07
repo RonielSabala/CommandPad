@@ -6,13 +6,15 @@
 }
 
 .note-line > :is(.note-auto-width, .note-preview) {
-  flex: 0 1 auto;
-  width: auto;
   min-width: 0;
 }
 
+.note-line.has-fold > .note-auto-width {
+  width: auto;
+}
+
 /* Sized by the text alone. */
-.note-line > .note-auto-width > .note-textarea {
+.note-line.has-fold > .note-auto-width > .note-textarea {
   width: 0;
   min-width: 100%;
 }

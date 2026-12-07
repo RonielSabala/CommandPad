@@ -28,7 +28,7 @@ import {
 
 import "./NoteEditor.css";
 import { NoteFormatToolbar } from "./NoteFormatToolbar";
-import { NoteLine } from "./NoteLine";
+import { NoteLine, type HeadingFold } from "./NoteLine";
 import { NotePreview } from "./NotePreview";
 import { useNoteFormatting } from "./useNoteFormatting";
 import { useTabInsertion } from "./useTabInsertion";
@@ -40,9 +40,7 @@ interface Props {
   styleClass?: string;
   className?: string;
   header?: ReactNode;
-  /** Beside the text. */
-  before?: ReactNode;
-  after?: ReactNode;
+  fold?: HeadingFold;
   focusRequested?: boolean;
   onFocusHandled?: () => void;
 }
@@ -90,8 +88,7 @@ export function NoteEditor({
   styleClass,
   className,
   header,
-  before,
-  after,
+  fold,
   focusRequested,
   onFocusHandled,
 }: Props) {
@@ -198,7 +195,7 @@ export function NoteEditor({
     >
       {header}
 
-      <NoteLine before={before} after={after}>
+      <NoteLine fold={fold}>
         <label
           className={classNames(
             "note-auto-width",

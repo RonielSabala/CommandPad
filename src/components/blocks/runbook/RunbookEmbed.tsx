@@ -1,4 +1,4 @@
-import { isSectionFolded, opensSection } from "@/blocks";
+import { isSectionFolded } from "@/blocks";
 import { CssClass, SEMIBOLD_ICON_CLASS } from "@/common/constants/css";
 import { AppMode, BlockType, EmbeddedRunbookStatus } from "@/common/enums";
 import type { Block, BlockOfType, RunbookBlock } from "@/common/types";
@@ -10,11 +10,7 @@ import { RunbookIcon } from "@/components/icons";
 import { PROVIDER_NAME } from "@/components/modals/cloud/cloudProviders";
 import { MessageSlot, splitAtSlot, useTranslation } from "@/i18n";
 import { EMPTY_BLOCKS, useStore, useStoreActions } from "@/store/store";
-import {
-  getBlockOutline,
-  sectionsHiding,
-  visibleBlocks,
-} from "@/utils/blockOutline";
+import { getBlockOutline, visibleBlocks } from "@/utils/blockOutline";
 import { embedScopeId } from "@/utils/embeddedRunbook";
 import { isFilledImage } from "@/utils/image";
 import { classNames } from "@/utils/string";
@@ -31,7 +27,7 @@ import {
   ShieldExclamation,
 } from "react-bootstrap-icons";
 
-import type { HeadingFoldState } from "../note/HeadingFold";
+import type { HeadingFold } from "../note/NoteLine";
 import { EmbedScopeContext } from "./embedContext";
 import {
   EmbeddedCommand,
@@ -246,18 +242,13 @@ export function EmbeddedBlocks({
 
   const isFolded = useCallback(
     (child: Block) =>
-      opensSection(child) &&
-      (folds[embedScopeId(scopeId, child.id)] ?? isSectionFolded(child)),
+      folds[embedScopeId(scopeId, child.id)] ?? isSectionFolded(child),
     [folds, scopeId],
   );
 
   const outline = useMemo(
     () => getBlockOutline(blocks, isFolded),
     [blocks, isFolded],
-  );
-  const shown = useMemo(
-    () => visibleBlocks(blocks, outline),
-    [blocks, outline],
   );
 
   const scope = useMemo(
@@ -269,14 +260,14 @@ export function EmbeddedBlocks({
       blocks.filter(isFilledImage).map((image) => ({
         ...image,
         id: embedScopeId(scopeId, image.id),
-        hiddenBy: [...sectionsHiding(blocks, [image.id], isFolded)].map((id) =>
+        hiddenBy: (outline.hidden.get(image.id) ?? []).map((id) =>
           embedScopeId(scopeId, id),
         ),
       })),
-    [blocks, isFolded, scopeId],
+    [blocks, outline, scopeId],
   );
 
-  const foldOf = (child: Block): HeadingFoldState | undefined => {
+  const foldOf = (child: Block): HeadingFold | undefined => {
     const size = outline.sizes.get(child.id);
     if (!size) {
       return undefined;
@@ -298,7 +289,7 @@ export function EmbeddedBlocks({
   return (
     <EmbedScopeContext.Provider value={scope}>
       <div className={classNames(CssClass.BLOCKS_LIST, "runbook-embed-blocks")}>
-        {shown.map((child) => {
+        {visibleBlocks(blocks, outline).map((child) => {
           const View = EMBEDDED_VIEWS[child.type] as ComponentType<
             EmbeddedBlockProps<Block>
           >;

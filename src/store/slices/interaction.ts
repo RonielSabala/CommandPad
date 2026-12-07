@@ -49,6 +49,16 @@ function unfoldAround(
 export function createInteractionSlice(kit: StoreKit): InteractionActions {
   const { set, get, saveTabs } = kit;
 
+  /** Sets `patch`, unfolding the sections that hide the block it points at. */
+  function setShowing(blockId: string, patch: Partial<StoreState>) {
+    const unfold = unfoldAround(get(), blockId);
+    set({ ...unfold, ...patch });
+
+    if (unfold) {
+      get().saveState();
+    }
+  }
+
   return {
     revealBlock: (tabId, blockId, tone) => {
       get().switchTab(tabId);
@@ -58,12 +68,10 @@ export function createInteractionSlice(kit: StoreKit): InteractionActions {
         get().toggleRunbookView(view);
       }
 
-      const unfold = unfoldAround(get(), blockId);
-      set({ ...unfold, pendingRevealBlockId: blockId, blockRevealTone: tone });
-
-      if (unfold) {
-        get().saveState();
-      }
+      setShowing(blockId, {
+        pendingRevealBlockId: blockId,
+        blockRevealTone: tone,
+      });
     },
 
     finishBlockReveal: () =>
@@ -149,27 +157,22 @@ export function createInteractionSlice(kit: StoreKit): InteractionActions {
       }),
 
     openImageViewer: (blockId, slides) => {
-      const viewer = {
-        imageViewerBlockId: blockId,
-        imageViewerSlides: slides ?? null,
-      };
-
-      if (slides) {
-        const slide = slides.find((image) => image.id === blockId);
-        set(viewer);
-        slide?.hiddenBy.forEach((foldKey) =>
-          get().setEmbeddedSectionFolded(foldKey, false),
-        );
+      if (!slides) {
+        setShowing(blockId, {
+          imageViewerBlockId: blockId,
+          imageViewerSlides: null,
+        });
 
         return;
       }
 
-      const unfold = unfoldAround(get(), blockId);
-      set({ ...unfold, ...viewer });
+      set({ imageViewerBlockId: blockId, imageViewerSlides: slides });
 
-      if (unfold) {
-        get().saveState();
-      }
+      slides
+        .find((slide) => slide.id === blockId)
+        ?.hiddenBy.forEach((foldKey) =>
+          get().setEmbeddedSectionFolded(foldKey, false),
+        );
     },
 
     closeImageViewer: () =>

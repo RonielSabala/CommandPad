@@ -17,12 +17,7 @@ import { CommandPreview } from "../command/CommandPreview";
 import { DividerLine } from "../divider/DividerBlock";
 import { ImageEmpty } from "../image/ImageEmpty";
 import { ImageView } from "../image/ImageView";
-import {
-  HeadingFoldCount,
-  HeadingFoldToggle,
-  type HeadingFoldState,
-} from "../note/HeadingFold";
-import { NoteLine } from "../note/NoteLine";
+import { NoteLine, type HeadingFold } from "../note/NoteLine";
 import { NotePreview } from "../note/NotePreview";
 
 export interface EmbeddedBlockProps<T extends Block = Block> {
@@ -33,8 +28,7 @@ export interface EmbeddedBlockProps<T extends Block = Block> {
   /** The source keys of the embeds this one sits in, outermost first. */
   trail: readonly string[];
   images: EmbeddedImageSlide[];
-  /** The section the block opens. */
-  fold?: HeadingFoldState;
+  fold?: HeadingFold;
 }
 
 export function EmbeddedCommand({
@@ -68,10 +62,7 @@ export function EmbeddedNote({ block, fold }: EmbeddedBlockProps<NoteBlock>) {
   const style = block.style ?? NoteStyle.BODY;
 
   return (
-    <NoteLine
-      before={fold && <HeadingFoldToggle fold={fold} />}
-      after={fold && <HeadingFoldCount fold={fold} />}
-    >
+    <NoteLine fold={fold}>
       <NotePreview
         text={block.text}
         placeholder={t.note.stylePlaceholder[style]}

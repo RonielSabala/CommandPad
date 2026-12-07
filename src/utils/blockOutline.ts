@@ -8,8 +8,8 @@ import {
 import type { Block } from "@/common/types";
 
 export interface BlockOutline {
-  /** The blocks a folded section hides. */
-  hidden: ReadonlySet<string>;
+  /** The blocks folded sections hide, each with the sections hiding it. */
+  hidden: ReadonlyMap<string, readonly string[]>;
   /** How many blocks each block that opens a section holds. */
   sizes: ReadonlyMap<string, number>;
 }
@@ -19,8 +19,6 @@ interface OpenSection {
   level: number;
   folded: boolean;
 }
-
-type IsFolded = (block: Block) => boolean;
 
 const END_LEVEL = Number.NEGATIVE_INFINITY;
 
@@ -38,14 +36,15 @@ function closingLevels(blocks: readonly Block[]): (number | null)[] {
   return levels;
 }
 
-/** Walks the blocks in order, handing each one the sections it sits in. */
-function walkSections(
+function buildOutline(
   blocks: readonly Block[],
-  isFolded: IsFolded,
-  visit: (block: Block, open: readonly OpenSection[]) => void,
-): void {
-  const open: OpenSection[] = [];
+  isFolded: (block: Block) => boolean,
+): BlockOutline {
+  const hidden = new Map<string, string[]>();
+  const sizes = new Map<string, number>();
+
   const levels = closingLevels(blocks);
+  const open: OpenSection[] = [];
 
   blocks.forEach((block, index) => {
     const level = levels[index];
@@ -55,12 +54,26 @@ function walkSections(
       }
     }
 
-    visit(block, open);
+    for (const { id, folded } of open) {
+      sizes.set(id, (sizes.get(id) ?? 0) + 1);
+
+      if (folded) {
+        const hiding = hidden.get(block.id);
+        if (hiding) {
+          hiding.push(id);
+        } else {
+          hidden.set(block.id, [id]);
+        }
+      }
+    }
 
     if (level !== null && opensSection(block)) {
+      sizes.set(block.id, 0);
       open.push({ id: block.id, level, folded: isFolded(block) });
     }
   });
+
+  return { hidden, sizes };
 }
 
 const OUTLINE_CACHE = new WeakMap<readonly Block[], BlockOutline>();
@@ -68,32 +81,15 @@ const OUTLINE_CACHE = new WeakMap<readonly Block[], BlockOutline>();
 /** What each section holds and what folded ones hide. */
 export function getBlockOutline(
   blocks: readonly Block[],
-  isFolded?: IsFolded,
+  isFolded?: (block: Block) => boolean,
 ): BlockOutline {
-  const cached = isFolded ? undefined : OUTLINE_CACHE.get(blocks);
-  if (cached) {
-    return cached;
+  if (isFolded) {
+    return buildOutline(blocks, isFolded);
   }
 
-  const hidden = new Set<string>();
-  const sizes = new Map<string, number>();
-
-  walkSections(blocks, isFolded ?? isSectionFolded, (block, open) => {
-    for (const section of open) {
-      sizes.set(section.id, (sizes.get(section.id) ?? 0) + 1);
-    }
-
-    if (open.some((section) => section.folded)) {
-      hidden.add(block.id);
-    }
-
-    if (opensSection(block)) {
-      sizes.set(block.id, sizes.get(block.id) ?? 0);
-    }
-  });
-
-  const outline = { hidden, sizes };
-  if (!isFolded) {
+  let outline = OUTLINE_CACHE.get(blocks);
+  if (!outline) {
+    outline = buildOutline(blocks, isSectionFolded);
     OUTLINE_CACHE.set(blocks, outline);
   }
 
@@ -110,33 +106,11 @@ export function visibleBlocks(
     : blocks.filter((block) => !outline.hidden.has(block.id));
 }
 
-/** The folded sections hiding one of `ids`. */
-export function sectionsHiding(
-  blocks: readonly Block[],
-  ids: Iterable<string>,
-  isFolded: IsFolded = isSectionFolded,
-): Set<string> {
-  const targets = new Set(ids);
-  const hiding = new Set<string>();
-
-  walkSections(blocks, isFolded, (block, open) => {
-    if (!targets.has(block.id)) {
-      return;
-    }
-
-    for (const section of open) {
-      if (section.folded) {
-        hiding.add(section.id);
-      }
-    }
-  });
-
-  return hiding;
-}
-
 /** Unfolds every section hiding one of `ids`. */
-export function revealBlocks(blocks: Block[], ids: Iterable<string>): Block[] {
-  const unfold = sectionsHiding(blocks, ids);
+export function revealBlocks(blocks: Block[], ids: readonly string[]): Block[] {
+  const { hidden } = getBlockOutline(blocks);
+  const unfold = new Set(ids.flatMap((id) => hidden.get(id) ?? []));
+
   return unfold.size === 0
     ? blocks
     : blocks.map((block) =>
@@ -144,22 +118,26 @@ export function revealBlocks(blocks: Block[], ids: Iterable<string>): Block[] {
       );
 }
 
-/** `ids` each folded section among them carrying the blocks it hides. */
+/** `blocks` after an edit, still showing `placed` and all that `previous` did. */
+export function keepVisible(
+  previous: readonly Block[],
+  blocks: Block[],
+  placed: readonly string[] = [],
+): Block[] {
+  const shown = visibleBlocks(previous, getBlockOutline(previous));
+  return revealBlocks(blocks, [...shown.map((block) => block.id), ...placed]);
+}
+
+/** The blocks in `ids` and what the folded sections among them hide. */
 export function withFoldedSections(
   blocks: readonly Block[],
   ids: Iterable<string>,
-): string[] {
+): Block[] {
   const picked = new Set(ids);
-  const taken = new Set<string>();
+  const { hidden } = getBlockOutline(blocks);
 
-  walkSections(blocks, isSectionFolded, (block, open) => {
-    if (
-      picked.has(block.id) ||
-      open.some((section) => section.folded && taken.has(section.id))
-    ) {
-      taken.add(block.id);
-    }
-  });
-
-  return [...taken];
+  return blocks.filter(
+    ({ id }) =>
+      picked.has(id) || hidden.get(id)?.some((section) => picked.has(section)),
+  );
 }

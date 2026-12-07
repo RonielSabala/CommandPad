@@ -1,24 +1,41 @@
+import {
+  SectionFoldCount,
+  SectionFoldToggle,
+} from "@/components/common/SectionFold";
+import { useTranslation } from "@/i18n";
+import { classNames } from "@/utils/string";
 import type { ReactNode } from "react";
 
 import "./NoteLine.css";
 
+export interface HeadingFold {
+  size: number;
+  folded: boolean;
+  onToggle: () => void;
+}
+
 interface Props {
-  before?: ReactNode;
-  after?: ReactNode;
+  fold?: HeadingFold;
   children: ReactNode;
 }
 
-/** A note's text with whatever sits beside it. */
-export function NoteLine({ before, after, children }: Props) {
-  if (!before && !after) {
-    return children;
-  }
+/** A note's text between its fold controls. */
+export function NoteLine({ fold, children }: Props) {
+  const t = useTranslation();
 
   return (
-    <div className="note-line">
-      {before}
+    <div className={classNames("note-line", fold && "has-fold")}>
+      {fold && (
+        <SectionFoldToggle collapsed={fold.folded} onToggle={fold.onToggle} />
+      )}
+
       {children}
-      {after}
+
+      {fold?.folded && (
+        <SectionFoldCount onToggle={fold.onToggle}>
+          {t.note.sectionCount(fold.size)}
+        </SectionFoldCount>
+      )}
     </div>
   );
 }

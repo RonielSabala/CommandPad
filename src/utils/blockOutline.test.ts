@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   getBlockOutline,
+  keepVisible,
   revealBlocks,
-  sectionsHiding,
   visibleBlocks,
   withFoldedSections,
 } from "./blockOutline";
@@ -46,7 +46,7 @@ describe("getBlockOutline", () => {
     ];
     const outline = getBlockOutline(blocks);
 
-    expect([...outline.hidden]).toEqual(["a", "d", "b"]);
+    expect([...outline.hidden.keys()]).toEqual(["a", "d", "b"]);
     expect(outline.sizes.get("H")).toBe(3);
     expect(ids(visibleBlocks(blocks, outline))).toEqual(["H"]);
   });
@@ -62,7 +62,7 @@ describe("getBlockOutline", () => {
     ];
     const outline = getBlockOutline(blocks);
 
-    expect([...outline.hidden]).toEqual(["a"]);
+    expect([...outline.hidden.keys()]).toEqual(["a"]);
     expect(outline.sizes.get("H1")).toBe(1);
     expect(ids(visibleBlocks(blocks, outline))).toEqual([
       "H1",
@@ -84,14 +84,14 @@ describe("getBlockOutline", () => {
     ];
     const outline = getBlockOutline(blocks);
 
-    expect([...outline.hidden]).toEqual(["a"]);
+    expect([...outline.hidden.keys()]).toEqual(["a"]);
     expect(outline.sizes.get("S1")).toBe(1);
     expect(outline.sizes.get("H")).toBe(5);
   });
 
   it("leaves the dividers ending the runbook outside", () => {
     const blocks = [heading("H", true), command("a"), divider("d")];
-    expect([...getBlockOutline(blocks).hidden]).toEqual(["a"]);
+    expect([...getBlockOutline(blocks).hidden.keys()]).toEqual(["a"]);
   });
 
   it("ends a heading's section at the next heading", () => {
@@ -103,7 +103,7 @@ describe("getBlockOutline", () => {
     ];
     const outline = getBlockOutline(blocks);
 
-    expect([...outline.hidden]).toEqual(["a"]);
+    expect([...outline.hidden.keys()]).toEqual(["a"]);
     expect(outline.sizes.get("H1")).toBe(1);
     expect(outline.sizes.get("H2")).toBe(1);
   });
@@ -118,7 +118,7 @@ describe("getBlockOutline", () => {
     ];
     const outline = getBlockOutline(blocks);
 
-    expect([...outline.hidden]).toEqual(["S1", "a", "S2", "b"]);
+    expect([...outline.hidden.keys()]).toEqual(["S1", "a", "S2", "b"]);
     expect(outline.sizes.get("H")).toBe(4);
     expect(outline.sizes.get("S1")).toBe(1);
   });
@@ -133,7 +133,7 @@ describe("getBlockOutline", () => {
       command("c"),
     ];
 
-    expect([...getBlockOutline(blocks).hidden]).toEqual(["a", "b"]);
+    expect([...getBlockOutline(blocks).hidden.keys()]).toEqual(["a", "b"]);
   });
 
   it("never lets body notes open a section", () => {
@@ -149,16 +149,7 @@ describe("getBlockOutline", () => {
     expect(getBlockOutline(blocks).sizes.get("H")).toBe(0);
   });
 
-  it("reads the folds it is given, for embeds", () => {
-    const blocks = [heading("H"), command("a")];
-    const outline = getBlockOutline(blocks, (block) => block.id === "H");
-
-    expect([...outline.hidden]).toEqual(["a"]);
-  });
-});
-
-describe("sectionsHiding", () => {
-  it("lists only the folded sections around a block", () => {
+  it("lists only the folded sections around a hidden block", () => {
     const blocks = [
       heading("H1", true),
       subheading("S1"),
@@ -168,14 +159,14 @@ describe("sectionsHiding", () => {
       command("b"),
     ];
 
-    expect([...sectionsHiding(blocks, ["a"])]).toEqual(["H1", "S2"]);
+    expect(getBlockOutline(blocks).hidden.get("a")).toEqual(["H1", "S2"]);
   });
 
   it("reads the folds it is given, for embeds", () => {
-    const blocks = [heading("H", true), subheading("S"), command("a")];
-    const hiding = sectionsHiding(blocks, ["a"], (block) => block.id === "S");
+    const blocks = [heading("H"), command("a")];
+    const outline = getBlockOutline(blocks, (block) => block.id === "H");
 
-    expect([...hiding]).toEqual(["S"]);
+    expect([...outline.hidden.keys()]).toEqual(["a"]);
   });
 });
 
@@ -198,6 +189,43 @@ describe("revealBlocks", () => {
   });
 });
 
+describe("keepVisible", () => {
+  const blocks = [
+    heading("H1", true),
+    command("a"),
+    heading("H2"),
+    command("b"),
+  ];
+  const shownAfter = (edited: Block[], placed?: string[]) => {
+    const kept = keepVisible(blocks, edited, placed);
+    return ids(visibleBlocks(kept, getBlockOutline(kept)));
+  };
+
+  it("unfolds a section that takes in a block that was showing", () => {
+    expect(shownAfter(blocks.filter((block) => block.id !== "H2"))).toEqual([
+      "H1",
+      "a",
+      "b",
+    ]);
+    expect(
+      shownAfter(
+        blocks.map((block) => (block.id === "H2" ? subheading("H2") : block)),
+      ),
+    ).toEqual(["H1", "a", "H2", "b"]);
+  });
+
+  it("unfolds a section a block is placed in", () => {
+    const edited = [blocks[0], command("new"), ...blocks.slice(1)];
+
+    expect(shownAfter(edited, ["new"])).toEqual(["H1", "new", "a", "H2", "b"]);
+  });
+
+  it("leaves the blocks alone when only hidden ones stay hidden", () => {
+    const edited = blocks.filter((block) => block.id !== "b");
+    expect(keepVisible(blocks, edited)).toBe(edited);
+  });
+});
+
 describe("withFoldedSections", () => {
   it("carries what a folded heading hides", () => {
     const blocks = [
@@ -209,7 +237,7 @@ describe("withFoldedSections", () => {
       heading("H2"),
       command("c"),
     ];
-    expect(withFoldedSections(blocks, ["c", "H"])).toEqual([
+    expect(ids(withFoldedSections(blocks, ["c", "H"]))).toEqual([
       "H",
       "a",
       "d1",
@@ -220,6 +248,6 @@ describe("withFoldedSections", () => {
 
   it("carries nothing for an unfolded heading", () => {
     const blocks = [heading("H"), command("a")];
-    expect(withFoldedSections(blocks, ["H"])).toEqual(["H"]);
+    expect(ids(withFoldedSections(blocks, ["H"]))).toEqual(["H"]);
   });
 });
