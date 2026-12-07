@@ -237,7 +237,15 @@ export interface NoteList {
   items: NoteListItem[];
 }
 
+export interface NoteListMarker {
+  start: number;
+  indent: string;
+  symbol: string;
+  gap: string;
+}
+
 export interface NoteListItem {
+  marker: NoteListMarker;
   segments: NoteSegment[];
   lists: NoteList[];
 }

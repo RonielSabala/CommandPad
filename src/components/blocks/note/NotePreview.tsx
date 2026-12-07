@@ -39,7 +39,7 @@ export function NotePreview({
         <NoteText
           text={text}
           requiresLinkModifier={requiresLinkModifier}
-          fillEmptyLines
+          asWritten
         />
       ) : (
         placeholder && (

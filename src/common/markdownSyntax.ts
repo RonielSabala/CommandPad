@@ -13,7 +13,6 @@ import {
   either,
   escapeSyntax,
   globalRegex,
-  group,
   named,
   noneOf,
   notAfter,
@@ -219,13 +218,15 @@ export const MarkdownList = {
     atStart(
       sequence(
         named("indent", zeroOrMore(WHITESPACE)),
-        group(
+        named(
+          "symbol",
           either(
-            named("bullet", either(Mark.LIST_BULLET, Mark.LIST_BULLET_ALT)),
+            Mark.LIST_BULLET,
+            Mark.LIST_BULLET_ALT,
             sequence(named("ordinal", oneOrMore(DIGIT)), Mark.LIST_ORDINAL),
           ),
         ),
-        oneOrMore(WHITESPACE),
+        named("gap", oneOrMore(WHITESPACE)),
       ),
     ),
   ),
