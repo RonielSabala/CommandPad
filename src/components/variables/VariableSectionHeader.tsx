@@ -15,6 +15,7 @@ interface Props {
   count: number;
   onToggle: () => void;
   className?: string;
+  tabIndex?: number;
   ref?: Ref<HTMLDivElement>;
   onClick?: MouseEventHandler<HTMLDivElement>;
 }
@@ -25,6 +26,7 @@ export function VariableSectionHeader({
   count,
   onToggle,
   className,
+  tabIndex,
   ref,
   onClick,
 }: Props) {
@@ -35,7 +37,7 @@ export function VariableSectionHeader({
     <div
       ref={ref}
       className={classNames(
-        "variable-section-header",
+        CssClass.VARIABLE_SECTION_HEADER,
         collapsed && CssClass.COLLAPSED,
         className,
       )}
@@ -45,6 +47,7 @@ export function VariableSectionHeader({
         <SectionFoldToggle
           collapsed={collapsed}
           onToggle={onToggle}
+          tabIndex={tabIndex}
           className="variable-section-fold"
         />
       )}

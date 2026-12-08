@@ -56,7 +56,7 @@ export function visibleBoxFor(
   scroller: HTMLElement,
 ): VisibleBox {
   const box = scrollParentBox(scroller);
-  const row = element.closest(classSelector(CssClass.BLOCK_ITEM));
+  const row = element.closest(classSelector(CssClass.REORDER_ROW));
 
   if (row) {
     box.top += parseFloat(getComputedStyle(row).scrollMarginTop);

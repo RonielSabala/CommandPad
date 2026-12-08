@@ -2,6 +2,7 @@
   --block-backdrop: var(--color-bg);
   --docs-demo-tab-panel-height: 28rem;
 
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   height: var(--docs-demo-tab-panel-height);

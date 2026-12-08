@@ -220,10 +220,10 @@ export const OutlineLevel = {
   SUBHEADING: 2,
 } as const;
 
-export const PinnedHeadingConfig = {
+export const PinnedSectionConfig = {
   UNBOUNDED_MARGIN: "1000000px",
-  DEPTH_PROPERTY: "--heading-depth",
-  COUNT_PROPERTY: "--pinned-headings",
+  DEPTH_PROPERTY: "--section-depth",
+  COUNT_PROPERTY: "--pinned-sections",
   SLOT_PROPERTY: "--pinned-slot",
 } as const;
 

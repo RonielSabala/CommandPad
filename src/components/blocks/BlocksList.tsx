@@ -1,4 +1,4 @@
-import { PinnedHeadingConfig } from "@/common/config";
+import { PinnedSectionConfig } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
 import { DataAttr, ElementId, ScrollIntoView } from "@/common/constants/dom";
 import { useScopedTab } from "@/components/tabs/tabScope";
@@ -74,11 +74,11 @@ export const BlocksList = memo(function BlocksList({
         className={classNames(
           CssClass.BLOCKS_LIST,
           CssClass.REORDER_LIST,
-          pinsHeadings && "pins-headings",
+          pinsHeadings && CssClass.PINS_SECTIONS,
         )}
         style={
           {
-            [PinnedHeadingConfig.COUNT_PROPERTY]: pinnedHeadings,
+            [PinnedSectionConfig.COUNT_PROPERTY]: pinnedHeadings,
           } as CSSProperties
         }
         ref={listRef}

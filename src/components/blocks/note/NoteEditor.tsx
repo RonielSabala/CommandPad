@@ -291,7 +291,7 @@ export function NoteEditor({
             ref={previewRef}
             text={value}
             placeholder={placeholder}
-            styleClass={styleClass}
+            className={styleClass}
             requiresLinkModifier
           />
         </label>

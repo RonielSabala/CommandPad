@@ -1,4 +1,4 @@
-import { DRAG_TIMEOUT_MS, PinnedHeadingConfig } from "@/common/config";
+import { DRAG_TIMEOUT_MS, PinnedSectionConfig } from "@/common/config";
 import { CssClass, REVEAL_TONE_CLASS } from "@/common/constants/css";
 import { DataAttr } from "@/common/constants/dom";
 import { DragEffect } from "@/common/constants/events";
@@ -94,7 +94,7 @@ export const BlockItem = memo(function BlockItem({
         revealTone && REVEAL_TONE_CLASS[revealTone],
         isSelected && "block-selected",
       )}
-      style={{ [PinnedHeadingConfig.DEPTH_PROPERTY]: depth } as CSSProperties}
+      style={{ [PinnedSectionConfig.DEPTH_PROPERTY]: depth } as CSSProperties}
       {...{ [DataAttr.BLOCK_ID]: block.id }}
       draggable={draggable}
       onDragStart={(event) => {

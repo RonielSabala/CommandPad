@@ -5,7 +5,7 @@ import {
   opensSection,
   setSectionFolded,
 } from "@/blocks";
-import type { Block } from "@/common/types";
+import type { Block, PinnedPlace } from "@/common/types";
 
 export interface BlockOutline {
   /** The blocks folded sections hide, each with the sections hiding it. */
@@ -144,16 +144,8 @@ function shownSections(
   });
 }
 
-export interface PinnedSection {
+interface PinnedBlock extends PinnedPlace {
   block: Block;
-  /** How many headings are pinned above it. */
-  slot: number;
-  start: number;
-  end: number;
-  /** The heading at `start`. */
-  startId: string;
-  /** Whether a heading comes right after it. */
-  meetsHeading: boolean;
 }
 
 /** Where each section's heading pins when only the innermost `count` do. */
@@ -161,12 +153,12 @@ export function pinnedSections(
   rows: readonly Block[],
   outline: BlockOutline,
   count: number,
-): PinnedSection[] {
+): PinnedBlock[] {
   const sections = count > 0 ? shownSections(rows, outline) : [];
 
   const pins = sections.flatMap(({ block, depth, start, end }, index) => {
     const slot = Math.min(depth, count - 1);
-    const spans: PinnedSection[] = [];
+    const spans: PinnedBlock[] = [];
 
     // The last heading to hold the place
     let holder = { block, start, end: start };
@@ -178,7 +170,7 @@ export function pinnedSections(
           start: holder.start,
           end: until,
           startId: holder.block.id,
-          meetsHeading: until < rows.length && opensSection(rows[until]),
+          meetsSection: until < rows.length && opensSection(rows[until]),
         });
       }
     };

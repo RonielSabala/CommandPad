@@ -34,6 +34,7 @@ import { scrollRowIntoView } from "@/utils/dom";
 import { classNames } from "@/utils/string";
 import { memo, useEffect, useRef, useState } from "react";
 
+import { PinnedVariableSections } from "./PinnedVariableSections";
 import "./RunbookVariables.css";
 import { VariableRows } from "./VariableRows";
 import "./VariablesList.css";
@@ -97,6 +98,7 @@ const VariablesList = memo(function VariablesList({
   const pendingRevealVariableId = useStore(
     (state) => state.pendingRevealVariable?.id ?? null,
   );
+  const pinsSections = useStore((state) => state.maxPinnedHeadings > 0);
   const { finishVariableReveal } = useStoreActions();
 
   useRowReveal(
@@ -130,9 +132,17 @@ const VariablesList = memo(function VariablesList({
   return (
     <div
       id={shown ? ElementId.VARIABLES_LIST : undefined}
-      className={classNames(CssClass.VARIABLES_LIST, CssClass.REORDER_LIST)}
+      className={classNames(
+        CssClass.VARIABLES_LIST,
+        CssClass.REORDER_LIST,
+        pinsSections && CssClass.PINS_SECTIONS,
+      )}
       ref={listRef}
     >
+      {pinsSections && shown && (
+        <PinnedVariableSections sections={sections} total={variables.length} />
+      )}
+
       <VariableRows
         variables={variables}
         sections={sections}

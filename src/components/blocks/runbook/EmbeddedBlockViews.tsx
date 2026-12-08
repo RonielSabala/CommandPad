@@ -66,7 +66,7 @@ export function EmbeddedNote({ block, fold }: EmbeddedBlockProps<NoteBlock>) {
       <NotePreview
         text={block.text}
         placeholder={t.note.stylePlaceholder[style]}
-        styleClass={`style-${style}`}
+        className={`style-${style}`}
         standalone
       />
     </NoteLine>

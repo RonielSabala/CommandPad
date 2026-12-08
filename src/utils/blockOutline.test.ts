@@ -341,10 +341,10 @@ describe("pinnedSections", () => {
     ];
 
     expect(
-      pins(blocks, 1).map(({ block, end, meetsHeading }) => [
+      pins(blocks, 1).map(({ block, end, meetsSection }) => [
         block.id,
         end,
-        meetsHeading,
+        meetsSection,
       ]),
     ).toEqual([
       ["H", 2, true],

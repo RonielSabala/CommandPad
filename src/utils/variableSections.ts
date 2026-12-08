@@ -1,5 +1,5 @@
 import { InsertPosition, VariableEntryKind } from "@/common/enums";
-import type { Variable, VariableSection } from "@/common/types";
+import type { PinnedPlace, Variable, VariableSection } from "@/common/types";
 import { clamp } from "./number";
 
 interface VariableLayout {
@@ -153,6 +153,41 @@ export function buildVariableLayout(
   });
 
   return rows;
+}
+
+interface PinnedVariableSection extends PinnedPlace {
+  section: VariableSection;
+  count: number;
+}
+
+/** Where each section showing any of the `total` variables pins its name. */
+export function pinnedVariableSections(
+  sections: readonly VariableSection[],
+  total: number,
+): PinnedVariableSection[] {
+  const pins: PinnedVariableSection[] = [];
+  let start = sections[0]?.start ?? total;
+
+  sections.forEach((section, at) => {
+    const count = sectionEnd(sections, at, total) - section.start;
+    const end = start + 1 + (section.collapsed ? 0 : count);
+
+    if (end > start + 1) {
+      pins.push({
+        section,
+        count,
+        slot: 0,
+        start,
+        end,
+        startId: section.id,
+        meetsSection: at + 1 < sections.length,
+      });
+    }
+
+    start = end;
+  });
+
+  return pins;
 }
 
 /** The variables the section at `at` holds. */

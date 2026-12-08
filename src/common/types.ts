@@ -99,6 +99,18 @@ export interface VariableSection {
   collapsed?: boolean;
 }
 
+/** Where a section's name pins over its rows. */
+export interface PinnedPlace {
+  /** How many names are pinned above it. */
+  slot: number;
+  start: number;
+  end: number;
+  /** The section at `start`. */
+  startId: string;
+  /** Whether a section comes right after it. */
+  meetsSection: boolean;
+}
+
 // Runbook content
 
 export interface RunbookContent {

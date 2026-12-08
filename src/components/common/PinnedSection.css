@@ -1,0 +1,110 @@
+.pins-sections {
+  --pinned-sections: 1;
+  --pinned-section-height: calc(var(--text-lg) * var(--note-line-height));
+  --pinned-section-line: 0 1px var(--color-border);
+
+  position: relative;
+}
+
+/* What sticks or scrolls into view clears the names pinned above it. */
+.pins-sections > .reorder-row {
+  --pinned-height: calc(
+    min(var(--section-depth, 0), var(--pinned-sections)) *
+      var(--pinned-section-height)
+  );
+  --sticky-inset-top: calc(var(--sticky-inset) + var(--pinned-height));
+}
+
+.pins-sections :is(.reorder-row, .block-surface, .clamp-surface) {
+  scroll-margin-top: calc(var(--sticky-inset-top) + var(--view-inset-top));
+}
+
+/* Section track */
+
+.pins-sections > .pinned-section-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--view-gutter) * -1);
+  right: calc(var(--view-gutter) * -1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* The next section's name pushes it out. */
+.pins-sections > .pinned-section-track.meets-section {
+  bottom: calc(-1 * (var(--row-gap) + var(--section-line-inset-top)));
+}
+
+.pinned-section,
+.pinned-section-track::before {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: calc(
+    var(--pinned-slot) * var(--pinned-section-height) - var(--view-inset-top)
+  );
+  height: var(--pinned-section-height);
+}
+
+.pinned-section-track::before {
+  content: "";
+  z-index: var(--z-pinned-shadow);
+  box-shadow:
+    var(--pinned-section-line),
+    0 var(--space-1) var(--space-3) var(--shadow-color-float);
+}
+
+.pinned-section-track:not(:has(> .is-pinned))::before,
+.pinned-section-track.covers-section::before {
+  visibility: hidden;
+}
+
+/* Pinned section */
+
+.pinned-section {
+  z-index: var(--z-pinned);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--view-gutter);
+  background: var(--color-bg);
+  visibility: hidden;
+}
+
+.pinned-section.is-pinned {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.pinned-section > * {
+  min-width: 0;
+}
+
+/* The section behind it already casts the shadow. */
+.covers-section > .pinned-section {
+  box-shadow: var(--pinned-section-line);
+}
+
+/* Section name */
+
+.pinned-section-name {
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.pinned-section-name .note-preview {
+  max-height: calc(1em * var(--note-line-height) + 2 * var(--space-2));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pinned-section-name .note-preview::after {
+  white-space: pre;
+}
