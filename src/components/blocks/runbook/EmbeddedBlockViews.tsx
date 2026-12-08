@@ -87,6 +87,7 @@ export function EmbeddedImage({
     <ImageView
       src={block.src}
       alt={block.alt}
+      embeddedId={scopeId}
       onExpand={() => openImageViewer(scopeId, images)}
     />
   );

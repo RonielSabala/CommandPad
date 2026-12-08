@@ -35,6 +35,7 @@ export const BlocksList = memo(function BlocksList({
 
   const pendingFocusBlockId = useStore((state) => state.pendingFocusBlockId);
   const imageViewerBlockId = useStore((state) => state.imageViewerBlockId);
+  const viewsEmbeddedImage = useStore((state) => !!state.imageViewerSlides);
   const pendingRevealBlockId = useStore((state) => state.pendingRevealBlockId);
   const { finishBlockReveal } = useStoreActions();
 
@@ -54,11 +55,11 @@ export const BlocksList = memo(function BlocksList({
   useEffect(() => {
     scrollRowIntoView(
       listRef.current,
-      DataAttr.BLOCK_ID,
+      viewsEmbeddedImage ? DataAttr.EMBEDDED_IMAGE_ID : DataAttr.BLOCK_ID,
       imageViewerBlockId,
       ScrollIntoView.BLOCK_START,
     );
-  }, [imageViewerBlockId]);
+  }, [imageViewerBlockId, viewsEmbeddedImage]);
 
   useRowReveal(
     listRef,
