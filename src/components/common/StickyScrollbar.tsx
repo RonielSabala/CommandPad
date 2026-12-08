@@ -61,6 +61,7 @@ export function StickyScrollbar({ target, deps }: Props) {
   const justSubscribed = useRef(false);
 
   const [scrollRange, setScrollRange] = useState(0);
+  const measuredRange = useRef(scrollRange);
 
   // A range measured on a surface that has gone no longer applies
   const overflowing = target !== null && scrollRange > 0;
@@ -73,8 +74,14 @@ export function StickyScrollbar({ target, deps }: Props) {
 
     const measure = () => {
       const clientWidth = target.getClientWidth();
-      if (clientWidth > 0) {
-        setScrollRange(Math.max(0, target.getScrollWidth() - clientWidth));
+      if (clientWidth <= 0) {
+        return;
+      }
+
+      const range = Math.max(0, target.getScrollWidth() - clientWidth);
+      if (range !== measuredRange.current) {
+        measuredRange.current = range;
+        setScrollRange(range);
       }
     };
 
