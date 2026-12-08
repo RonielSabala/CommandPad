@@ -207,6 +207,74 @@ export function revealBlocks(blocks: Block[], ids: readonly string[]): Block[] {
       );
 }
 
+/** Whether toggling `sections` folds them. */
+function foldsSections(sections: readonly Block[]): boolean | null {
+  return sections.length > 0 ? !sections.every(isSectionFolded) : null;
+}
+
+/** The sections inside `sectionId`'s that hold something to fold. */
+function foldableSubsections(
+  blocks: readonly Block[],
+  sectionId: string,
+): Block[] {
+  const { sizes } = getBlockOutline(blocks);
+  const size = sizes.get(sectionId);
+  if (!size) {
+    return [];
+  }
+
+  const start = blocks.findIndex((block) => block.id === sectionId) + 1;
+  return blocks.slice(start, start + size).filter(({ id }) => sizes.get(id));
+}
+
+/** Whether toggling a section's subsections folds them. */
+export function foldsSubsections(
+  blocks: readonly Block[],
+  sectionId: string,
+): boolean | null {
+  return foldsSections(foldableSubsections(blocks, sectionId));
+}
+
+/** Folds or unfolds a section's subsections, unfolding it to show them. */
+export function toggleSubsections(blocks: Block[], sectionId: string): Block[] {
+  const subsections = foldableSubsections(blocks, sectionId);
+  const folded = foldsSections(subsections);
+
+  if (folded === null) {
+    return blocks;
+  }
+
+  const toggled = new Set(subsections);
+  return blocks.map((block) => {
+    if (block.id === sectionId) {
+      return setSectionFolded(block, false);
+    }
+
+    return toggled.has(block) ? setSectionFolded(block, folded) : block;
+  });
+}
+
+/** Whether toggling every heading folds them. */
+export function foldsHeadings(blocks: readonly Block[]): boolean | null {
+  const outline = getBlockOutline(blocks);
+  return foldsSections(
+    visibleBlocks(blocks, outline).filter(({ id }) => outline.sizes.get(id)),
+  );
+}
+
+/** Folds every heading that holds a block, or unfolds them if all showing are. */
+export function toggleHeadings(blocks: Block[]): Block[] {
+  const folded = foldsHeadings(blocks);
+  if (folded === null) {
+    return blocks;
+  }
+
+  const { sizes } = getBlockOutline(blocks);
+  return blocks.map((block) =>
+    sizes.get(block.id) ? setSectionFolded(block, folded) : block,
+  );
+}
+
 /** `blocks` after an edit, still showing `placed` and all that `previous` did. */
 export function keepVisible(
   previous: readonly Block[],

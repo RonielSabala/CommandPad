@@ -40,6 +40,7 @@ export {
   EMPTY_BLOCKS,
   EMPTY_SECTIONS,
   EMPTY_VARIABLES,
+  foldsAllSections,
   getActiveBlocks,
   getActiveRunbookId,
   getActiveTab,

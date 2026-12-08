@@ -3,10 +3,14 @@ import type { Block } from "@/common/types";
 import { describe, expect, it } from "vitest";
 
 import {
+  foldsHeadings,
+  foldsSubsections,
   getBlockOutline,
   keepVisible,
   pinnedSections,
   revealBlocks,
+  toggleHeadings,
+  toggleSubsections,
   visibleBlocks,
   withFoldedSections,
 } from "./blockOutline";
@@ -187,6 +191,83 @@ describe("revealBlocks", () => {
       command("b"),
     ];
     expect(revealBlocks(blocks, ["b", "H1"])).toBe(blocks);
+  });
+});
+
+describe("toggleSubsections", () => {
+  const runbook = (headingFolded: boolean, first: boolean, second: boolean) => [
+    heading("H", headingFolded),
+    command("a"),
+    subheading("S1", first),
+    command("b"),
+    subheading("S2", second),
+    command("c"),
+    subheading("empty"),
+    heading("H2"),
+    subheading("S3"),
+    command("d"),
+  ];
+  const folded = (blocks: Block[]) =>
+    ids(blocks.filter((block) => "collapsed" in block && block.collapsed));
+
+  it("folds them all while any is open, only under that heading", () => {
+    const blocks = runbook(false, true, false);
+
+    expect(foldsSubsections(blocks, "H")).toBe(true);
+    expect(folded(toggleSubsections(blocks, "H"))).toEqual(["S1", "S2"]);
+  });
+
+  it("unfolds them once all are folded", () => {
+    const blocks = runbook(false, true, true);
+
+    expect(foldsSubsections(blocks, "H")).toBe(false);
+    expect(folded(toggleSubsections(blocks, "H"))).toEqual([]);
+  });
+
+  it("unfolds the heading to show them", () => {
+    expect(folded(toggleSubsections(runbook(true, false, false), "H"))).toEqual(
+      ["S1", "S2"],
+    );
+  });
+
+  it("has nothing to toggle without subheadings that hold blocks", () => {
+    const blocks = [heading("H"), command("a"), subheading("empty")];
+
+    expect(foldsSubsections(blocks, "H")).toBeNull();
+    expect(foldsSubsections(blocks, "empty")).toBeNull();
+    expect(foldsSubsections(blocks, "a")).toBeNull();
+    expect(toggleSubsections(blocks, "H")).toBe(blocks);
+  });
+});
+
+describe("toggleHeadings", () => {
+  const runbook = (headingFolded: boolean, subheadingFolded: boolean) => [
+    heading("H", headingFolded),
+    command("a"),
+    subheading("S", subheadingFolded),
+    command("b"),
+    heading("empty"),
+  ];
+  const folded = (blocks: Block[]) =>
+    ids(blocks.filter((block) => "collapsed" in block && block.collapsed));
+
+  it("folds every heading and subheading that holds blocks", () => {
+    expect(folded(toggleHeadings(runbook(false, true)))).toEqual(["H", "S"]);
+  });
+
+  it("unfolds them all once every heading showing is folded", () => {
+    const blocks = runbook(true, false);
+
+    expect(foldsHeadings(blocks)).toBe(false);
+    expect(folded(toggleHeadings(blocks))).toEqual([]);
+    expect(folded(toggleHeadings(runbook(true, true)))).toEqual([]);
+  });
+
+  it("has nothing to toggle without headings that hold blocks", () => {
+    const blocks = [command("a"), heading("empty")];
+
+    expect(foldsHeadings(blocks)).toBeNull();
+    expect(toggleHeadings(blocks)).toBe(blocks);
   });
 });
 

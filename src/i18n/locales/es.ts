@@ -76,6 +76,10 @@ export const es: Messages = {
   },
   contextMenu: {
     copyMarkdown: "Copiar libro como Markdown",
+    collapseHeadings: "Contraer todos los títulos",
+    expandHeadings: "Expandir todos los títulos",
+    collapseSections: "Contraer todas las secciones",
+    expandSections: "Expandir todas las secciones",
     minimap: "Minimapa",
     moveMinimapLeft: "Mover minimapa a la izquierda",
     moveMinimapRight: "Mover minimapa a la derecha",
@@ -296,6 +300,8 @@ export const es: Messages = {
     select: "Seleccionar bloque",
     deselect: "Deseleccionar bloque",
     copyNote: "Copiar nota",
+    collapseSubheadings: "Contraer subtítulos",
+    expandSubheadings: "Expandir subtítulos",
     duplicate: (count) =>
       count === 1 ? "Duplicar bloque" : "Duplicar bloques",
     delete: (count) => (count === 1 ? "Eliminar bloque" : "Eliminar bloques"),
@@ -1933,6 +1939,8 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         `Un libro largo se lee mejor cuando puedes ocultar las partes que no necesitas. Un **${heading}** o **${subheading}** con bloques debajo muestra una flecha a su lado: haz clic en ella para plegar esos bloques y otra vez para volver a mostrarlos. Mientras está plegado, el título indica cuántos bloques oculta. Pruébalo aquí abajo:`,
       foldingExtent:
         "Un título pliega todo hasta el siguiente título, incluidos sus subtítulos. Un subtítulo pliega hasta el siguiente subtítulo o título. Un divisor justo antes del siguiente título queda a la vista, así que sigue separando las dos secciones.",
+      foldingSubheadings: (collapseLabel) =>
+        `Para plegar de una vez todos los subtítulos de un título, abre el menú de acciones del bloque del título y elige **${collapseLabel}**.`,
       pinnedHeadings:
         "En el espacio de trabajo, el título y el subtítulo que estás leyendo se quedan arriba en la pestaña mientras te desplazas por sus bloques. Haz clic en la flecha que aparece ahí para plegar la sección sin volver a subir, o en el texto para ir a donde empieza.",
       foldDemoHeading: "Respaldar un archivo",

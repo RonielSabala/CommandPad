@@ -98,6 +98,10 @@ export interface Messages {
   };
   contextMenu: {
     copyMarkdown: string;
+    collapseHeadings: string;
+    expandHeadings: string;
+    collapseSections: string;
+    expandSections: string;
     minimap: string;
     moveMinimapLeft: string;
     moveMinimapRight: string;
@@ -233,6 +237,8 @@ export interface Messages {
     select: string;
     deselect: string;
     copyNote: string;
+    collapseSubheadings: string;
+    expandSubheadings: string;
     duplicate: (count: number) => string;
     delete: (count: number) => string;
     selected: (count: number) => string;
@@ -1114,6 +1120,7 @@ export interface Messages {
       wrapKeys: string;
       folding: (heading: string, subheading: string) => string;
       foldingExtent: string;
+      foldingSubheadings: (collapseLabel: string) => string;
       pinnedHeadings: string;
       foldDemoHeading: string;
       foldDemoSubheading: string;

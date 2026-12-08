@@ -1,7 +1,12 @@
 import type { VariableSection } from "@/common/types";
 import { describe, expect, it } from "vitest";
 
-import { pinnedVariableSections } from "./variableSections";
+import {
+  foldsVariableSections,
+  hiddenVariableIds,
+  pinnedVariableSections,
+  toggleVariableSections,
+} from "./variableSections";
 
 function section(
   id: string,
@@ -49,5 +54,43 @@ describe("pinnedVariableSections", () => {
 
   it("pins nothing without sections", () => {
     expect(pins([], 3)).toEqual([]);
+  });
+});
+
+describe("toggleVariableSections", () => {
+  const layout = (...variableSections: VariableSection[]) => ({
+    variables: ["a", "b", "c"].map((id) => ({ id, key: id, value: "" })),
+    variableSections,
+  });
+
+  const folded = (sections: VariableSection[]) =>
+    sections.filter((each) => each.collapsed).map((each) => each.id);
+
+  it("folds every section that holds a variable while any is open", () => {
+    const before = layout(
+      section("A", 1, true),
+      section("B", 2),
+      section("empty", 3),
+    );
+    const after = toggleVariableSections(before);
+
+    expect(foldsVariableSections(before)).toBe(true);
+    expect(folded(after)).toEqual(["A", "B"]);
+    expect(after[0]).toBe(before.variableSections[0]);
+    expect([...hiddenVariableIds(layout(...after))]).toEqual(["b", "c"]);
+  });
+
+  it("unfolds them once all are folded", () => {
+    const before = layout(section("A", 1, true), section("empty", 3));
+
+    expect(foldsVariableSections(before)).toBe(false);
+    expect(folded(toggleVariableSections(before))).toEqual([]);
+  });
+
+  it("has nothing to toggle without sections that hold variables", () => {
+    const before = layout(section("empty", 3));
+
+    expect(foldsVariableSections(before)).toBeNull();
+    expect(toggleVariableSections(before)).toBe(before.variableSections);
   });
 });

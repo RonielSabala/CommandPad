@@ -423,6 +423,8 @@ export interface StoreState {
   ) => void;
   toggleAllBlocksFolded: () => void;
   toggleHeadingFolded: (blockId: string) => void;
+  toggleSubheadingsFolded: (blockId: string) => void;
+  toggleAllSectionsFolded: () => void;
   toggleCollapseAll: () => void;
   reorderBlocks: (sourceId: string, targetId: string) => void;
   copyBlocksToTab: (

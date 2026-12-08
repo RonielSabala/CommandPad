@@ -18,16 +18,22 @@ import type { Block, Tab } from "@/common/types";
 import {
   getBlockOutline,
   keepVisible,
+  toggleHeadings,
+  toggleSubsections,
   withFoldedSections,
 } from "@/utils/blockOutline";
-import { withSetMember } from "@/utils/collections";
+import { withoutMembers, withSetMember } from "@/utils/collections";
 import { generateId } from "@/utils/id";
 import { carryVariables, renameAllCommandTokens } from "@/utils/resolution";
-import { toggleAllSections } from "@/utils/variableSections";
+import {
+  hiddenVariableIds,
+  toggleVariableSections,
+} from "@/utils/variableSections";
 
 import type { StoreKit } from "@/store/kit";
 import {
   actsOnBlockSelection,
+  foldsAllSections,
   getActiveTab,
   getRunbookView,
   getTabById,
@@ -51,6 +57,8 @@ type BlocksActions = Pick<
   | "setRunbookOverrides"
   | "toggleAllBlocksFolded"
   | "toggleHeadingFolded"
+  | "toggleSubheadingsFolded"
+  | "toggleAllSectionsFolded"
   | "toggleCollapseAll"
   | "reorderBlocks"
   | "clearFlash"
@@ -67,6 +75,47 @@ function shownCopies(
   return copies
     .filter((_, index) => !hidden.has(originals[index].id))
     .map((copy) => copy.id);
+}
+
+/** Folds the active tab's blocks. */
+function withFoldedBlocks(
+  state: StoreState,
+  fold: (blocks: Block[]) => Block[],
+): Partial<StoreState> {
+  const active = getActiveTab(state);
+  if (!active) {
+    return {};
+  }
+
+  const blocks = fold(active.blocks);
+  return {
+    ...withActiveTab(state, (tab) => ({ ...tab, blocks })),
+    selectedBlockIds: withoutMembers(
+      state.selectedBlockIds,
+      getBlockOutline(blocks).hidden,
+    ),
+  };
+}
+
+/** The same over every section of the active tab's variables. */
+function withToggledVariableSections(state: StoreState): Partial<StoreState> {
+  const active = getActiveTab(state);
+  if (!active) {
+    return {};
+  }
+
+  const toggled = {
+    ...active,
+    variableSections: toggleVariableSections(active),
+  };
+
+  return {
+    ...withActiveTab(state, () => toggled),
+    selectedVariableIds: withoutMembers(
+      state.selectedVariableIds,
+      hiddenVariableIds(toggled),
+    ),
+  };
 }
 
 export function createBlocksSlice(
@@ -339,35 +388,35 @@ export function createBlocksSlice(
       get().saveState();
     },
 
-    toggleCollapseAll: () => {
-      const state = get();
-      const tab = getActiveTab(state);
-      if (getRunbookView(state) !== RunbookView.VARIABLES) {
-        state.toggleAllBlocksFolded();
-        return;
-      }
-
-      if (!tab?.variableSections.length) {
-        return;
-      }
-
-      const variableSections = toggleAllSections(tab);
-      const hidden = variableSections.some((section) => section.collapsed)
-        ? new Set(
-            tab.variables
-              .slice(variableSections[0].start)
-              .map((variable) => variable.id),
-          )
-        : new Set<string>();
-
-      set((s) => ({
-        ...withActiveTab(s, (t) => ({ ...t, variableSections })),
-        selectedVariableIds: new Set(
-          [...s.selectedVariableIds].filter((id) => !hidden.has(id)),
-        ),
-      }));
+    toggleSubheadingsFolded: (blockId) => {
+      set((s) =>
+        withFoldedBlocks(s, (blocks) => toggleSubsections(blocks, blockId)),
+      );
 
       get().saveState();
+    },
+
+    toggleAllSectionsFolded: () => {
+      if (foldsAllSections(get()) === null) {
+        return;
+      }
+
+      set((s) =>
+        getRunbookView(s) === RunbookView.VARIABLES
+          ? withToggledVariableSections(s)
+          : withFoldedBlocks(s, toggleHeadings),
+      );
+
+      get().saveState();
+    },
+
+    toggleCollapseAll: () => {
+      const state = get();
+      if (getRunbookView(state) === RunbookView.VARIABLES) {
+        state.toggleAllSectionsFolded();
+      } else {
+        state.toggleAllBlocksFolded();
+      }
     },
 
     reorderBlocks: (sourceId, targetId) => {

@@ -7,14 +7,17 @@ import {
   ContextMenuSeparator,
 } from "@/components/common/contextMenu/ContextMenu";
 import { DeleteMenuItem } from "@/components/common/contextMenu/DeleteMenuItem";
+import { FoldMenuItem } from "@/components/common/contextMenu/FoldMenuItem";
 import { InsertSubmenus } from "@/components/common/contextMenu/InsertSubmenus";
 import { SelectionActionsContext } from "@/components/common/contextMenu/selectionActionsContext";
 import { SelectionToggleItem } from "@/components/common/contextMenu/SelectionToggleItem";
 import { InfoMenuItem } from "@/components/common/info/InfoMenuItem";
 import { useInfoTooltip } from "@/components/common/info/useInfoTooltip";
 import { CopyIcon, DuplicateIcon } from "@/components/icons";
+import { useScopedTab } from "@/components/tabs/tabScope";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions } from "@/store/store";
+import { foldsSubsections } from "@/utils/blockOutline";
 import { classNames } from "@/utils/string";
 import { useContext } from "react";
 
@@ -43,6 +46,25 @@ function InsertItems({ blockId, position }: InsertItemsProps) {
       </ContextMenuItem>
     );
   });
+}
+
+/** Folds or unfolds every subheading under a heading that has any. */
+function SubheadingsToggleItem({ blockId }: { blockId: string }) {
+  const t = useTranslation();
+  const { toggleSubheadingsFolded } = useStoreActions();
+
+  const folds = useScopedTab((tab) =>
+    tab ? foldsSubsections(tab.blocks, blockId) : null,
+  );
+
+  return (
+    <FoldMenuItem
+      folds={folds}
+      collapseLabel={t.blocks.collapseSubheadings}
+      expandLabel={t.blocks.expandSubheadings}
+      onSelect={() => toggleSubheadingsFolded(blockId)}
+    />
+  );
 }
 
 export function BlockActionsMenu({ block, variableMap, secretKeys }: Props) {
@@ -80,6 +102,8 @@ export function BlockActionsMenu({ block, variableMap, secretKeys }: Props) {
             >
               {t.blocks.copyNote}
             </ContextMenuItem>
+
+            <SubheadingsToggleItem blockId={blockId} />
 
             <ContextMenuSeparator />
           </>

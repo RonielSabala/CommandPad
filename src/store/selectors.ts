@@ -14,9 +14,11 @@ import type {
   VariableSection,
 } from "@/common/types";
 import { getMessages } from "@/i18n/messages";
+import { foldsHeadings } from "@/utils/blockOutline";
 import { isLibraryLevelOutOfOrder } from "@/utils/libraryTree";
 import { isOutOfOrder, sortedByName } from "@/utils/sort";
 import { findTabById, findTabByRunbookId } from "@/utils/tabs";
+import { foldsVariableSections } from "@/utils/variableSections";
 
 import type { StoreState } from "./types";
 
@@ -85,6 +87,18 @@ export function getAppliedTheme(state: StoreState): Theme {
 
 export function getRunbookView(state: StoreState): RunbookView {
   return getActiveTab(state)?.view ?? RunbookView.PREVIEW;
+}
+
+/** Whether toggling the sections of the view showing folds them. */
+export function foldsAllSections(state: StoreState): boolean | null {
+  const tab = getActiveTab(state);
+  if (!tab) {
+    return null;
+  }
+
+  return tab.view === RunbookView.VARIABLES
+    ? foldsVariableSections(tab)
+    : foldsHeadings(tab.blocks);
 }
 
 export function getRunbookEmbedView(

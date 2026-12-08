@@ -14,6 +14,14 @@ export function withSetMember<T>(
   return next;
 }
 
+/** A copy of `set` without the members `dropped` has. */
+export function withoutMembers<T>(
+  set: ReadonlySet<T>,
+  dropped: { has: (value: T) => boolean },
+): Set<T> {
+  return new Set([...set].filter((value) => !dropped.has(value)));
+}
+
 /** A copy of `record` without `key`. */
 export function withoutKey<V>(
   record: Record<string, V>,

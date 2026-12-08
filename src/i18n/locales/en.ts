@@ -76,6 +76,10 @@ export const en: Messages = {
   },
   contextMenu: {
     copyMarkdown: "Copy runbook as Markdown",
+    collapseHeadings: "Collapse all headings",
+    expandHeadings: "Expand all headings",
+    collapseSections: "Collapse all sections",
+    expandSections: "Expand all sections",
     minimap: "Minimap",
     moveMinimapLeft: "Move minimap left",
     moveMinimapRight: "Move minimap right",
@@ -284,6 +288,8 @@ export const en: Messages = {
     select: "Select block",
     deselect: "Deselect block",
     copyNote: "Copy note",
+    collapseSubheadings: "Collapse subheadings",
+    expandSubheadings: "Expand subheadings",
     duplicate: (count) =>
       count === 1 ? "Duplicate block" : "Duplicate blocks",
     delete: (count) => (count === 1 ? "Delete block" : "Delete blocks"),
@@ -1900,6 +1906,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         `Long runbooks are easier to read when you can hide the parts you don't need. A **${heading}** or **${subheading}** with blocks under it gets a chevron beside it: click it to fold those blocks away, and click it again to bring them back. While folded, the heading says how many blocks it hides. Try it below:`,
       foldingExtent:
         "A heading folds everything up to the next heading, including its subheadings. A subheading folds up to the next subheading or heading. A divider right before the next heading stays visible, so it keeps separating the two sections.",
+      foldingSubheadings: (collapseLabel) =>
+        `To fold every subheading under a heading at once, open the heading's block actions menu and pick **${collapseLabel}**.`,
       pinnedHeadings:
         "In the workspace, the heading and subheading you are reading stay at the top of the tab while you scroll through their blocks. Click the chevron there to fold the section without scrolling back up, or click the text to go back to where it starts.",
       foldDemoHeading: "Back up a file",

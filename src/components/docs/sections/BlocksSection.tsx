@@ -184,6 +184,9 @@ export function NoteBlockDocs() {
       </DemoWorkspace>
 
       <Prose text={t.docs.noteBlock.foldingExtent} />
+      <Prose
+        text={t.docs.noteBlock.foldingSubheadings(t.blocks.collapseSubheadings)}
+      />
       <Prose text={t.docs.noteBlock.pinnedHeadings} />
     </>
   );
