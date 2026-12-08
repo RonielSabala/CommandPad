@@ -7,7 +7,6 @@ import {
   insertVariableEntry,
   mapVariableEntries,
   revealVariables,
-  sectionVariables,
   toVariableEntries,
   type VariableEntry,
 } from "@/utils/variableSections";
@@ -139,43 +138,16 @@ export function createVariableSectionsSlice(
     },
 
     toggleVariableSection: (sectionId) => {
-      set((s) => {
-        const tab = getActiveTab(s);
-        const at =
-          tab?.variableSections.findIndex(
-            (section) => section.id === sectionId,
-          ) ?? -1;
-
-        if (!tab || at < 0) {
-          return {};
-        }
-
-        const section = tab.variableSections[at];
-        const collapsed = !section.collapsed;
-        const variableSections = tab.variableSections.slice();
-        variableSections[at] = { ...section, collapsed };
-
-        // Only the rows this section now hides can leave the selection
-        const hidden = collapsed
-          ? sectionVariables(tab, at).filter((v) =>
-              s.selectedVariableIds.has(v.id),
-            )
-          : [];
-
-        let selectedVariableIds = s.selectedVariableIds;
-        if (hidden.length > 0) {
-          selectedVariableIds = new Set(selectedVariableIds);
-
-          for (const variable of hidden) {
-            selectedVariableIds.delete(variable.id);
-          }
-        }
-
-        return {
-          ...withActiveTab(s, (t) => ({ ...t, variableSections })),
-          selectedVariableIds,
-        };
-      });
+      set((s) =>
+        withActiveTab(s, (tab) => ({
+          ...tab,
+          variableSections: tab.variableSections.map((section) =>
+            section.id === sectionId
+              ? { ...section, collapsed: !section.collapsed }
+              : section,
+          ),
+        })),
+      );
 
       get().saveState();
     },

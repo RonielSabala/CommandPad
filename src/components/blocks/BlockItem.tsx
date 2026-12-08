@@ -1,4 +1,4 @@
-import { DRAG_TIMEOUT_MS } from "@/common/config";
+import { DRAG_TIMEOUT_MS, PinnedSectionConfig } from "@/common/config";
 import { CssClass, REVEAL_TONE_CLASS } from "@/common/constants/css";
 import { DataAttr } from "@/common/constants/dom";
 import { DragEffect } from "@/common/constants/events";
@@ -13,21 +13,37 @@ import {
   useStoreActions,
   useStoreApi,
 } from "@/store/store";
+import {
+  getBlockOutline,
+  sectionDepth,
+  visibleBlocks,
+} from "@/utils/blockOutline";
 import { applyDragImage } from "@/utils/dom";
 import { getBlockScope } from "@/utils/resolution";
 import { classNames, classSelector } from "@/utils/string";
-import { memo, useRef, useState, type DragEvent } from "react";
+import {
+  memo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type DragEvent,
+} from "react";
 
 import { BlockActionsMenu } from "./BlockActionsMenu";
 import "./BlockItem.css";
 import { getBlockComponent, type BlockViewProps } from "./blockViews";
 
-type Props = BlockViewProps;
+interface Props extends BlockViewProps {
+  /** How many sections the block is inside. */
+  depth: number;
+}
 
 export const BlockItem = memo(function BlockItem({
   block,
   variableMap,
   secretKeys,
+  sectionSize,
+  depth,
 }: Props) {
   const store = useStoreApi();
   const isSelected = useStore((state) => state.selectedBlockIds.has(block.id));
@@ -78,6 +94,7 @@ export const BlockItem = memo(function BlockItem({
         revealTone && REVEAL_TONE_CLASS[revealTone],
         isSelected && "block-selected",
       )}
+      style={{ [PinnedSectionConfig.DEPTH_PROPERTY]: depth } as CSSProperties}
       {...{ [DataAttr.BLOCK_ID]: block.id }}
       draggable={draggable}
       onDragStart={(event) => {
@@ -161,6 +178,7 @@ export const BlockItem = memo(function BlockItem({
         block={block}
         variableMap={variableMap}
         secretKeys={secretKeys}
+        sectionSize={sectionSize}
       />
 
       <div
@@ -189,6 +207,7 @@ export const BlockItem = memo(function BlockItem({
   );
 });
 
+/** The rows of the blocks no folded heading hides. */
 export function BlockItems({
   blocks,
   variables,
@@ -196,7 +215,9 @@ export function BlockItems({
   blocks: Block[];
   variables: Variable[];
 }) {
-  return blocks.map((block) => {
+  const outline = getBlockOutline(blocks);
+
+  return visibleBlocks(blocks, outline).map((block) => {
     const scope = getBlockScope(block, variables);
 
     return (
@@ -205,6 +226,8 @@ export function BlockItems({
         block={block}
         variableMap={scope.variableMap}
         secretKeys={scope.secretKeys}
+        sectionSize={outline.sizes.get(block.id)}
+        depth={sectionDepth(outline, block)}
       />
     );
   });

@@ -3,8 +3,10 @@ import {
   getBlockLabelText,
   isBlockFoldable,
   isBlockFolded,
+  isSectionFolded,
   mapBlockCommandTexts,
   setBlockFolded,
+  setSectionFolded,
 } from "@/blocks";
 import {
   AppMode,
@@ -13,14 +15,25 @@ import {
   RunbookView,
 } from "@/common/enums";
 import type { Block, Tab } from "@/common/types";
-import { withSetMember } from "@/utils/collections";
+import {
+  getBlockOutline,
+  keepVisible,
+  toggleHeadings,
+  toggleSubsections,
+  withFoldedSections,
+} from "@/utils/blockOutline";
+import { withoutMembers, withSetMember } from "@/utils/collections";
 import { generateId } from "@/utils/id";
 import { carryVariables, renameAllCommandTokens } from "@/utils/resolution";
-import { toggleAllSections } from "@/utils/variableSections";
+import {
+  hiddenVariableIds,
+  toggleVariableSections,
+} from "@/utils/variableSections";
 
 import type { StoreKit } from "@/store/kit";
 import {
   actsOnBlockSelection,
+  foldsAllSections,
   getActiveTab,
   getRunbookView,
   getTabById,
@@ -43,11 +56,67 @@ type BlocksActions = Pick<
   | "updateBlock"
   | "setRunbookOverrides"
   | "toggleAllBlocksFolded"
+  | "toggleHeadingFolded"
+  | "toggleSubheadingsFolded"
+  | "toggleAllSectionsFolded"
   | "toggleCollapseAll"
   | "reorderBlocks"
   | "clearFlash"
   | "consumeBlockFocus"
 >;
+
+/** The ids of the copies whose originals no folded section hides. */
+function shownCopies(
+  blocks: readonly Block[],
+  originals: readonly Block[],
+  copies: readonly Block[],
+): string[] {
+  const { hidden } = getBlockOutline(blocks);
+  return copies
+    .filter((_, index) => !hidden.has(originals[index].id))
+    .map((copy) => copy.id);
+}
+
+/** Folds the active tab's blocks. */
+function withFoldedBlocks(
+  state: StoreState,
+  fold: (blocks: Block[]) => Block[],
+): Partial<StoreState> {
+  const active = getActiveTab(state);
+  if (!active) {
+    return {};
+  }
+
+  const blocks = fold(active.blocks);
+  return {
+    ...withActiveTab(state, (tab) => ({ ...tab, blocks })),
+    selectedBlockIds: withoutMembers(
+      state.selectedBlockIds,
+      getBlockOutline(blocks).hidden,
+    ),
+  };
+}
+
+/** The same over every section of the active tab's variables. */
+function withToggledVariableSections(state: StoreState): Partial<StoreState> {
+  const active = getActiveTab(state);
+  if (!active) {
+    return {};
+  }
+
+  const toggled = {
+    ...active,
+    variableSections: toggleVariableSections(active),
+  };
+
+  return {
+    ...withActiveTab(state, () => toggled),
+    selectedVariableIds: withoutMembers(
+      state.selectedVariableIds,
+      hiddenVariableIds(toggled),
+    ),
+  };
+}
 
 export function createBlocksSlice(
   kit: StoreKit,
@@ -87,7 +156,10 @@ export function createBlocksSlice(
             blocks.splice(anchorIndex + offset, 0, newBlock);
           }
 
-          return { ...tab, blocks };
+          return {
+            ...tab,
+            blocks: keepVisible(tab.blocks, blocks, [newBlock.id]),
+          };
         }),
         pendingFocusBlockId: newBlock.id,
       }));
@@ -108,7 +180,10 @@ export function createBlocksSlice(
       set((s) => ({
         ...withActiveTabRelabeled(s, (tab) => ({
           ...tab,
-          blocks: tab.blocks.filter((b) => !idsToRemove.has(b.id)),
+          blocks: keepVisible(
+            tab.blocks,
+            tab.blocks.filter((b) => !idsToRemove.has(b.id)),
+          ),
         })),
         selectedBlockIds: isSelected ? new Set() : s.selectedBlockIds,
       }));
@@ -128,35 +203,31 @@ export function createBlocksSlice(
       }
 
       const isFromSelection = actsOnBlockSelection(state, blockId);
-      const idsToDuplicate = isFromSelection
-        ? [...state.selectedBlockIds].sort(
-            (a, b) =>
-              active.blocks.findIndex((bl) => bl.id === a) -
-              active.blocks.findIndex((bl) => bl.id === b),
-          )
-        : [blockId];
+      const originals = withFoldedSections(
+        active.blocks,
+        isFromSelection ? state.selectedBlockIds : [blockId],
+      );
 
-      const lastId = idsToDuplicate[idsToDuplicate.length - 1];
-      const lastIndex = active.blocks.findIndex((b) => b.id === lastId);
+      const last = originals.at(-1);
+      if (!last) {
+        return;
+      }
 
-      const duplicated = idsToDuplicate
-        .map((id) => {
-          const source = active.blocks.find((b) => b.id === id);
-          return source ? { ...source, id: generateId() } : null;
-        })
-        .filter((b): b is Block => b !== null);
+      const copies = originals.map((b) => ({ ...b, id: generateId() }));
+      const shown = shownCopies(active.blocks, originals, copies);
+
+      const blocks = [...active.blocks];
+      blocks.splice(blocks.indexOf(last) + 1, 0, ...copies);
 
       set((s) => ({
-        ...withActiveTab(s, (tab) => {
-          const blocks = [...tab.blocks];
-          blocks.splice(lastIndex + 1, 0, ...duplicated);
-          return { ...tab, blocks };
-        }),
-        flashBlockIds: new Set(duplicated.map((b) => b.id)),
-        pendingFocusBlockId: isFromSelection
-          ? null
-          : (duplicated[duplicated.length - 1]?.id ?? null),
+        ...withActiveTab(s, (tab) => ({
+          ...tab,
+          blocks: keepVisible(tab.blocks, blocks, shown),
+        })),
+        flashBlockIds: new Set(shown),
+        pendingFocusBlockId: isFromSelection ? null : copies[0].id,
       }));
+
       get().saveState();
     },
 
@@ -173,8 +244,7 @@ export function createBlocksSlice(
       }
 
       // Copy in source document order, regardless of selection order
-      const copying = new Set(blockIds);
-      const ordered = source.blocks.filter((b) => copying.has(b.id));
+      const ordered = withFoldedSections(source.blocks, blockIds);
       if (ordered.length === 0) {
         return;
       }
@@ -192,6 +262,7 @@ export function createBlocksSlice(
         ),
         id: generateId(),
       }));
+      const shown = shownCopies(source.blocks, ordered, copies);
 
       let copied: Tab | undefined;
       set((s) => {
@@ -214,7 +285,7 @@ export function createBlocksSlice(
 
           copied = {
             ...t,
-            blocks,
+            blocks: keepVisible(t.blocks, blocks, shown),
             variables: [...t.variables, ...carriedVariables],
           };
 
@@ -223,7 +294,7 @@ export function createBlocksSlice(
 
         return {
           ...relabelTab({ ...s, tabs }, copied ?? null),
-          flashBlockIds: new Set(copies.map((b) => b.id)),
+          flashBlockIds: new Set(shown),
         };
       });
 
@@ -243,10 +314,13 @@ export function createBlocksSlice(
       set((s) => {
         const updated = withActiveTab(s, (tab) => ({
           ...tab,
-          blocks: tab.blocks.map((b) =>
-            b.id === blockId && b.type === type
-              ? ({ ...b, ...patch } as Block)
-              : b,
+          blocks: keepVisible(
+            tab.blocks,
+            tab.blocks.map((b) =>
+              b.id === blockId && b.type === type
+                ? ({ ...b, ...patch } as Block)
+                : b,
+            ),
           ),
         }));
 
@@ -301,75 +375,95 @@ export function createBlocksSlice(
       get().saveState();
     },
 
-    toggleCollapseAll: () => {
-      const state = get();
-      const tab = getActiveTab(state);
-      if (getRunbookView(state) !== RunbookView.VARIABLES) {
-        state.toggleAllBlocksFolded();
-        return;
-      }
-
-      if (!tab?.variableSections.length) {
-        return;
-      }
-
-      const variableSections = toggleAllSections(tab);
-      const hidden = variableSections.some((section) => section.collapsed)
-        ? new Set(
-            tab.variables
-              .slice(variableSections[0].start)
-              .map((variable) => variable.id),
-          )
-        : new Set<string>();
-
-      set((s) => ({
-        ...withActiveTab(s, (t) => ({ ...t, variableSections })),
-        selectedVariableIds: new Set(
-          [...s.selectedVariableIds].filter((id) => !hidden.has(id)),
-        ),
-      }));
+    toggleHeadingFolded: (blockId) => {
+      set((s) =>
+        withActiveTab(s, (tab) => ({
+          ...tab,
+          blocks: tab.blocks.map((b) =>
+            b.id === blockId ? setSectionFolded(b, !isSectionFolded(b)) : b,
+          ),
+        })),
+      );
 
       get().saveState();
     },
 
+    toggleSubheadingsFolded: (blockId) => {
+      set((s) =>
+        withFoldedBlocks(s, (blocks) => toggleSubsections(blocks, blockId)),
+      );
+
+      get().saveState();
+    },
+
+    toggleAllSectionsFolded: () => {
+      if (foldsAllSections(get()) === null) {
+        return;
+      }
+
+      set((s) =>
+        getRunbookView(s) === RunbookView.VARIABLES
+          ? withToggledVariableSections(s)
+          : withFoldedBlocks(s, toggleHeadings),
+      );
+
+      get().saveState();
+    },
+
+    toggleCollapseAll: () => {
+      const state = get();
+      if (getRunbookView(state) === RunbookView.VARIABLES) {
+        state.toggleAllSectionsFolded();
+      } else {
+        state.toggleAllBlocksFolded();
+      }
+    },
+
     reorderBlocks: (sourceId, targetId) => {
       const state = get();
-      if (state.mode === AppMode.READ || sourceId === targetId) {
-        return;
-      }
       const active = getActiveTab(state);
-      if (!active) {
+      if (state.mode === AppMode.READ || !active) {
         return;
       }
 
-      const movingIds = actsOnBlockSelection(state, sourceId)
-        ? [...state.selectedBlockIds]
-        : [sourceId];
+      const { blocks } = active;
+      const sourceIndex = blocks.findIndex((b) => b.id === sourceId);
+      const targetIndex = blocks.findIndex((b) => b.id === targetId);
 
-      const targetIndex = active.blocks.findIndex((b) => b.id === targetId);
-      const sourceIndex = active.blocks.findIndex((b) => b.id === sourceId);
-      if (sourceIndex < 0 || targetIndex < 0) {
+      // A folded heading moves with its section
+      const moving = new Set(
+        withFoldedSections(
+          blocks,
+          actsOnBlockSelection(state, sourceId)
+            ? state.selectedBlockIds
+            : [sourceId],
+        ),
+      );
+      const target = blocks[targetIndex];
+
+      if (sourceIndex < 0 || !target || moving.has(target)) {
         return;
       }
 
-      const movingBlocks = movingIds
-        .map((id) => active.blocks.find((b) => b.id === id))
-        .filter((b): b is Block => b !== undefined)
-        .sort((a, b) => active.blocks.indexOf(a) - active.blocks.indexOf(b));
+      const reordered = blocks.filter((b) => !moving.has(b));
+      let insertIndex = reordered.indexOf(target);
+
+      // Dropped below a folded heading lands after what it hides
+      if (sourceIndex < targetIndex) {
+        const landing = withFoldedSections(blocks, [targetId]);
+        insertIndex += landing.filter((b) => !moving.has(b)).length;
+      }
+
+      reordered.splice(insertIndex, 0, ...moving);
 
       // A different block may now be the first one, which names the runbook
       set((s) =>
-        withActiveTabRelabeled(s, (tab) => {
-          const remaining = tab.blocks.filter((b) => !movingIds.includes(b.id));
-          const newTargetIndex = remaining.findIndex((b) => b.id === targetId);
-
-          const insertIndex =
-            sourceIndex < targetIndex ? newTargetIndex + 1 : newTargetIndex;
-          remaining.splice(insertIndex, 0, ...movingBlocks);
-
-          return { ...tab, blocks: remaining };
-        }),
+        withActiveTabRelabeled(s, (tab) => ({
+          ...tab,
+          blocks: keepVisible(tab.blocks, reordered),
+        })),
       );
+
       get().saveState();
     },
 

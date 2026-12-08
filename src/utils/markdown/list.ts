@@ -1,10 +1,11 @@
 import { TAB_CHARACTER } from "@/common/config";
 import { MarkdownList } from "@/common/markdownSyntax";
-import type { NoteList } from "@/common/types";
+import type { NoteList, NoteListMarker } from "@/common/types";
 
 import { parseNoteText } from "./inline";
 
 interface RawListItem {
+  marker: NoteListMarker;
   indent: number;
   ordered: boolean;
   start: number;
@@ -29,15 +30,16 @@ function readListItem(line: string, lineStart: number): RawListItem | null {
     return null;
   }
 
-  const { indent = "", ordinal } = groups;
-  const marker = match[0].length;
+  const { indent, ordinal, symbol, gap } = groups;
+  const markerLength = match[0].length;
 
   return {
+    marker: { start: lineStart, indent, symbol, gap },
     indent: measureIndent(indent),
     ordered: ordinal !== undefined,
     start: ordinal === undefined ? MarkdownList.FIRST_ORDINAL : Number(ordinal),
-    text: line.slice(marker),
-    textStart: lineStart + marker,
+    text: line.slice(markerLength),
+    textStart: lineStart + markerLength,
   };
 }
 
@@ -71,6 +73,7 @@ function buildList(items: RawListItem[], index: number): ListMatch {
     }
 
     list.items.push({
+      marker: item.marker,
       segments: parseNoteText(item.text, item.textStart),
       lists: [],
     });

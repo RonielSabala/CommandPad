@@ -1,5 +1,5 @@
 import { InsertPosition, VariableEntryKind } from "@/common/enums";
-import type { Variable, VariableSection } from "@/common/types";
+import type { PinnedPlace, Variable, VariableSection } from "@/common/types";
 import { clamp } from "./number";
 
 interface VariableLayout {
@@ -155,6 +155,41 @@ export function buildVariableLayout(
   return rows;
 }
 
+interface PinnedVariableSection extends PinnedPlace {
+  section: VariableSection;
+  count: number;
+}
+
+/** Where each section showing any of the `total` variables pins its name. */
+export function pinnedVariableSections(
+  sections: readonly VariableSection[],
+  total: number,
+): PinnedVariableSection[] {
+  const pins: PinnedVariableSection[] = [];
+  let start = sections[0]?.start ?? total;
+
+  sections.forEach((section, at) => {
+    const count = sectionEnd(sections, at, total) - section.start;
+    const end = start + 1 + (section.collapsed ? 0 : count);
+
+    if (end > start + 1) {
+      pins.push({
+        section,
+        count,
+        slot: 0,
+        start,
+        end,
+        startId: section.id,
+        meetsSection: at + 1 < sections.length,
+      });
+    }
+
+    start = end;
+  });
+
+  return pins;
+}
+
 /** The variables the section at `at` holds. */
 export function sectionVariables(
   layout: VariableLayout,
@@ -167,20 +202,48 @@ export function sectionVariables(
   );
 }
 
-/** Fold every section that holds a variable, or unfold them all if they are. */
-export function toggleAllSections(layout: VariableLayout): VariableSection[] {
-  const { variables, variableSections: sections } = layout;
-  const total = variables.length;
-
-  const foldable = new Set(
-    sections.filter(
-      (section, at) => sectionEnd(sections, at, total) > section.start,
+/** The variables folded sections hide. */
+export function hiddenVariableIds(layout: VariableLayout): Set<string> {
+  return new Set(
+    layout.variableSections.flatMap((section, at) =>
+      section.collapsed
+        ? sectionVariables(layout, at).map((variable) => variable.id)
+        : [],
     ),
   );
+}
 
-  const collapsed = ![...foldable].every((section) => section.collapsed);
-  return sections.map((section) =>
-    foldable.has(section) ? { ...section, collapsed } : section,
+function holdsVariables(
+  { variables, variableSections: sections }: VariableLayout,
+  at: number,
+): boolean {
+  return sectionEnd(sections, at, variables.length) > sections[at].start;
+}
+
+/** Whether toggling every section folds them. */
+export function foldsVariableSections(layout: VariableLayout): boolean | null {
+  const foldable = layout.variableSections.filter((_, at) =>
+    holdsVariables(layout, at),
+  );
+
+  return foldable.length > 0
+    ? !foldable.every((section) => section.collapsed)
+    : null;
+}
+
+/** Fold every section that holds a variable, or unfold them all if they are. */
+export function toggleVariableSections(
+  layout: VariableLayout,
+): VariableSection[] {
+  const collapsed = foldsVariableSections(layout);
+  if (collapsed === null) {
+    return layout.variableSections;
+  }
+
+  return layout.variableSections.map((section, at) =>
+    !!section.collapsed !== collapsed && holdsVariables(layout, at)
+      ? { ...section, collapsed }
+      : section,
   );
 }
 

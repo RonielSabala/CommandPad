@@ -57,6 +57,7 @@ export const DataAttr = {
   BLOCK_ID: "data-block-id",
   VARIABLE_ID: "data-variable-id",
   RUNBOOK_ID: "data-runbook-id",
+  EMBEDDED_IMAGE_ID: "data-embedded-image-id",
   NOTE_OFFSET: "data-note-offset",
   NOTE_ALIGN: "data-note-align",
   DRAG_IMAGE: "data-drag-image",

@@ -60,6 +60,10 @@
   white-space: normal;
 }
 
+ol.note-list {
+  padding-left: calc(var(--space-12) + (var(--note-list-digits, 1) - 1) * 1ch);
+}
+
 .note-list .note-list {
   margin: var(--space-2) 0 0;
 }
@@ -70,6 +74,50 @@
 
 .note-list:not(ol) li::marker {
   font-size: 1.3em;
+}
+
+/* Every line sits where the raw text has it. */
+
+.note-list.is-as-written {
+  margin: 0;
+  padding: 0;
+  white-space: inherit;
+}
+
+.is-as-written > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.is-as-written > li > .note-list {
+  grid-column: 1 / -1;
+}
+
+.note-list-marker {
+  color: var(--color-text-primary);
+  white-space: pre;
+  user-select: none;
+}
+
+.note-list-bullet {
+  position: relative;
+  color: transparent;
+}
+
+.note-list-bullet::before {
+  content: "•";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) scale(1.3);
+  color: var(--color-text-primary);
+}
+
+.note-list .note-list .note-list-bullet::before {
+  content: "◦";
+}
+
+.note-list .note-list .note-list .note-list-bullet::before {
+  content: "▪";
 }
 
 /* --- TABLE --- */

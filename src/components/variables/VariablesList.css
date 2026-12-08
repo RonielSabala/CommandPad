@@ -4,6 +4,7 @@
   --variable-row-max-width: calc(100% - var(--variable-row-gutter));
   --variable-section-gap: var(--space-6);
   --row-gap: var(--space-4);
+  --section-line-inset-top: var(--variable-section-gap);
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -18,11 +19,13 @@
 
 /* Variable section */
 
-.variables-list > .variable-section:not(:first-child) {
+.variables-list > :not(.pinned-section-track) ~ .variable-section {
   margin-top: var(--variable-section-gap);
 }
 
-.variables-list:has(> .dragging) > .variable-section:not(:first-child)::after {
+.variables-list:has(> .dragging)
+  > :not(.pinned-section-track)
+  ~ .variable-section::after {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -31,6 +34,7 @@
 }
 
 .variables-list > .variable-section ~ :not(.variable-section) {
+  --section-depth: 1;
   --variable-row-max-width: calc(
     100% - var(--variable-row-gutter) - var(--variable-section-indent)
   );

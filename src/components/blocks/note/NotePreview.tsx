@@ -7,7 +7,6 @@ import { NoteText } from "./NoteText";
 interface Props {
   text: string;
   placeholder?: string;
-  styleClass?: string;
   className?: string;
   requiresLinkModifier?: boolean;
   /** No textarea behind it, so the text and its links answer for themselves. */
@@ -19,7 +18,6 @@ interface Props {
 export function NotePreview({
   text,
   placeholder,
-  styleClass,
   className,
   requiresLinkModifier,
   standalone,
@@ -31,7 +29,6 @@ export function NotePreview({
       className={classNames(
         "note-preview",
         className,
-        styleClass,
         standalone && "is-standalone",
       )}
     >
@@ -39,7 +36,7 @@ export function NotePreview({
         <NoteText
           text={text}
           requiresLinkModifier={requiresLinkModifier}
-          fillEmptyLines
+          asWritten
         />
       ) : (
         placeholder && (

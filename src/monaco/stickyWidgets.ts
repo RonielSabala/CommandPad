@@ -5,7 +5,7 @@ import { toPx } from "@/utils/dom";
 import { clamp } from "@/utils/number";
 import type { editor } from "monaco-editor";
 
-import { findScrollParent, scrollParentBox } from "@/utils/scrollParent";
+import { findScrollParent, visibleBoxFor } from "@/utils/scrollParent";
 import { getFindController } from "./findWidget";
 
 /** Keeps the find/replace widget inside the visible band of a flowing editor. */
@@ -30,7 +30,7 @@ export function bindStickyWidgets(
     }
 
     const box = node.getBoundingClientRect();
-    const { top } = scrollParentBox(findScrollParent(node));
+    const { top } = visibleBoxFor(node, findScrollParent(node));
 
     const header = root?.querySelector(CodeSurfaceSelector.HEADER);
     const clear = Math.max(top, header?.getBoundingClientRect().bottom ?? top);

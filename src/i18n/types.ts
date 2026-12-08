@@ -70,6 +70,8 @@ export interface Messages {
     untitledRunbook: string;
     showDescription: string;
     hideDescription: string;
+    expandSection: string;
+    collapseSection: string;
   };
   header: {
     reloadTitle: string;
@@ -96,6 +98,10 @@ export interface Messages {
   };
   contextMenu: {
     copyMarkdown: string;
+    collapseHeadings: string;
+    expandHeadings: string;
+    collapseSections: string;
+    expandSections: string;
     minimap: string;
     moveMinimapLeft: string;
     moveMinimapRight: string;
@@ -199,8 +205,6 @@ export interface Messages {
     sectionsSelected: (count: number) => string;
     itemsSelected: (count: number) => string;
     sectionCount: (count: number) => string;
-    expandSection: string;
-    collapseSection: string;
   };
   tabs: {
     newTab: string;
@@ -233,6 +237,8 @@ export interface Messages {
     select: string;
     deselect: string;
     copyNote: string;
+    collapseSubheadings: string;
+    expandSubheadings: string;
     duplicate: (count: number) => string;
     delete: (count: number) => string;
     selected: (count: number) => string;
@@ -420,6 +426,7 @@ export interface Messages {
   note: {
     styleLabel: Record<NoteStyle, string>;
     stylePlaceholder: Record<NoteStyle, string>;
+    sectionCount: (count: number) => string;
     followLink: string;
     followLinkBinding: (binding: string) => string;
     formatToolbar: string;
@@ -668,6 +675,11 @@ export interface Messages {
       title: string;
       description: string;
       value: (lines: number) => string;
+    };
+    pinnedHeadings: {
+      title: string;
+      description: string;
+      value: (count: number) => string;
     };
     variableSplit: {
       title: string;
@@ -1106,6 +1118,13 @@ export interface Messages {
       noNesting: string;
       links: string;
       wrapKeys: string;
+      folding: (heading: string, subheading: string) => string;
+      foldingExtent: string;
+      foldingSubheadings: (collapseLabel: string) => string;
+      pinnedHeadings: string;
+      foldDemoHeading: string;
+      foldDemoSubheading: string;
+      foldDemoNext: string;
     };
     imageBlock: {
       intro: string;
@@ -1130,6 +1149,7 @@ export interface Messages {
       demoHint: (showVariables: string) => string;
       overrides: string;
       readOnly: (open: string) => string;
+      folding: string;
       cloud: (local: string, signIn: string, refresh: string) => string;
       secrets: (unlock: string) => string;
       limits: string;

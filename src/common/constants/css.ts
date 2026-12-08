@@ -37,6 +37,7 @@ export const CssClass = {
   DROP_TARGET: "drop-target",
   REORDER_LIST: "reorder-list",
   REORDER_ROW: "reorder-row",
+  PINS_SECTIONS: "pins-sections",
   ROW_DRAGGING: "row-dragging",
   PANEL_RESIZING: "panel-resizing",
   VARIABLE_SPLIT_RESIZING: "variable-split-resizing",
@@ -121,6 +122,7 @@ export const CssClass = {
 
   // Notes
   NOTE_EDITOR: "note-editor",
+  NOTE_LINE: "note-line",
   NOTE_LINK: "note-link",
   NOTE_TABLE: "note-table",
   NOTE_CODE: "note-code",
@@ -133,6 +135,7 @@ export const CssClass = {
   VARIABLE_SURFACE: "variable-surface",
   VARIABLE_EDITOR_KEY: "variable-editor-key",
   VARIABLE_SECTION: "variable-section",
+  VARIABLE_SECTION_HEADER: "variable-section-header",
   VARIABLE_SECTION_NAME: "variable-section-name",
   IS_SECRET: "is-secret",
   IS_UNUSED: "is-unused",

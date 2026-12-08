@@ -1,0 +1,20 @@
+.note-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.note-line > :is(.note-auto-width, .note-preview) {
+  min-width: 0;
+}
+
+.note-line.has-fold > .note-auto-width {
+  width: auto;
+}
+
+/* Sized by the text alone. */
+.note-line.has-fold > .note-auto-width > .note-textarea {
+  width: 0;
+  min-width: 100%;
+}

@@ -1,4 +1,4 @@
-import { LINE_FILLER } from "@/common/config";
+import { LINE_FILLER, NoteListConfig } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
 import { Anchor, DataAttr, HtmlTag } from "@/common/constants/dom";
 import { AppMode, NoteNodeType, NoteSegmentType } from "@/common/enums";
@@ -7,8 +7,10 @@ import {
   KeyBinding,
   SPACED_BINDING_SEPARATOR,
 } from "@/common/keybindings";
+import { MarkdownDelimiter } from "@/common/markdownSyntax";
 import type {
   NoteList,
+  NoteListMarker,
   NoteNode,
   NoteSegment,
   NoteTable,
@@ -19,7 +21,8 @@ import { PLAIN_TOOLTIP_LINK } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import { useStore } from "@/store/store";
 import { parseNoteNodes } from "@/utils/markdown";
-import { Fragment } from "react";
+import { classNames } from "@/utils/string";
+import { Fragment, type CSSProperties } from "react";
 
 import "./NoteText.css";
 
@@ -162,49 +165,113 @@ function NoteTableView({
   );
 }
 
+/** A list item's marker, as wide as the raw one. */
+function NoteListMarkerView({
+  marker: { start, indent, symbol, gap },
+  ordinal,
+}: {
+  marker: NoteListMarker;
+  ordinal?: number;
+}) {
+  const symbolStart = start + indent.length;
+  const isBullet = ordinal === undefined;
+  const shown = isBullet
+    ? symbol
+    : `${ordinal}${MarkdownDelimiter.LIST_ORDINAL}`;
+
+  // A renumbered symbol of another length has no raw offsets to map to
+  const symbolOffset = shown.length === symbol.length ? symbolStart : undefined;
+
+  return (
+    <span className="note-list-marker">
+      {indent && <span {...{ [DataAttr.NOTE_OFFSET]: start }}>{indent}</span>}
+
+      <span
+        className={isBullet ? "note-list-bullet" : undefined}
+        {...{ [DataAttr.NOTE_OFFSET]: symbolOffset }}
+      >
+        {shown}
+      </span>
+
+      <span {...{ [DataAttr.NOTE_OFFSET]: symbolStart + symbol.length }}>
+        {gap}
+      </span>
+    </span>
+  );
+}
+
+interface NoteListViewProps {
+  list: NoteList;
+  requiresLinkModifier?: boolean;
+  asWritten?: boolean;
+}
+
 function NoteListView({
   list,
   requiresLinkModifier,
-}: {
-  list: NoteList;
-  requiresLinkModifier?: boolean;
-}) {
-  const items = list.items.map((item, i) => (
-    <li key={i}>
+  asWritten,
+}: NoteListViewProps) {
+  const items = list.items.map((item, i) => {
+    const text = (
       <NoteSegments
         segments={item.segments}
         requiresLinkModifier={requiresLinkModifier}
       />
-      {item.lists.map((nested, j) => (
-        <NoteListView
-          key={j}
-          list={nested}
-          requiresLinkModifier={requiresLinkModifier}
-        />
-      ))}
-    </li>
-  ));
+    );
+
+    return (
+      <li key={i}>
+        {asWritten ? (
+          <>
+            <NoteListMarkerView
+              marker={item.marker}
+              ordinal={list.ordered ? list.start + i : undefined}
+            />
+
+            <div>{text}</div>
+          </>
+        ) : (
+          text
+        )}
+
+        {item.lists.map((nested, j) => (
+          <NoteListView
+            key={j}
+            list={nested}
+            requiresLinkModifier={requiresLinkModifier}
+            asWritten={asWritten}
+          />
+        ))}
+      </li>
+    );
+  });
+
+  const digits = String(list.start + list.items.length - 1).length;
+  const className = classNames("note-list", asWritten && "is-as-written");
 
   return list.ordered ? (
-    <ol className="note-list" start={list.start}>
+    <ol
+      className={className}
+      start={list.start}
+      style={{ [NoteListConfig.DIGITS_PROPERTY]: digits } as CSSProperties}
+    >
       {items}
     </ol>
   ) : (
-    <ul className="note-list">{items}</ul>
+    <ul className={className}>{items}</ul>
   );
 }
 
 interface NoteNodesProps {
   nodes: NoteNode[];
   requiresLinkModifier?: boolean;
-  /** Draws a run's empty last line. */
-  fillEmptyLines?: boolean;
+  asWritten?: boolean;
 }
 
 export function NoteNodes({
   nodes,
   requiresLinkModifier,
-  fillEmptyLines,
+  asWritten,
 }: NoteNodesProps) {
   return (
     <>
@@ -225,6 +292,7 @@ export function NoteNodes({
               key={i}
               list={node.list}
               requiresLinkModifier={requiresLinkModifier}
+              asWritten={asWritten}
             />
           );
         }
@@ -235,7 +303,7 @@ export function NoteNodes({
               segments={node.segments}
               requiresLinkModifier={requiresLinkModifier}
             />
-            {fillEmptyLines && node.emptyLastLine !== undefined && (
+            {asWritten && node.emptyLastLine !== undefined && (
               <span
                 aria-hidden
                 {...{ [DataAttr.NOTE_OFFSET]: node.emptyLastLine }}
@@ -253,19 +321,19 @@ export function NoteNodes({
 interface NoteTextProps {
   text: string;
   requiresLinkModifier?: boolean;
-  fillEmptyLines?: boolean;
+  asWritten?: boolean;
 }
 
 export function NoteText({
   text,
   requiresLinkModifier,
-  fillEmptyLines,
+  asWritten,
 }: NoteTextProps) {
   return (
     <NoteNodes
       nodes={parseNoteNodes(text)}
       requiresLinkModifier={requiresLinkModifier}
-      fillEmptyLines={fillEmptyLines}
+      asWritten={asWritten}
     />
   );
 }

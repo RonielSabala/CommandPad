@@ -45,6 +45,8 @@ export const es: Messages = {
     untitledRunbook: "Libro sin título",
     showDescription: "Mostrar descripción",
     hideDescription: "Ocultar descripción",
+    expandSection: "Expandir sección",
+    collapseSection: "Contraer sección",
   },
   header: {
     reloadTitle: "Recargar CommandPad",
@@ -74,6 +76,10 @@ export const es: Messages = {
   },
   contextMenu: {
     copyMarkdown: "Copiar libro como Markdown",
+    collapseHeadings: "Contraer todos los títulos",
+    expandHeadings: "Expandir todos los títulos",
+    collapseSections: "Contraer todas las secciones",
+    expandSections: "Expandir todas las secciones",
     minimap: "Minimapa",
     moveMinimapLeft: "Mover minimapa a la izquierda",
     moveMinimapRight: "Mover minimapa a la derecha",
@@ -235,8 +241,6 @@ export const es: Messages = {
         : `${count} elementos seleccionados`,
     sectionCount: (count) =>
       count === 1 ? "1 variable" : `${count} variables`,
-    expandSection: "Expandir sección",
-    collapseSection: "Contraer sección",
   },
   tabs: {
     newTab: "Nueva pestaña",
@@ -296,6 +300,8 @@ export const es: Messages = {
     select: "Seleccionar bloque",
     deselect: "Deseleccionar bloque",
     copyNote: "Copiar nota",
+    collapseSubheadings: "Contraer subtítulos",
+    expandSubheadings: "Expandir subtítulos",
     duplicate: (count) =>
       count === 1 ? "Duplicar bloque" : "Duplicar bloques",
     delete: (count) => (count === 1 ? "Eliminar bloque" : "Eliminar bloques"),
@@ -533,6 +539,7 @@ export const es: Messages = {
       [NoteStyle.SUBHEADING]: "Sección de subtítulo...",
       [NoteStyle.BODY]: "Sección de cuerpo...",
     },
+    sectionCount: (count) => (count === 1 ? "1 bloque" : `${count} bloques`),
     followLink: "Seguir enlace",
     followLinkBinding: (binding: string) => `(${binding})`,
     formatToolbar: "Formato",
@@ -958,6 +965,12 @@ export const es: Messages = {
       description:
         "Cuántas líneas muestra un comando o el valor de una variable antes de plegar el resto.",
       value: (lines) => `${lines} líneas`,
+    },
+    pinnedHeadings: {
+      title: "Títulos fijados",
+      description: "Cuántos títulos se quedan arriba mientras te desplazas.",
+      value: (count) =>
+        count === 0 ? "Ninguno" : count === 1 ? "1 título" : `${count} títulos`,
     },
     variableSplit: {
       title: "División de las variables",
@@ -1393,7 +1406,7 @@ Si algo sale mal, deshazlo en este orden:
       variablesEditorNote:
         "El editor de variables funciona igual que el editor de bloques de arriba, una fila por variable en vez de por bloque, incluido el selector de lenguaje de cada valor: un valor empieza como texto plano, y elegir un lenguaje solo cambia cómo se resalta y se revisa. Pruébalo abajo.",
       variableSections: (newRowLabel, sectionLabel, moveToNewSection) =>
-        `Las variables que nunca tocas, como las constantes, pueden guardarse en una **sección**. Una sección tiene un nombre y contiene todas las variables que hay debajo de ella hasta la siguiente sección, y al contraerla las oculta todas. Agrega una con **${sectionLabel}** en la fila **${newRowLabel}**, o selecciona variables y elige **${moveToNewSection}** en su menú de acciones; arrastra variables sobre el encabezado de una sección para meterlas o sacarlas, y arrastra el propio encabezado para cambiar dónde empieza la sección.`,
+        `Las variables que nunca tocas, como las constantes, pueden guardarse en una **sección**. Una sección tiene un nombre y contiene todas las variables que hay debajo de ella hasta la siguiente sección, y al contraerla las oculta todas. Agrega una con **${sectionLabel}** en la fila **${newRowLabel}**, o selecciona variables y elige **${moveToNewSection}** en su menú de acciones; arrastra variables sobre el encabezado de una sección para meterlas o sacarlas, y arrastra el propio encabezado para cambiar dónde empieza la sección. Mientras te desplazas por una sección, su nombre se queda arriba: haz clic en la flecha que aparece ahí para contraerla sin volver a subir, o en el nombre para ir a donde empieza.`,
       autoCreate:
         "Si no hay pestañas abiertas y agregas un bloque o una variable, se crea automáticamente una pestaña nueva sin título.",
       labelDemo:
@@ -1922,6 +1935,17 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         "Las URLs sueltas se detectan automáticamente y se convierten en enlaces clicables. Para abrir un enlace, mantén `Ctrl` y haz clic en él, o pasa el puntero por encima y haz clic en **Seguir enlace** en su tooltip.",
       wrapKeys:
         "Selecciona texto en una nota o en el nombre de una sección de variables y aparece encima una barra de formato, con negrita, cursiva, tachado, código en línea y listas numeradas o con viñetas, y un botón al final que borra todos los estilos de la selección. Pasa el puntero por un botón para ver su atajo. Un botón se resalta cuando la selección ya tiene ese estilo, y al pulsarlo se quita; se desactiva cuando la selección cubre solo parte de un texto con estilo, porque los estilos no se combinan. Con varias líneas seleccionadas, cada línea recibe su propio estilo. Escribir cualquier carácter de paréntesis (**(**, **[** o **{**) o comillas (**\"** o **'**) lo envuelve en ese par.",
+      folding: (heading, subheading) =>
+        `Un libro largo se lee mejor cuando puedes ocultar las partes que no necesitas. Un **${heading}** o **${subheading}** con bloques debajo muestra una flecha a su lado: haz clic en ella para plegar esos bloques y otra vez para volver a mostrarlos. Mientras está plegado, el título indica cuántos bloques oculta. Pruébalo aquí abajo:`,
+      foldingExtent:
+        "Un título pliega todo hasta el siguiente título, incluidos sus subtítulos. Un subtítulo pliega hasta el siguiente subtítulo o título. Un divisor justo antes del siguiente título queda a la vista, así que sigue separando las dos secciones.",
+      foldingSubheadings: (collapseLabel) =>
+        `Para plegar de una vez todos los subtítulos de un título, abre el menú de acciones del bloque del título y elige **${collapseLabel}**.`,
+      pinnedHeadings:
+        "En el espacio de trabajo, el título y el subtítulo que estás leyendo se quedan arriba en la pestaña mientras te desplazas por sus bloques. Haz clic en la flecha que aparece ahí para plegar la sección sin volver a subir, o en el texto para ir a donde empieza.",
+      foldDemoHeading: "Respaldar un archivo",
+      foldDemoSubheading: "Comprobar la copia",
+      foldDemoNext: "Restaurar el archivo",
     },
     imageBlock: {
       intro:
@@ -1957,6 +1981,8 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         "Un valor que fijas en el bloque es una sobrescritura. Pertenece a este bloque y nunca cambia el runbook incrustado, así que cada runbook que lo incrusta indica solo lo que cambia. Puede referenciar las variables de este runbook o las del runbook incrustado, y la flecha a su lado la descarta. Mientras escribes una referencia, las sugerencias muestran primero las variables de este runbook y después las incrustadas, y la seleccionada indica el runbook del que viene.",
       readOnly: (open) =>
         `Los bloques incrustados son de solo lectura: puedes copiar un comando o ver una imagen, pero no editarlos. Para cambiar el propio runbook, pulsa **${open}**. Todos los runbooks que lo incrustan recogen el cambio, y renombrarlo no rompe el enlace.`,
+      folding:
+        "Los títulos de un runbook incrustado se pliegan igual que los tuyos, y también sus secciones de variables. Ese plegado es solo tuyo: parte de cómo se guardó el runbook y nunca lo cambia.",
       cloud: (local, signIn, refresh) =>
         `El runbook también puede estar en la nube. Cambia **${local}** por un proveedor y escribe la ruta del archivo, como \`ops/deploy.json\`. Con la sesión iniciada, la caja sugiere lo que hay en la carpeta escrita hasta ahora: elegir una carpeta la abre, \`..\` sube un nivel y elegir un archivo lo carga. Pulsa \`Ctrl+Space\` para volver a listar la carpeta. Incrustarlo lee el archivo, no lo importa, y **${refresh}** lo vuelve a leer. Mientras no hayas iniciado sesión, el bloque espera a que pulses **${signIn}**.`,
       secrets: (unlock) =>
@@ -2060,7 +2086,7 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
       ) =>
         `Elige una categoría a la izquierda:
 * **${appearanceLabel}**: el tema claro u oscuro, o el que usa tu dispositivo, y el idioma de la interfaz.
-* **${editorLabel}**: el lenguaje con el que empieza un comando o una variable nuevos, el ancho de una tabulación, el prompt ${COMMAND_PROMPT_PREFIX} del editor de un comando, cuántas líneas muestra un comando largo antes de plegarse, cómo se reparte una fila de variable entre clave y valor, el corrector ortográfico de las notas, y el minimapa y el lado en el que se sitúa.
+* **${editorLabel}**: el lenguaje con el que empieza un comando o una variable nuevos, el ancho de una tabulación, el prompt ${COMMAND_PROMPT_PREFIX} del editor de un comando, cuántas líneas muestra un comando largo antes de plegarse, cuántos títulos se quedan fijados arriba, cómo se reparte una fila de variable entre clave y valor, el corrector ortográfico de las notas, y el minimapa y el lado en el que se sitúa.
 * **${keyboardLabel}**: todos los atajos, con buscador. Haz clic en un atajo, pulsa las teclas nuevas y luego \`Enter\` o la marca de verificación junto a ellas para quedártelas, o \`Escape\` o la cruz para cancelar. Si otra acción ya usa esas teclas, la app te dice cuál, y al aceptar pasan a la nueva. El menú de cada fila también quita un atajo o recupera su valor predeterminado, y **${resetAllLabel}** recupera todos los predeterminados.
 * **${workspaceLabel}**: cuántos libros abiertos recientemente lista primero la apertura rápida. **${resetLabel}** borra de este navegador todas las pestañas, libros, variables y preferencias. No se puede deshacer, así que la app siempre te pide confirmación antes.`,
     },

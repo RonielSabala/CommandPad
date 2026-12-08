@@ -1,6 +1,5 @@
-import { CssClass } from "@/common/constants/css";
 import { AppMode } from "@/common/enums";
-import { ContextMenuItem } from "@/components/common/contextMenu/ContextMenu";
+import { FoldMenuItem } from "@/components/common/contextMenu/FoldMenuItem";
 import { SortMenuItems } from "@/components/common/contextMenu/SortMenuItems";
 import { useTranslation } from "@/i18n";
 import {
@@ -9,7 +8,6 @@ import {
   useStoreActions,
 } from "@/store/store";
 import { collapsesSubtree } from "@/utils/libraryTree";
-import { ChevronBarContract, ChevronBarExpand } from "react-bootstrap-icons";
 
 interface Props {
   folderId: string | null;
@@ -20,17 +18,14 @@ function SubtreeToggleItem({ folderId }: Props) {
   const folders = useStore((state) => state.libraryFolders);
   const { toggleLibrarySubtree } = useStoreActions();
 
-  const collapses = collapsesSubtree(folders, folderId);
-  const Icon = collapses ? ChevronBarContract : ChevronBarExpand;
-
   return (
-    <ContextMenuItem
-      icon={<Icon className={CssClass.ICON_MD} />}
+    <FoldMenuItem
+      folds={collapsesSubtree(folders, folderId)}
+      collapseLabel={t.runbooks.collapseAll}
+      expandLabel={t.runbooks.expandAll}
       onSelect={() => toggleLibrarySubtree(folderId)}
       disabled={folderId === null && folders.length === 0}
-    >
-      {collapses ? t.runbooks.collapseAll : t.runbooks.expandAll}
-    </ContextMenuItem>
+    />
   );
 }
 

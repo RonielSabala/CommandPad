@@ -1,4 +1,4 @@
-import { QuickOpenRecents } from "@/common/config";
+import { PinnedHeadingCount, QuickOpenRecents } from "@/common/config";
 import { ClampLines, TabWidth } from "@/common/editorConfig";
 import { PanelId, PanelSide } from "@/common/enums";
 import type { PanelState } from "@/common/types";
@@ -32,6 +32,10 @@ export function toQuickOpenRecents(count: number): number {
   return toWholeIn(count, QuickOpenRecents);
 }
 
+export function toMaxPinnedHeadings(count: number): number {
+  return toWholeIn(count, PinnedHeadingCount);
+}
+
 /** Replace one panel's state. */
 export function withPanel(
   state: StoreState,
@@ -61,6 +65,7 @@ export function uiStateSnapshot(state: StoreState) {
     variableKeyRatio: state.variableKeyRatio,
     minimapEnabled: state.minimapEnabled,
     minimapPosition: state.minimapPosition,
+    maxPinnedHeadings: state.maxPinnedHeadings,
     quickOpenRecents: state.quickOpenRecents,
     lastExportDestination: state.lastExportDestination,
     lastExportFormat: state.lastExportFormat,

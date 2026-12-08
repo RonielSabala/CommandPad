@@ -1,6 +1,7 @@
 .blocks-list {
   --block-row-gutter: var(--space-20);
   --row-gap: var(--space-4);
+  --section-line-inset-top: var(--note-line-inset-top);
 
   display: grid;
   grid-template-columns: fit-content(calc(100% - var(--block-row-gutter)));

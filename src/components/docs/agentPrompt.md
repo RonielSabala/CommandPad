@@ -77,6 +77,11 @@ Blocks are rendered top to bottom. Each one is an object with a `type`:
 
 - `text` (required): note markdown, see below.
 - `style` (optional): `heading`, `subheading` or `body`. Defaults to `body`.
+- `collapsed` (optional, `true`): only on a `heading` or `subheading`. It starts the
+  heading folded, hiding its section: the blocks after it up to the next `heading`
+  (subheadings and dividers included), or for a `subheading` up to the next
+  `subheading` or `heading`. Dividers right before that next heading stay outside.
+  Leave it out unless the user asks for folded sections.
 
 ```json
 {

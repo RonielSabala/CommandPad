@@ -45,6 +45,8 @@ export const en: Messages = {
     untitledRunbook: "Untitled runbook",
     showDescription: "Show description",
     hideDescription: "Hide description",
+    expandSection: "Expand section",
+    collapseSection: "Collapse section",
   },
   header: {
     reloadTitle: "Reload CommandPad",
@@ -74,6 +76,10 @@ export const en: Messages = {
   },
   contextMenu: {
     copyMarkdown: "Copy runbook as Markdown",
+    collapseHeadings: "Collapse all headings",
+    expandHeadings: "Expand all headings",
+    collapseSections: "Collapse all sections",
+    expandSections: "Expand all sections",
     minimap: "Minimap",
     moveMinimapLeft: "Move minimap left",
     moveMinimapRight: "Move minimap right",
@@ -224,8 +230,6 @@ export const en: Messages = {
       count === 1 ? "1 item selected" : `${count} items selected`,
     sectionCount: (count) =>
       count === 1 ? "1 variable" : `${count} variables`,
-    expandSection: "Expand section",
-    collapseSection: "Collapse section",
   },
   tabs: {
     newTab: "New tab",
@@ -284,6 +288,8 @@ export const en: Messages = {
     select: "Select block",
     deselect: "Deselect block",
     copyNote: "Copy note",
+    collapseSubheadings: "Collapse subheadings",
+    expandSubheadings: "Expand subheadings",
     duplicate: (count) =>
       count === 1 ? "Duplicate block" : "Duplicate blocks",
     delete: (count) => (count === 1 ? "Delete block" : "Delete blocks"),
@@ -519,6 +525,7 @@ export const en: Messages = {
       [NoteStyle.SUBHEADING]: "Section subheading...",
       [NoteStyle.BODY]: "Section body...",
     },
+    sectionCount: (count) => (count === 1 ? "1 block" : `${count} blocks`),
     followLink: "Follow link",
     followLinkBinding: (binding: string) => `(${binding})`,
     formatToolbar: "Formatting",
@@ -932,6 +939,12 @@ export const en: Messages = {
       description:
         "How many lines a command or a variable's value shows before the rest folds away.",
       value: (lines) => `${lines} lines`,
+    },
+    pinnedHeadings: {
+      title: "Pinned headings",
+      description: "How many headings stay at the top while you scroll.",
+      value: (count) =>
+        count === 0 ? "None" : count === 1 ? "1 heading" : `${count} headings`,
     },
     variableSplit: {
       title: "Variable split",
@@ -1362,7 +1375,7 @@ If something goes wrong, undo it in this order:
       variablesEditorNote:
         "The variables editor works just like the block editor above, one row per variable instead of per block, down to the language selector on each value: a value starts as plain text, and picking a language only changes how it is highlighted and checked. Try it below.",
       variableSections: (newRowLabel, sectionLabel, moveToNewSection) =>
-        `Variables you never touch, like constants, can be tucked away in a **section**. A section has a name and holds every variable below it until the next section, and collapsing it hides them all. Add one with **${sectionLabel}** in the **${newRowLabel}** row, or select variables and pick **${moveToNewSection}** from their actions menu; drag variables across a section's header to move them in or out, and drag the header itself to move where the section starts.`,
+        `Variables you never touch, like constants, can be tucked away in a **section**. A section has a name and holds every variable below it until the next section, and collapsing it hides them all. Add one with **${sectionLabel}** in the **${newRowLabel}** row, or select variables and pick **${moveToNewSection}** from their actions menu; drag variables across a section's header to move them in or out, and drag the header itself to move where the section starts. While you scroll through a section, its name stays at the top: click the chevron there to collapse it without scrolling back up, or click the name to go back to where it starts.`,
       autoCreate:
         "If no tabs are open and you add a block or a variable, a new untitled tab is created automatically.",
       labelDemo:
@@ -1889,6 +1902,17 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "Bare URLs are detected automatically and become clickable links. To open a link, hold `Ctrl` and click it, or hover it and click **Follow link** in its tooltip.",
       wrapKeys:
         "Select text in a note or in a variable section name and a formatting toolbar appears above it, with bold, italics, strikethrough, inline code, and numbered or bulleted lists, plus a button at the end that clears every style from the selection. Hover a button to see its shortcut. A button is highlighted when the selection already has that style, and clicking it removes the style; it is disabled when the selection only partly covers styled text, since styles don't combine. With several lines selected, each line gets its own style. Typing any parenthesis character (**(**, **[**, or **{**) or quote (**\"** or **'**) wraps it in that pair.",
+      folding: (heading, subheading) =>
+        `Long runbooks are easier to read when you can hide the parts you don't need. A **${heading}** or **${subheading}** with blocks under it gets a chevron beside it: click it to fold those blocks away, and click it again to bring them back. While folded, the heading says how many blocks it hides. Try it below:`,
+      foldingExtent:
+        "A heading folds everything up to the next heading, including its subheadings. A subheading folds up to the next subheading or heading. A divider right before the next heading stays visible, so it keeps separating the two sections.",
+      foldingSubheadings: (collapseLabel) =>
+        `To fold every subheading under a heading at once, open the heading's block actions menu and pick **${collapseLabel}**.`,
+      pinnedHeadings:
+        "In the workspace, the heading and subheading you are reading stay at the top of the tab while you scroll through their blocks. Click the chevron there to fold the section without scrolling back up, or click the text to go back to where it starts.",
+      foldDemoHeading: "Back up a file",
+      foldDemoSubheading: "Check the copy",
+      foldDemoNext: "Restore the file",
     },
     imageBlock: {
       intro:
@@ -1924,6 +1948,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "A value you set on the block is an override. It belongs to this block and never changes the embedded runbook, so each runbook that embeds it only states what differs. It can reference this runbook's own variables or the embedded runbook's, and the arrow beside it drops it again. While you type a reference, the suggestions list this runbook's variables first and the embedded ones after them, and the selected one names the runbook it comes from.",
       readOnly: (open) =>
         `Embedded blocks are read-only: you can copy a command or view an image, but not edit them. To change the runbook itself, press **${open}**. Every runbook that embeds it picks up the edit, and renaming it doesn't break the link.`,
+      folding:
+        "Headings inside an embedded runbook fold just like your own, and so do its variable sections. That folding is only yours: it starts from how the runbook was saved and never changes it.",
       cloud: (local, signIn, refresh) =>
         `The runbook can also live in the cloud. Switch **${local}** to a provider and type the file's path, such as \`ops/deploy.json\`. Once you're signed in, the box suggests what's in the folder typed so far: picking a folder opens it, \`..\` goes back up a level, and picking a file loads it. Press \`Ctrl+Space\` to list the folder again. Embedding it reads the file, it doesn't import it, and **${refresh}** reads it again. While you're signed out, the block waits for you to press **${signIn}**.`,
       secrets: (unlock) =>
@@ -2027,7 +2053,7 @@ Each step below shows one piece with a small example of its own. Hover the highl
       ) =>
         `Pick a category on the left:
 * **${appearanceLabel}**: the light or dark theme, or the one your device uses, and the interface language.
-* **${editorLabel}**: the language a new command or variable starts in, how wide a tab is, the ${COMMAND_PROMPT_PREFIX} prompt in a command's editor, how many lines a long command shows before it folds, how a variable row splits between key and value, spell check in notes, and the minimap and the side it sits on.
+* **${editorLabel}**: the language a new command or variable starts in, how wide a tab is, the ${COMMAND_PROMPT_PREFIX} prompt in a command's editor, how many lines a long command shows before it folds, how many headings stay pinned at the top, how a variable row splits between key and value, spell check in notes, and the minimap and the side it sits on.
 * **${keyboardLabel}**: every shortcut, searchable. Click a shortcut, press the new keys, then \`Enter\` or the check mark beside them to keep them, or \`Escape\` or the cross to cancel. If another action already uses those keys, the app says which, and accepting moves them over. Each row's menu also removes a shortcut or puts back its default, and **${resetAllLabel}** restores every default.
 * **${workspaceLabel}**: how many recently opened runbooks quick open lists first. **${resetLabel}** wipes every tab, runbook, variable and preference from this browser. It cannot be undone, so the app always asks you to confirm first.`,
     },

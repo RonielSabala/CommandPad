@@ -159,6 +159,13 @@ export const QuickOpenRecents = {
   DEFAULT: 5,
 } as const;
 
+export const PinnedHeadingCount = {
+  MIN: 0,
+  MAX: 2,
+  STEP: 1,
+  DEFAULT: 2,
+} as const;
+
 // Tabs, runbooks and the library
 
 export const DEFAULT_TAB_LABEL = "Untitled";
@@ -207,6 +214,23 @@ export const DuplicateNameConfig = {
 } as const;
 
 // Blocks
+
+export const OutlineLevel = {
+  HEADING: 1,
+  SUBHEADING: 2,
+} as const;
+
+export const PinnedSectionConfig = {
+  UNBOUNDED_MARGIN: "1000000px",
+  DEPTH_PROPERTY: "--section-depth",
+  COUNT_PROPERTY: "--pinned-sections",
+  SLOT_PROPERTY: "--pinned-slot",
+} as const;
+
+export const NoteListConfig = {
+  /** How many digits an ordered list's widest number has. */
+  DIGITS_PROPERTY: "--note-list-digits",
+} as const;
 
 export const ImageBlockConfig = {
   MAX_BYTES: 5 * 1024 * 1024,

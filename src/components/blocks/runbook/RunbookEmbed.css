@@ -25,6 +25,10 @@ body.read-mode .runbook-embed-header {
   --block-row-gutter: 0px;
 }
 
+.runbook-embed-blocks > .image-view {
+  scroll-margin-top: calc(var(--sticky-inset-top) + var(--view-inset-top, 0px));
+}
+
 .runbook-embed {
   display: flex;
   flex-direction: column;

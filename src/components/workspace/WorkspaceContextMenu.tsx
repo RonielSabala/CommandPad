@@ -1,19 +1,54 @@
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import { PanelSide } from "@/common/enums";
+import { PanelSide, RunbookView } from "@/common/enums";
 import {
   ContextMenu,
   ContextMenuItem,
   ContextMenuSeparator,
   type ContextMenuAnchor,
 } from "@/components/common/contextMenu/ContextMenu";
+import { FoldMenuItem } from "@/components/common/contextMenu/FoldMenuItem";
 import { CopyIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
-import { getActiveTab, useStore, useStoreActions } from "@/store/store";
+import {
+  foldsAllSections,
+  getActiveTab,
+  getRunbookView,
+  useStore,
+  useStoreActions,
+} from "@/store/store";
 import { Spellcheck } from "react-bootstrap-icons";
 
 interface Props {
   anchor: ContextMenuAnchor;
   onClose: () => void;
+}
+
+/** Folds or unfolds the headings. */
+function SectionsToggleItem() {
+  const t = useTranslation();
+  const { toggleAllSectionsFolded } = useStoreActions();
+
+  const folds = useStore(foldsAllSections);
+  const inVariables = useStore(
+    (state) => getRunbookView(state) === RunbookView.VARIABLES,
+  );
+
+  return (
+    <FoldMenuItem
+      folds={folds}
+      collapseLabel={
+        inVariables
+          ? t.contextMenu.collapseSections
+          : t.contextMenu.collapseHeadings
+      }
+      expandLabel={
+        inVariables
+          ? t.contextMenu.expandSections
+          : t.contextMenu.expandHeadings
+      }
+      onSelect={toggleAllSectionsFolded}
+    />
+  );
 }
 
 export function WorkspaceContextMenu({ anchor, onClose }: Props) {
@@ -40,6 +75,8 @@ export function WorkspaceContextMenu({ anchor, onClose }: Props) {
       >
         {t.contextMenu.copyMarkdown}
       </ContextMenuItem>
+
+      <SectionsToggleItem />
 
       <ContextMenuSeparator />
 

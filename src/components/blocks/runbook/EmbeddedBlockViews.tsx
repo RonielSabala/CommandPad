@@ -8,7 +8,7 @@ import type {
 } from "@/common/types";
 import { useClampSurfaceStyle } from "@/hooks/useClampSurface";
 import { useTranslation } from "@/i18n";
-import { useStoreActions } from "@/store/store";
+import { useStoreActions, type EmbeddedImageSlide } from "@/store/store";
 import type { VariableMap } from "@/utils/resolution";
 import { classNames } from "@/utils/string";
 import { useRef } from "react";
@@ -17,6 +17,7 @@ import { CommandPreview } from "../command/CommandPreview";
 import { DividerLine } from "../divider/DividerBlock";
 import { ImageEmpty } from "../image/ImageEmpty";
 import { ImageView } from "../image/ImageView";
+import { NoteLine, type HeadingFold } from "../note/NoteLine";
 import { NotePreview } from "../note/NotePreview";
 
 export interface EmbeddedBlockProps<T extends Block = Block> {
@@ -26,7 +27,8 @@ export interface EmbeddedBlockProps<T extends Block = Block> {
   scopeId: string;
   /** The source keys of the embeds this one sits in, outermost first. */
   trail: readonly string[];
-  images: ImageBlock[];
+  images: EmbeddedImageSlide[];
+  fold?: HeadingFold;
 }
 
 export function EmbeddedCommand({
@@ -55,17 +57,19 @@ export function EmbeddedCommand({
   );
 }
 
-export function EmbeddedNote({ block }: EmbeddedBlockProps<NoteBlock>) {
+export function EmbeddedNote({ block, fold }: EmbeddedBlockProps<NoteBlock>) {
   const t = useTranslation();
   const style = block.style ?? NoteStyle.BODY;
 
   return (
-    <NotePreview
-      text={block.text}
-      placeholder={t.note.stylePlaceholder[style]}
-      styleClass={`style-${style}`}
-      standalone
-    />
+    <NoteLine fold={fold}>
+      <NotePreview
+        text={block.text}
+        placeholder={t.note.stylePlaceholder[style]}
+        className={`style-${style}`}
+        standalone
+      />
+    </NoteLine>
   );
 }
 
@@ -83,6 +87,7 @@ export function EmbeddedImage({
     <ImageView
       src={block.src}
       alt={block.alt}
+      embeddedId={scopeId}
       onExpand={() => openImageViewer(scopeId, images)}
     />
   );

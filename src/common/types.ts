@@ -37,6 +37,7 @@ export interface NoteBlock {
   type: typeof BlockType.NOTE;
   text: string;
   style?: NoteStyle;
+  collapsed?: boolean;
 }
 
 export interface ImageBlock {
@@ -96,6 +97,18 @@ export interface VariableSection {
   name: string;
   start: number;
   collapsed?: boolean;
+}
+
+/** Where a section's name pins over its rows. */
+export interface PinnedPlace {
+  /** How many names are pinned above it. */
+  slot: number;
+  start: number;
+  end: number;
+  /** The section at `start`. */
+  startId: string;
+  /** Whether a section comes right after it. */
+  meetsSection: boolean;
 }
 
 // Runbook content
@@ -236,7 +249,15 @@ export interface NoteList {
   items: NoteListItem[];
 }
 
+export interface NoteListMarker {
+  start: number;
+  indent: string;
+  symbol: string;
+  gap: string;
+}
+
 export interface NoteListItem {
+  marker: NoteListMarker;
   segments: NoteSegment[];
   lists: NoteList[];
 }

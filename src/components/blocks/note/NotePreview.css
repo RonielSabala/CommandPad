@@ -3,7 +3,7 @@
 .note-auto-width::after {
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  line-height: 1.65;
+  line-height: var(--note-line-height);
   tab-size: var(--tab-size);
   padding: var(--space-2) 0;
 }
@@ -50,7 +50,12 @@
   user-select: none;
 }
 
-.note-preview::after {
+/* A space after the last line. */
+.note-preview::after,
+.note-preview
+  > .note-list:last-child
+  li
+  > div:last-child:not(.note-list :not(:last-child) *)::after {
   content: " ";
 }
 
@@ -58,11 +63,11 @@
   content: none;
 }
 
-.note-preview > :is(.note-list, .note-table):first-child {
+.note-preview > .note-table:first-child {
   margin-top: 0;
 }
 
-.note-preview > :is(.note-list, .note-table):last-child {
+.note-preview > .note-table:last-child {
   margin-bottom: 0;
 }
 

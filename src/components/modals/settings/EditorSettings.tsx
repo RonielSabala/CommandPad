@@ -1,4 +1,8 @@
-import { SettingDefault, VariableSplit } from "@/common/config";
+import {
+  PinnedHeadingCount,
+  SettingDefault,
+  VariableSplit,
+} from "@/common/config";
 import {
   ClampLines,
   DEFAULT_COMMAND_LANGUAGE,
@@ -24,15 +28,18 @@ function keyPercentOf(ratio: number): number {
 
 export function EditorSettings() {
   const t = useTranslation();
+
   const commandLanguage = useStore((state) => state.defaultCommandLanguage);
   const variableLanguage = useStore((state) => state.defaultVariableLanguage);
   const keyRatio = useStore((state) => state.variableKeyRatio);
   const tabWidth = useStore((state) => state.tabWidth);
   const promptEnabled = useStore((state) => state.commandPromptEnabled);
   const clampMaxLines = useStore((state) => state.clampMaxLines);
+  const maxPinnedHeadings = useStore((state) => state.maxPinnedHeadings);
   const spellcheckEnabled = useStore((state) => state.spellcheckEnabled);
   const minimapEnabled = useStore((state) => state.minimapEnabled);
   const minimapPosition = useStore((state) => state.minimapPosition);
+
   const {
     setDefaultCommandLanguage: setCommandLanguage,
     setDefaultVariableLanguage: setVariableLanguage,
@@ -40,6 +47,7 @@ export function EditorSettings() {
     setTabWidth,
     toggleCommandPrompt: togglePrompt,
     setClampMaxLines,
+    setMaxPinnedHeadings,
     toggleSpellcheck,
     toggleMinimap,
     setMinimapPosition,
@@ -48,6 +56,7 @@ export function EditorSettings() {
   const {
     tabWidth: tabWidthText,
     clampLines,
+    pinnedHeadings,
     variableSplit,
     minimapSide,
   } = t.settings;
@@ -124,6 +133,22 @@ export function EditorSettings() {
           step={ClampLines.STEP}
           valueText={clampLines.value(clampMaxLines)}
           onChange={setClampMaxLines}
+        />
+      </SettingItem>
+
+      <SettingItem
+        title={pinnedHeadings.title}
+        description={pinnedHeadings.description}
+      >
+        <SettingRange
+          label={pinnedHeadings.title}
+          value={maxPinnedHeadings}
+          defaultValue={PinnedHeadingCount.DEFAULT}
+          min={PinnedHeadingCount.MIN}
+          max={PinnedHeadingCount.MAX}
+          step={PinnedHeadingCount.STEP}
+          valueText={pinnedHeadings.value(maxPinnedHeadings)}
+          onChange={setMaxPinnedHeadings}
         />
       </SettingItem>
 

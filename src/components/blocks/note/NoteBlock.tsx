@@ -16,13 +16,15 @@ const NOTE_STYLES: NoteStyle[] = [
 
 interface Props {
   block: NoteBlockData;
+  sectionSize?: number;
 }
 
-export function NoteBlock({ block }: Props) {
+export function NoteBlock({ block, sectionSize }: Props) {
   const t = useTranslation();
   const blockId = block.id;
 
-  const { updateBlock, consumeBlockFocus } = useStoreActions();
+  const { updateBlock, consumeBlockFocus, toggleHeadingFolded } =
+    useStoreActions();
   const pendingFocus = useStore(
     (state) => state.pendingFocusBlockId === blockId,
   );
@@ -42,13 +44,30 @@ export function NoteBlock({ block }: Props) {
       className={`note-block ${CssClass.BLOCK_SURFACE}`}
       focusRequested={pendingFocus}
       onFocusHandled={consumeBlockFocus}
+      fold={
+        sectionSize
+          ? {
+              size: sectionSize,
+              folded: block.collapsed === true,
+              onToggle: () => toggleHeadingFolded(blockId),
+            }
+          : undefined
+      }
       header={
         <div className={`note-style-row ${CssClass.SELECT_KEY_HIDDEN}`}>
           {NOTE_STYLES.map((style) => (
             <button
               key={style}
               className={`note-style-btn${blockStyle === style ? ` ${CssClass.ACTIVE}` : ""}`}
-              onClick={() => updateBlock(blockId, BlockType.NOTE, { style })}
+              onClick={() =>
+                updateBlock(
+                  blockId,
+                  BlockType.NOTE,
+                  style === NoteStyle.BODY
+                    ? { style, collapsed: undefined }
+                    : { style },
+                )
+              }
             >
               {t.note.styleLabel[style]}
             </button>

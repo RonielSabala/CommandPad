@@ -1,5 +1,7 @@
 #runbook-variables {
-  --sticky-scrollbar-inset: calc(var(--space-20) * -1);
+  --view-gutter: var(--space-20);
+  --view-inset-top: var(--space-8);
+  --sticky-scrollbar-inset: calc(var(--view-gutter) * -1);
 
   flex: 1;
   min-width: 0;
@@ -7,7 +9,15 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: var(--space-8) var(--space-20) var(--space-20);
+  padding: var(--view-inset-top) var(--view-gutter) var(--space-20);
+}
+
+.variables-list.pins-sections > .variable-section {
+  scroll-margin-top: calc(var(--pinned-section-height) + var(--sticky-inset));
+}
+
+.pinned-section > .variable-section-header {
+  border-color: transparent;
 }
 
 /* Off-screen editors skip rendering, once Monaco has laid out at full size. */

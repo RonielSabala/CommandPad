@@ -1,4 +1,5 @@
 import { RunbookView } from "@/common/enums";
+import { revealBlocks } from "@/utils/blockOutline";
 import { withSetMember } from "@/utils/collections";
 import { getVariableKey } from "@/utils/resolution";
 import { revealVariables } from "@/utils/variableSections";
@@ -32,8 +33,31 @@ type InteractionActions = Pick<
   | "clearUserInteraction"
 >;
 
+/** Unfolds the sections of the active tab hiding a block. */
+function unfoldAround(
+  state: StoreState,
+  blockId: string,
+): Partial<StoreState> | null {
+  const blocks = getActiveTab(state)?.blocks;
+  const revealed = blocks && revealBlocks(blocks, [blockId]);
+
+  return revealed && revealed !== blocks
+    ? withActiveTab(state, (tab) => ({ ...tab, blocks: revealed }))
+    : null;
+}
+
 export function createInteractionSlice(kit: StoreKit): InteractionActions {
   const { set, get, saveTabs } = kit;
+
+  /** Sets `patch`, unfolding the sections that hide the block it points at. */
+  function setShowing(blockId: string, patch: Partial<StoreState>) {
+    const unfold = unfoldAround(get(), blockId);
+    set({ ...unfold, ...patch });
+
+    if (unfold) {
+      get().saveState();
+    }
+  }
 
   return {
     revealBlock: (tabId, blockId, tone) => {
@@ -44,7 +68,10 @@ export function createInteractionSlice(kit: StoreKit): InteractionActions {
         get().toggleRunbookView(view);
       }
 
-      set({ pendingRevealBlockId: blockId, blockRevealTone: tone });
+      setShowing(blockId, {
+        pendingRevealBlockId: blockId,
+        blockRevealTone: tone,
+      });
     },
 
     finishBlockReveal: () =>
@@ -129,8 +156,24 @@ export function createInteractionSlice(kit: StoreKit): InteractionActions {
         };
       }),
 
-    openImageViewer: (blockId, slides) =>
-      set({ imageViewerBlockId: blockId, imageViewerSlides: slides ?? null }),
+    openImageViewer: (blockId, slides) => {
+      if (!slides) {
+        setShowing(blockId, {
+          imageViewerBlockId: blockId,
+          imageViewerSlides: null,
+        });
+
+        return;
+      }
+
+      set({ imageViewerBlockId: blockId, imageViewerSlides: slides });
+
+      slides
+        .find((slide) => slide.id === blockId)
+        ?.hiddenBy.forEach((foldKey) =>
+          get().setEmbeddedSectionFolded(foldKey, false),
+        );
+    },
 
     closeImageViewer: () =>
       set({ imageViewerBlockId: null, imageViewerSlides: null }),

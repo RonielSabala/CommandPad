@@ -28,33 +28,6 @@ body.select-key-held:not(.read-mode)
 
 /* Section actions */
 
-.variable-section-toggle,
-.variable-section-count {
-  flex-shrink: 0;
+.variable-section-fold {
   margin-top: var(--space-2);
-}
-
-.variable-section-chevron {
-  transition: transform var(--transition-base);
-}
-
-.variable-section-header.collapsed .variable-section-chevron {
-  transform: rotate(-90deg);
-}
-
-/* Variable count */
-
-.variable-section-count {
-  padding: var(--space-2) var(--space-3);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  white-space: nowrap;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-}
-
-.variable-section-count:hover {
-  color: var(--color-text-secondary);
 }

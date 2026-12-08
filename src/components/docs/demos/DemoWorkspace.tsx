@@ -21,6 +21,7 @@ import {
   StoreProvider,
   useStore,
   useStoreApi,
+  type StoreState,
 } from "@/store/store";
 import { libraryRowKey, libraryRows } from "@/utils/libraryTree";
 import { isVariableUnused } from "@/utils/resolution";
@@ -32,6 +33,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 import {
   buildDemoSeed,
@@ -43,6 +45,19 @@ import "./DemoWorkspace.css";
 import { DocsDemo } from "./DocsDemo";
 
 const EMPTY_CONTENT: DemoContent[] = [];
+
+/** The user's settings a demo follows. */
+const getDemoSettings = (state: StoreState) => ({
+  theme: getAppliedTheme(state),
+  spellcheckEnabled: state.spellcheckEnabled,
+  commandPromptEnabled: state.commandPromptEnabled,
+  clampMaxLines: state.clampMaxLines,
+  defaultCommandLanguage: state.defaultCommandLanguage,
+  defaultVariableLanguage: state.defaultVariableLanguage,
+  minimapEnabled: state.minimapEnabled,
+  minimapPosition: state.minimapPosition,
+  maxPinnedHeadings: state.maxPinnedHeadings,
+});
 
 interface DemoWorkspaceProps {
   tabs?: DemoContent[];
@@ -64,7 +79,7 @@ export function DemoWorkspace({
   children,
 }: DemoWorkspaceProps) {
   const language = useLanguage();
-  const theme = useStore(getAppliedTheme);
+  const settings = useStore(useShallow(getDemoSettings));
 
   const buildDemo = (
     previous?: DemoSeed,
@@ -76,7 +91,7 @@ export function DemoWorkspace({
       contentSeed: seed.contentSeed,
     });
 
-    store.setState({ ...seed.state, theme });
+    store.setState({ ...seed.state, ...settings });
     return { store, seed, language, signature };
   };
 
@@ -100,8 +115,8 @@ export function DemoWorkspace({
   }
 
   useLayoutEffect(() => {
-    store.setState({ theme, language });
-  }, [store, theme, language]);
+    store.setState({ ...settings, language });
+  }, [store, settings, language]);
 
   return (
     <StoreProvider value={store}>

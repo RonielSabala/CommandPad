@@ -142,6 +142,10 @@ export interface CloudConflict {
 
 // --- The store ---
 
+export interface EmbeddedImageSlide extends ImageBlock {
+  hiddenBy: string[];
+}
+
 export interface StoreState {
   // === State ===
 
@@ -164,6 +168,7 @@ export interface StoreState {
   variableKeyRatio: number;
   minimapEnabled: boolean;
   minimapPosition: PanelSide;
+  maxPinnedHeadings: number;
   quickOpenRecents: number;
   runbookSectionCollapsed: boolean;
   variablesSectionCollapsed: boolean;
@@ -202,7 +207,7 @@ export interface StoreState {
   pendingFocusVariableId: string | null;
   pendingFocusSectionId: string | null;
   imageViewerBlockId: string | null;
-  imageViewerSlides: ImageBlock[] | null;
+  imageViewerSlides: EmbeddedImageSlide[] | null;
 
   // Modals / dialogs
   exportModalOpen: boolean;
@@ -279,6 +284,7 @@ export interface StoreState {
   toggleMinimap: () => void;
   setMinimapPosition: (side: PanelSide) => void;
   toggleMinimapPosition: () => void;
+  setMaxPinnedHeadings: (count: number) => void;
   setQuickOpenRecents: (count: number) => void;
   togglePanel: (panelId: PanelId) => void;
   togglePanelSide: (panelId: PanelId) => void;
@@ -416,6 +422,9 @@ export interface StoreState {
     overrides: Record<string, string> | undefined,
   ) => void;
   toggleAllBlocksFolded: () => void;
+  toggleHeadingFolded: (blockId: string) => void;
+  toggleSubheadingsFolded: (blockId: string) => void;
+  toggleAllSectionsFolded: () => void;
   toggleCollapseAll: () => void;
   reorderBlocks: (sourceId: string, targetId: string) => void;
   copyBlocksToTab: (
@@ -441,7 +450,10 @@ export interface StoreState {
   setScrollTop: (tabId: string, view: RunbookView, scrollTop: number) => void;
   clearUserInteraction: () => void;
   toggleClampSurfaceExpanded: (id: string, surface: ClampSurface) => void;
-  openImageViewer: (blockId: string, slides?: ImageBlock[] | null) => void;
+  openImageViewer: (
+    blockId: string,
+    slides?: EmbeddedImageSlide[] | null,
+  ) => void;
   closeImageViewer: () => void;
 
   // Reveals

@@ -26,6 +26,7 @@ export interface BlockViewProps<T extends Block = Block> {
   block: T;
   variableMap: VariableMap;
   secretKeys: ReadonlySet<string>;
+  sectionSize?: number;
 }
 
 export type BlockIcon = ComponentType<{ className?: string }>;

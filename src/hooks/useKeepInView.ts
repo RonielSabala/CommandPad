@@ -1,5 +1,5 @@
 import { ScrollIntoView } from "@/common/constants/dom";
-import { findScrollParent, scrollParentBox } from "@/utils/scrollParent";
+import { findScrollParent, visibleBoxFor } from "@/utils/scrollParent";
 import type { RefObject } from "react";
 import { useCallback, useLayoutEffect, useRef } from "react";
 
@@ -27,7 +27,8 @@ export function useKeepInView(
     }
 
     if (align === ScrollIntoView.BLOCK_START) {
-      const { top } = scrollParentBox(findScrollParent(element));
+      const { top } = visibleBoxFor(element, findScrollParent(element));
+
       if (element.getBoundingClientRect().top >= top) {
         return;
       }

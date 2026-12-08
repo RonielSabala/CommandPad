@@ -1,7 +1,7 @@
 import { MonacoCursorSource, RevealScrollConfig } from "@/common/editorConfig";
 import type { editor, IPosition } from "monaco-editor";
 
-import { findScrollParent, scrollParentBox } from "@/utils/scrollParent";
+import { findScrollParent, visibleBoxFor } from "@/utils/scrollParent";
 
 /** Scrolls the page so `position` shows. */
 function scrollToPosition(
@@ -20,7 +20,7 @@ function scrollToPosition(
   }
 
   const scroller = findScrollParent(node);
-  const { top, bottom } = scrollParentBox(scroller);
+  const { top, bottom } = visibleBoxFor(node, scroller);
 
   const margin = Math.min(
     RevealScrollConfig.MARGIN_PX,

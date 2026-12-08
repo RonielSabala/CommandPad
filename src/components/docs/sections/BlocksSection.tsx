@@ -152,6 +152,42 @@ export function NoteBlockDocs() {
       >
         <BlocksList />
       </DemoWorkspace>
+
+      <Prose
+        text={t.docs.noteBlock.folding(
+          t.note.styleLabel[NoteStyle.HEADING],
+          t.note.styleLabel[NoteStyle.SUBHEADING],
+        )}
+      />
+
+      <DemoWorkspace
+        selectable={false}
+        tabs={[
+          {
+            blocks: [
+              demoNote(t.docs.noteBlock.foldDemoHeading, NoteStyle.HEADING),
+              demoCommand("mkdir backup", true),
+              demoCommand("cp report.txt backup", true),
+              demoNote(
+                t.docs.noteBlock.foldDemoSubheading,
+                NoteStyle.SUBHEADING,
+              ),
+              demoCommand("ls backup", true),
+              demoDivider(),
+              demoNote(t.docs.noteBlock.foldDemoNext, NoteStyle.HEADING),
+              demoCommand("cp backup/report.txt .", true),
+            ],
+          },
+        ]}
+      >
+        <BlocksList />
+      </DemoWorkspace>
+
+      <Prose text={t.docs.noteBlock.foldingExtent} />
+      <Prose
+        text={t.docs.noteBlock.foldingSubheadings(t.blocks.collapseSubheadings)}
+      />
+      <Prose text={t.docs.noteBlock.pinnedHeadings} />
     </>
   );
 }
