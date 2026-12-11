@@ -195,11 +195,16 @@ export function VariableSourceTooltip({
     useStoreActions();
 
   // The path, then the links it was worked out along
-  const { choices, pathAt, derived } = useMemo(() => {
+  const { choices, pathAt, innermostAt, derived } = useMemo(() => {
     const choices: string[] = [];
     const pathAt = path.map((link) => linkChoice(link, choices));
 
-    return { choices, pathAt, derived: originTree(derivedFrom, choices) };
+    return {
+      choices,
+      pathAt,
+      innermostAt: Math.max(choices.length - 1, 0),
+      derived: originTree(derivedFrom, choices),
+    };
   }, [path, derivedFrom]);
 
   // The source the actions act on, the innermost the path names by default
@@ -208,14 +213,8 @@ export function VariableSourceTooltip({
     at: number;
   }>();
 
-  const pickedAt =
-    picked?.choices === choices
-      ? picked.at
-      : (pathAt.at(-1) ?? (choices.length > 0 ? 0 : undefined));
-
-  const pickedKey = sourceKey(
-    pickedAt === undefined ? source : choices[pickedAt],
-  );
+  const pickedAt = picked?.choices === choices ? picked.at : innermostAt;
+  const pickedKey = sourceKey(choices[pickedAt] ?? source);
 
   // Pinned while editing
   const [editingId, setEditingId] = useState<string>();

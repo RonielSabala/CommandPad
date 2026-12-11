@@ -40,6 +40,7 @@ import {
   resolveCommandToString,
   resolvedSegmentKeys,
   sourcePath,
+  spanWriter,
   unresolvedSegmentParts,
   type BlankFill,
   type VariableMap,
@@ -136,7 +137,7 @@ function NestedText({
       return <SecretMask key={i} />;
     }
 
-    const source = span.source ?? segment.key;
+    const source = span.source ?? (span.via ? "" : segment.key);
     let occurrence: number | undefined;
 
     if (span.unresolved) {
@@ -180,7 +181,10 @@ function SpanSourceTooltip({
   const reference = anchor.getAttribute(DataAttr.REFERENCE_INDEX);
   const occurrence = anchor.getAttribute(DataAttr.SOURCE_OCCURRENCE);
 
-  const path = useMemo(() => sourcePath(source, via), [source, via]);
+  const path = useMemo(
+    () => sourcePath({ source, via, operations }),
+    [source, via, operations],
+  );
   const resolved = !anchor.classList.contains(UNRESOLVED_SPAN_CLASS);
   const derivedFrom = useMemo(
     () => (derived ? (JSON.parse(derived) as SpanOrigin[]) : undefined),
@@ -391,7 +395,7 @@ export const CommandPreview = memo(function CommandPreview({
   const sourceTipProps = sourceTip.props;
   const sourceProps = useCallback<SourceProps>(
     (source, { operations, via, derivedFrom }, reference, occurrence) =>
-      source || derivedFrom
+      source || derivedFrom || spanWriter({ source, via })
         ? {
             ...tooltip(source, TooltipVariant.CODE),
             ...sourceTipProps,

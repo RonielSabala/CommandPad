@@ -175,7 +175,6 @@ export function QuickOpenModal() {
       className="modal-quick-open"
       closeButton={false}
       onMouseDown={keepSearchFocused}
-      animated={false}
       noBackdrop
     >
       {shown.openings > 0 && (
