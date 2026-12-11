@@ -1,5 +1,5 @@
 import { CssClass } from "@/common/constants/css";
-import { DataAttr, ElementId, ScrollIntoView } from "@/common/constants/dom";
+import { DataAttr, ElementId } from "@/common/constants/dom";
 import {
   PanelSide,
   RunbookView,
@@ -16,6 +16,7 @@ import { Minimap } from "@/components/workspace/minimap/Minimap";
 import { VariablesMirror } from "@/components/workspace/minimap/VariablesMirror";
 import { WorkspaceContextMenu } from "@/components/workspace/WorkspaceContextMenu";
 import { useCompletionSource } from "@/hooks/useCompletionSource";
+import { useFocusedRowScroll } from "@/hooks/useFocusedRowScroll";
 import { useLassoSelection } from "@/hooks/useLassoSelection";
 import { useRowReveal } from "@/hooks/useRowReveal";
 import { useScrollingClass } from "@/hooks/useScrollingClass";
@@ -30,9 +31,8 @@ import {
   useStore,
   useStoreActions,
 } from "@/store/store";
-import { scrollRowIntoView } from "@/utils/dom";
 import { classNames } from "@/utils/string";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 
 import { PinnedVariableSections } from "./PinnedVariableSections";
 import "./RunbookVariables.css";
@@ -108,23 +108,8 @@ const VariablesList = memo(function VariablesList({
     finishVariableReveal,
   );
 
-  useEffect(() => {
-    scrollRowIntoView(
-      listRef.current,
-      DataAttr.VARIABLE_ID,
-      pendingFocusVariableId,
-      ScrollIntoView.BLOCK_CENTER,
-    );
-  }, [pendingFocusVariableId]);
-
-  useEffect(() => {
-    scrollRowIntoView(
-      listRef.current,
-      DataAttr.VARIABLE_ID,
-      pendingFocusSectionId,
-      ScrollIntoView.BLOCK_CENTER,
-    );
-  }, [pendingFocusSectionId]);
+  useFocusedRowScroll(listRef, DataAttr.VARIABLE_ID, pendingFocusVariableId);
+  useFocusedRowScroll(listRef, DataAttr.VARIABLE_ID, pendingFocusSectionId);
 
   const usedKeys = useUsedVariableKeys(blocks, variables);
   const completions = useCompletionSource(variables, usedKeys);

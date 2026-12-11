@@ -106,6 +106,18 @@ export function afterNextPaint(callback: () => void): () => void {
   };
 }
 
+/**
+ * Run `callback` once a view or tab switch has restored its saved scroll
+ * position.
+ */
+export function afterScrollRestore(callback: () => void): () => void {
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(callback);
+  });
+
+  return () => cancelAnimationFrame(frame);
+}
+
 /** Run `callback` once `element` has stopped moving on screen */
 export function whenElementSettles(
   element: HTMLElement,
