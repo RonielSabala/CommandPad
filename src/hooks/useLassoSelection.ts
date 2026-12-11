@@ -15,6 +15,7 @@ const KEEP_SELECTION_SELECTOR = classSelector(
   CssClass.ITEM_CONTROL,
   CssClass.CONTEXT_MENU,
   CssClass.MENU_BAR,
+  CssClass.MINIMAP,
 );
 
 export function useLassoSelection(

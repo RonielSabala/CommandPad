@@ -157,6 +157,7 @@ export const CssClass = {
   LIBRARY_RUNBOOK_BADGE: "library-runbook-badge",
 
   // Minimap
+  MINIMAP: "minimap",
   MINIMAP_ON: "minimap-on",
   MINIMAP_LEFT: "minimap-left",
   MINIMAP_HOST: "minimap-host",
