@@ -2,9 +2,9 @@ import { PinnedSectionConfig } from "@/common/config";
 import { ScrollIntoView } from "@/common/constants/dom";
 import type { PinnedPlace } from "@/common/types";
 import { NotePreview } from "@/components/blocks/note/NotePreview";
-import { toPx } from "@/utils/dom";
+import { beforeFirstPaint, toPx } from "@/utils/dom";
 import { noteToPlainText } from "@/utils/markdown";
-import { findScrollContainer } from "@/utils/scrollParent";
+import { findScrollContainer, scrollParentBox } from "@/utils/scrollParent";
 import { classNames, classSelector } from "@/utils/string";
 import {
   useEffect,
@@ -73,26 +73,40 @@ export function PinnedSection({
     }
 
     const top = slot * pin.offsetHeight + (startId === id ? line.offsetTop : 0);
+    const root = findScrollContainer(pin);
     const { UNBOUNDED_MARGIN: far } = PinnedSectionConfig;
+
+    const setPinned = (pinned: boolean) =>
+      pin.classList.toggle("is-pinned", pinned);
 
     const observer = new IntersectionObserver(
       (entries) => {
         const { boundingClientRect, rootBounds } = entries[entries.length - 1];
 
-        pin.classList.toggle(
-          "is-pinned",
-          rootBounds !== null && boundingClientRect.top < rootBounds.top,
-        );
+        if (rootBounds && boundingClientRect.height > 0) {
+          setPinned(boundingClientRect.top < rootBounds.top);
+        }
       },
       {
-        root: findScrollContainer(pin),
+        root,
         rootMargin: `${toPx(-top)} ${far} ${far}`,
         threshold: 1,
       },
     );
 
     observer.observe(startLine);
-    return () => observer.disconnect();
+
+    const cancelMeasure = beforeFirstPaint(pin, () => {
+      const pinned =
+        startLine.getBoundingClientRect().top < scrollParentBox(root).top + top;
+
+      return () => setPinned(pinned);
+    });
+
+    return () => {
+      observer.disconnect();
+      cancelMeasure();
+    };
   }, [id, startId, slot, rowAttr, lineClass]);
 
   const fold = () => {

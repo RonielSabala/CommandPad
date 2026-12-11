@@ -118,6 +118,43 @@ export function afterScrollRestore(callback: () => void): () => void {
   return () => cancelAnimationFrame(frame);
 }
 
+type LayoutMeasure = () => () => void;
+
+const layoutMeasures = new Map<Element, LayoutMeasure>();
+let layoutObserver: ResizeObserver | undefined;
+
+/** One observer for every element. */
+function getLayoutObserver(): ResizeObserver {
+  return (layoutObserver ??= new ResizeObserver((entries, observer) => {
+    const writes = entries.map(({ target }) => {
+      const measure = layoutMeasures.get(target);
+      layoutMeasures.delete(target);
+      observer.unobserve(target);
+
+      return measure?.();
+    });
+
+    writes.forEach((write) => write?.());
+  }));
+}
+
+/**
+ * Run `measure` once, right before the first frame `element` shows in
+ * paints.
+ */
+export function beforeFirstPaint(
+  element: Element,
+  measure: LayoutMeasure,
+): () => void {
+  layoutMeasures.set(element, measure);
+  getLayoutObserver().observe(element);
+
+  return () => {
+    layoutMeasures.delete(element);
+    layoutObserver?.unobserve(element);
+  };
+}
+
 /** Run `callback` once `element` has stopped moving on screen */
 export function whenElementSettles(
   element: HTMLElement,
