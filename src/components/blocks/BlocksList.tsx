@@ -3,6 +3,7 @@ import { CssClass } from "@/common/constants/css";
 import { DataAttr, ElementId, ScrollIntoView } from "@/common/constants/dom";
 import { useScopedTab } from "@/components/tabs/tabScope";
 import { useCompletionSource } from "@/hooks/useCompletionSource";
+import { useFocusedRowScroll } from "@/hooks/useFocusedRowScroll";
 import { useRowReveal } from "@/hooks/useRowReveal";
 import { useUsedVariableKeys } from "@/hooks/useUsedVariableKeys";
 import {
@@ -43,14 +44,7 @@ export const BlocksList = memo(function BlocksList({
   const usedKeys = useUsedVariableKeys(blocks, variables);
   const completions = useCompletionSource(variables, usedKeys);
 
-  useEffect(() => {
-    scrollRowIntoView(
-      listRef.current,
-      DataAttr.BLOCK_ID,
-      pendingFocusBlockId,
-      ScrollIntoView.BLOCK_CENTER,
-    );
-  }, [pendingFocusBlockId]);
+  useFocusedRowScroll(listRef, DataAttr.BLOCK_ID, pendingFocusBlockId);
 
   useEffect(() => {
     scrollRowIntoView(

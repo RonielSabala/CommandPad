@@ -17,6 +17,7 @@ import {
   chainVia,
   flatSpans,
   hasUnresolvedSpans,
+  isTraced,
   literalGroupSpans,
   mergeSpans,
   nestSpans,
@@ -141,7 +142,7 @@ function carriedSpans(
 
   return mergeSpans(
     sliceSpans(carried, start, start + text.length).flatMap((span) => {
-      if (span.depth > 0 && span.source) {
+      if (span.depth > 0 && isTraced(span)) {
         return [span];
       }
 

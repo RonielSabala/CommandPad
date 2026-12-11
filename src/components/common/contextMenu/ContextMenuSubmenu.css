@@ -21,3 +21,8 @@
   top: auto;
   bottom: calc(var(--space-4) * -1);
 }
+
+.context-menu-submenu-arrow {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}

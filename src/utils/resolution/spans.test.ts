@@ -471,14 +471,17 @@ describe("source paths", () => {
     FOLDER: "~/{;name}",
     LOUD_FOLDER: "~/{;name|uppercase}",
     FULL: "{LOUD_FOLDER;name={HALF}}/src",
+    SUM: "n {|calc(1 + 1)}",
+    BAD: "n {|unk}",
+    PICK: "{|IF(true;plain)}",
+    HOLD_SUM: "{SUM}",
+    HOLD_BAD: "{BAD}",
+    HOLD_PICK: "{PICK}",
   });
 
   /** Each span's text and path. */
   function paths(command: string): [string, string[]][] {
-    return allSpans(book, command).map((span) => [
-      span.text,
-      sourcePath(span.source ?? "", span.via),
-    ]);
+    return allSpans(book, command).map((span) => [span.text, sourcePath(span)]);
   }
 
   it("names every variable a span came through", () => {
@@ -498,6 +501,25 @@ describe("source paths", () => {
 
   it("names a variable that an operation read inside another", () => {
     expect(paths("{LOUD}")).toEqual([["API", ["LOUD", "NAME"]]]);
+  });
+
+  it("leads to an unnamed reference through the key that holds it", () => {
+    expect(paths("{HOLD_SUM}")).toEqual([
+      ["n ", ["HOLD_SUM", "SUM"]],
+      ["2", ["HOLD_SUM", "SUM", ""]],
+    ]);
+    expect(paths("{FOLDER;name={|calc(1 + 1)}}")[1]).toEqual([
+      "2",
+      ["FOLDER;name", ""],
+    ]);
+  });
+
+  it("ends at the key that holds an unnamed reference with no operations to show", () => {
+    expect(paths("{HOLD_BAD}")).toEqual([
+      ["n ", ["HOLD_BAD", "BAD"]],
+      ["{|unk}", ["HOLD_BAD", "BAD"]],
+    ]);
+    expect(paths("{HOLD_PICK}")).toEqual([["plain", ["HOLD_PICK", "PICK"]]]);
   });
 
   it("names a blank once, under its own key", () => {
@@ -692,16 +714,55 @@ describe("derived from", () => {
 
   it("names the reference and its IF a branch's text came through", () => {
     const [span] = allSpans(book, "{PROJECT|IF(true;{REGION};x)}");
-    expect(sourcePath(span.source ?? "", span.via)).toEqual([
-      "PROJECT|IF(true;{REGION};x)",
-      "REGION",
-    ]);
+    expect(sourcePath(span)).toEqual(["PROJECT|IF(true;{REGION};x)", "REGION"]);
 
     const [unnamed] = allSpans(book, "{|IF(true;{REGION};x)}");
-    expect(sourcePath(unnamed.source ?? "", unnamed.via)).toEqual([
-      "|IF(true;{REGION};x)",
-      "REGION",
-    ]);
+    expect(sourcePath(unnamed)).toEqual(["|IF(true;{REGION};x)", "REGION"]);
+  });
+
+  it("keeps an unnamed reference a blank carried into an argument", () => {
+    const carried = runbook({
+      NAME: "abc",
+      SWAP: "{NAME|replace(a;{;x})}",
+    });
+
+    for (const command of [
+      "{NAME|replace(a;{|calc(1 + 1)})}",
+      "{SWAP;x={|calc(1 + 1)}}",
+    ]) {
+      const [span] = allSpans(carried, command);
+      expect(span.derivedFrom).toEqual([
+        { path: keyChain("NAME|replace", ""), operations: "|calc(1 + 1)" },
+      ]);
+    }
+  });
+
+  it("leaves out an unnamed reference with nothing to name", () => {
+    const literal = runbook({ PICK: "{|IF(true;plain)}" });
+    const [span] = allSpans(literal, "{PICK|uppercase}");
+
+    expect(span.derivedFrom).toBeUndefined();
+  });
+
+  it("masks what an unnamed reference wrote inside a secret", () => {
+    const secrets = runbook({
+      PIN: "{|calc(6 * 7)}",
+      PASS: "{|IF(true;hunter2)}",
+      URL: "{PIN}{PASS}",
+      HOST: "abc",
+      SWAP: "{HOST|replace(a;{;x})}",
+    });
+    const keys = new Set(["PIN", "PASS"]);
+
+    for (const command of [
+      "{URL}",
+      "{URL|uppercase}",
+      "{SWAP;x={PIN}}",
+      "{SWAP;x={PASS}}",
+    ]) {
+      const shown = maskSpans(allSpans(secrets, command), keys);
+      expect(shown.every((span) => span === null)).toBe(true);
+    }
   });
 
   it("masks what anything at any depth derived from a secret", () => {

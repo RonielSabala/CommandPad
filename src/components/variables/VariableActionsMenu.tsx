@@ -178,7 +178,7 @@ export function VariableActionsMenu({ variable, className, sectioned }: Props) {
           {sectioned && (
             <ContextMenuItem
               icon={<Collection className={CssClass.ICON_MD} />}
-              onSelect={() => addVariableSection(variableId)}
+              onSelect={() => void addVariableSection(variableId)}
             >
               {t.variables.moveToNewSection(count)}
             </ContextMenuItem>

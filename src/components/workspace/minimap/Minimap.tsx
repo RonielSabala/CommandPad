@@ -1,4 +1,5 @@
 import { MinimapConfig } from "@/common/config";
+import { CssClass } from "@/common/constants/css";
 import { EventType, MouseButton, PASSIVE } from "@/common/constants/events";
 import { CodeRendering } from "@/common/enums";
 import { CodeRenderingProvider } from "@/components/common/codeEditor/codeRendering";
@@ -252,7 +253,7 @@ export function Minimap({ scrollRef, listId, mirror: Mirror }: Props) {
 
   return (
     <div
-      className="minimap"
+      className={CssClass.MINIMAP}
       ref={hostRef}
       aria-hidden={true}
       onPointerDown={onPointerDown}

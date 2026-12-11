@@ -32,6 +32,7 @@ import {
   getActiveTab,
   getRunbookView,
   selectedOptionOnly,
+  sidebarShowsVariables,
   sortedOptions,
   targetVariableIds,
 } from "@/store/selectors";
@@ -111,6 +112,10 @@ export function createVariablesSlice(
 
       if (state.tabs.length === 0) {
         await get().createNewTab();
+      }
+
+      if (!sidebarShowsVariables(get())) {
+        get().showRunbookView(RunbookView.VARIABLES);
       }
 
       const newVariable = createVariable(state, kind);

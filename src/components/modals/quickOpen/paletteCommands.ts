@@ -1,101 +1,31 @@
 import { QuickOpenConfig } from "@/common/config";
-import {
-  AppMode,
-  PaletteCommand,
-  PanelId,
-  QueryMatch,
-  RunbookView,
-} from "@/common/enums";
+import { PaletteCommand, QueryMatch } from "@/common/enums";
 import { KeyBinding } from "@/common/keybindings";
+import { canRunWorkspaceAction } from "@/components/workspace/workspaceActions";
 import type { Messages } from "@/i18n/types";
 import type { StoreState } from "@/store/store";
 import { queryMatch } from "@/utils/string";
 
-interface PaletteCommandDefinition {
-  binding: KeyBinding;
-  /** Whether read mode hides it. */
-  edits?: boolean;
-  isAvailable?: (state: StoreState) => boolean;
-  run: (state: StoreState) => void;
-}
-
-const hasTab = (state: StoreState) => state.tabs.length > 0;
-
-export const PALETTE_COMMANDS: Record<
-  PaletteCommand,
-  PaletteCommandDefinition
-> = {
-  [PaletteCommand.NEW_RUNBOOK]: {
-    binding: KeyBinding.NEW_TAB,
-    edits: true,
-    run: (state) => void state.createNewTab(),
-  },
-  [PaletteCommand.NEW_FOLDER]: {
-    binding: KeyBinding.NEW_FOLDER,
-    edits: true,
-    run: (state) => state.createLibraryFolder(null),
-  },
-  [PaletteCommand.IMPORT_RUNBOOKS]: {
-    binding: KeyBinding.IMPORT_RUNBOOK,
-    edits: true,
-    run: (state) => state.beginImport(),
-  },
-  [PaletteCommand.PASTE_RUNBOOK]: {
-    binding: KeyBinding.PASTE_RUNBOOK,
-    edits: true,
-    run: (state) => state.openPasteRunbookModal(),
-  },
-  [PaletteCommand.TOGGLE_MODE]: {
-    binding: KeyBinding.TOGGLE_MODE,
-    run: (state) => state.toggleAppMode(),
-  },
-  [PaletteCommand.TOGGLE_FOLDING]: {
-    binding: KeyBinding.TOGGLE_EDITORS,
-    isAvailable: hasTab,
-    run: (state) => state.toggleCollapseAll(),
-  },
-  [PaletteCommand.TOGGLE_VARIABLES_VIEW]: {
-    binding: KeyBinding.TOGGLE_VARIABLES_VIEW,
-    isAvailable: hasTab,
-    run: (state) => state.toggleRunbookView(RunbookView.VARIABLES),
-  },
-  [PaletteCommand.TOGGLE_SOURCE_VIEW]: {
-    binding: KeyBinding.TOGGLE_SOURCE_VIEW,
-    isAvailable: hasTab,
-    run: (state) => state.toggleRunbookView(RunbookView.SOURCE),
-  },
-  [PaletteCommand.TOGGLE_SIDEBAR]: {
-    binding: KeyBinding.TOGGLE_SIDEBAR,
-    run: (state) => state.togglePanel(PanelId.SIDEBAR),
-  },
-  [PaletteCommand.MOVE_SIDEBAR]: {
-    binding: KeyBinding.MOVE_SIDEBAR,
-    run: (state) => state.togglePanelSide(PanelId.SIDEBAR),
-  },
-  [PaletteCommand.TOGGLE_THEME]: {
-    binding: KeyBinding.TOGGLE_THEME,
-    run: (state) => state.toggleTheme(),
-  },
-  [PaletteCommand.TOGGLE_MINIMAP]: {
-    binding: KeyBinding.TOGGLE_MINIMAP,
-    run: (state) => state.toggleMinimap(),
-  },
-  [PaletteCommand.MOVE_MINIMAP]: {
-    binding: KeyBinding.MOVE_MINIMAP,
-    isAvailable: (state) => state.minimapEnabled,
-    run: (state) => state.toggleMinimapPosition(),
-  },
-  [PaletteCommand.TOGGLE_SPELLCHECK]: {
-    binding: KeyBinding.TOGGLE_SPELLCHECK,
-    run: (state) => state.toggleSpellcheck(),
-  },
-  [PaletteCommand.OPEN_SETTINGS]: {
-    binding: KeyBinding.OPEN_SETTINGS,
-    run: (state) => state.openSettingsModal(),
-  },
+/** The workspace action each command runs. */
+export const PALETTE_COMMANDS: Record<PaletteCommand, KeyBinding> = {
+  [PaletteCommand.NEW_RUNBOOK]: KeyBinding.NEW_TAB,
+  [PaletteCommand.NEW_FOLDER]: KeyBinding.NEW_FOLDER,
+  [PaletteCommand.IMPORT_RUNBOOKS]: KeyBinding.IMPORT_RUNBOOK,
+  [PaletteCommand.PASTE_RUNBOOK]: KeyBinding.PASTE_RUNBOOK,
+  [PaletteCommand.TOGGLE_MODE]: KeyBinding.TOGGLE_MODE,
+  [PaletteCommand.TOGGLE_FOLDING]: KeyBinding.TOGGLE_EDITORS,
+  [PaletteCommand.TOGGLE_VARIABLES_VIEW]: KeyBinding.TOGGLE_VARIABLES_VIEW,
+  [PaletteCommand.TOGGLE_SOURCE_VIEW]: KeyBinding.TOGGLE_SOURCE_VIEW,
+  [PaletteCommand.TOGGLE_SIDEBAR]: KeyBinding.TOGGLE_SIDEBAR,
+  [PaletteCommand.MOVE_SIDEBAR]: KeyBinding.MOVE_SIDEBAR,
+  [PaletteCommand.TOGGLE_THEME]: KeyBinding.TOGGLE_THEME,
+  [PaletteCommand.TOGGLE_MINIMAP]: KeyBinding.TOGGLE_MINIMAP,
+  [PaletteCommand.MOVE_MINIMAP]: KeyBinding.MOVE_MINIMAP,
+  [PaletteCommand.TOGGLE_SPELLCHECK]: KeyBinding.TOGGLE_SPELLCHECK,
+  [PaletteCommand.OPEN_SETTINGS]: KeyBinding.OPEN_SETTINGS,
 };
 
-export const COMMAND_ORDER = Object.values(PaletteCommand);
+const COMMAND_ORDER = Object.values(PaletteCommand);
 
 /** The search after the command prefix. */
 export function commandSearch(query: string): string | null {
@@ -104,21 +34,11 @@ export function commandSearch(query: string): string | null {
     : null;
 }
 
-/** Whether `command` can run in `state`. */
-export function isCommandAvailable(
-  state: StoreState,
-  command: PaletteCommand,
-): boolean {
-  const { edits, isAvailable } = PALETTE_COMMANDS[command];
-
-  return (
-    !(edits && state.mode === AppMode.READ) && (isAvailable?.(state) ?? true)
-  );
-}
-
 /** The commands that can run in `state`. */
 export function availableCommands(state: StoreState): PaletteCommand[] {
-  return COMMAND_ORDER.filter((command) => isCommandAvailable(state, command));
+  return COMMAND_ORDER.filter((command) =>
+    canRunWorkspaceAction(state, PALETTE_COMMANDS[command]),
+  );
 }
 
 /** Every command `query` finds. */

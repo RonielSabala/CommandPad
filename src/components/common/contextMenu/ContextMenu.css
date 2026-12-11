@@ -27,7 +27,7 @@
   white-space: nowrap;
 }
 
-.context-menu-item:hover {
+.context-menu-item:is(:hover, :focus-visible) {
   background: var(--color-surface-hover-bg);
 }
 
@@ -50,6 +50,13 @@
   display: inline-flex;
   justify-content: center;
   width: var(--icon-base);
+}
+
+.context-menu-shortcut {
+  margin-left: auto;
+  padding-left: var(--space-12);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .context-menu-panel-iconless .context-menu-icon {

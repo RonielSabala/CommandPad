@@ -5,7 +5,11 @@ import { clamp } from "@/utils/number";
 import { buildRunbookSource, parseRunbookSource } from "@/utils/runbookSource";
 
 import type { StoreKit } from "@/store/kit";
-import { getActiveTab, getAppliedTheme } from "@/store/selectors";
+import {
+  getActiveTab,
+  getAppliedTheme,
+  getRunbookView,
+} from "@/store/selectors";
 import {
   tabContent,
   withActiveTab,
@@ -26,6 +30,7 @@ type UiActions = Pick<
   StoreState,
   | "setAppMode"
   | "toggleAppMode"
+  | "showRunbookView"
   | "toggleRunbookView"
   | "applyRunbookSource"
   | "setTheme"
@@ -73,34 +78,38 @@ export function createUiSlice(kit: StoreKit): UiActions {
 
   return {
     setAppMode: (mode) => {
+      if (get().mode === mode) {
+        return;
+      }
+
+      if (mode === AppMode.READ) {
+        get().clearUserInteraction();
+      }
+
       set({ mode });
       get().saveState();
     },
 
     toggleAppMode: () => {
       const wasRead = get().mode === AppMode.READ;
-      if (!wasRead) {
-        get().clearUserInteraction();
-      }
-
       get().setAppMode(wasRead ? AppMode.EDIT : AppMode.READ);
     },
 
-    toggleRunbookView: (view) => {
-      if (!getActiveTab(get())) {
+    showRunbookView: (view) => {
+      const state = get();
+      if (!getActiveTab(state) || getRunbookView(state) === view) {
         return;
       }
 
-      get().clearUserInteraction();
-      set((s) =>
-        withActiveTab(s, (tab) => ({
-          ...tab,
-          view: tab.view === view ? RunbookView.PREVIEW : view,
-        })),
-      );
-
+      state.clearUserInteraction();
+      set((s) => withActiveTab(s, (tab) => ({ ...tab, view })));
       saveTabs();
     },
+
+    toggleRunbookView: (view) =>
+      get().showRunbookView(
+        getRunbookView(get()) === view ? RunbookView.PREVIEW : view,
+      ),
 
     applyRunbookSource: (text) => {
       const state = get();

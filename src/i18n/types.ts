@@ -1,5 +1,7 @@
 import type { DocsSectionId } from "@/common/constants/docs";
 import type {
+  AppMenu,
+  AppMode,
   BlockType,
   EmbeddedRunbookStatus,
   NoteFormat,
@@ -8,6 +10,7 @@ import type {
   PanelId,
   PanelSide,
   RunbookSyncStatus,
+  RunbookView,
   SaveOutcome,
   SettingsCategory,
   SortDirection,
@@ -72,20 +75,40 @@ export interface Messages {
     hideDescription: string;
     expandSection: string;
     collapseSection: string;
+    withShortcut: (label: string, shortcut: string) => string;
   };
   header: {
     reloadTitle: string;
-    switchToEdit: string;
-    switchToRead: string;
+    mode: string;
+    modes: Record<AppMode, string>;
+    switchMode: Record<AppMode, string>;
     switchToDark: string;
     switchToLight: string;
-    collapseAll: string;
-    toggleEditorsTitle: string;
-    toggleSectionsTitle: string;
-    openSettings: string;
-    exportTitle: string;
-    export: string;
     changeLanguage: string;
+  };
+  menuBar: {
+    title: string;
+    menus: Record<AppMenu, string>;
+    openRunbook: string;
+    openRecent: string;
+    import: string;
+    pasteRunbook: string;
+    export: string;
+    insertBlock: string;
+    insertVariable: string;
+    duplicateSelection: string;
+    deleteSelection: string;
+    selectAll: string;
+    invertSelection: string;
+    clearSelection: string;
+    commandPalette: string;
+    views: Record<RunbookView, string>;
+    toggleFolding: string;
+    sidebar: string;
+    show: string;
+    moveLeft: string;
+    moveRight: string;
+    readMode: string;
   };
   panel: {
     names: Record<PanelId, string>;
@@ -431,7 +454,6 @@ export interface Messages {
     followLinkBinding: (binding: string) => string;
     formatToolbar: string;
     format: Record<NoteFormat, string>;
-    formatHint: (label: string, binding: string) => string;
   };
   image: {
     dropHint: string;
@@ -812,7 +834,13 @@ export interface Messages {
     };
     header: {
       intro: string;
-      items: (exportLabel: string, collapseAllLabel: string) => string;
+      items: (
+        menus: Record<AppMenu, string>,
+        searchLabel: string,
+        editLabel: string,
+        readLabel: string,
+      ) => string;
+      menus: string;
     };
     mainPanel: {
       intro: (newBlockLabel: string) => string;
@@ -1163,13 +1191,17 @@ export interface Messages {
       clear: string;
     };
     readMode: {
-      intro: string;
+      intro: (readLabel: string) => string;
       rules: string;
       persisted: string;
-      exit: string;
+      exit: (editLabel: string, shortcut: string) => string;
     };
     export: {
-      intro: (exportLabel: string) => string;
+      intro: (
+        fileLabel: string,
+        exportLabel: string,
+        shortcut: string,
+      ) => string;
       formats: string;
       saveDialog: string;
       copyMarkdown: (copyMarkdownLabel: string) => string;
@@ -1207,7 +1239,11 @@ export interface Messages {
       updates: string;
     };
     settings: {
-      intro: (shortcut: string) => string;
+      intro: (
+        fileLabel: string,
+        settingsLabel: string,
+        shortcut: string,
+      ) => string;
       categories: (
         appearanceLabel: string,
         editorLabel: string,

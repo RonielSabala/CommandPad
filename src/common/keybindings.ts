@@ -87,6 +87,8 @@ export const KeyBinding = {
   TOGGLE_SPELLCHECK: "TOGGLE_SPELLCHECK",
   OPEN_SETTINGS: "OPEN_SETTINGS",
   MULTISELECT_BLOCKS: "MULTISELECT_BLOCKS",
+  SELECT_ALL: "SELECT_ALL",
+  INVERT_SELECTION: "INVERT_SELECTION",
   DUPLICATE_BLOCK: "DUPLICATE_BLOCK",
   DELETE_BLOCK: "DELETE_BLOCK",
   OPEN_LINK: "OPEN_LINK",
@@ -159,6 +161,8 @@ export const KEYBINDINGS: Record<KeyBinding, KeybindingDef> = {
     binding: `${ModifierAction.SELECT_BLOCKS}+click / drag`,
     keyboard: false,
   },
+  [KeyBinding.SELECT_ALL]: { binding: "ctrl+a" },
+  [KeyBinding.INVERT_SELECTION]: { binding: null },
   [KeyBinding.DUPLICATE_BLOCK]: { binding: "ctrl+d" },
   [KeyBinding.DELETE_BLOCK]: { binding: "delete" },
   [KeyBinding.OPEN_LINK]: {

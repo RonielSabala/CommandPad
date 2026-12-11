@@ -13,7 +13,9 @@ import {
   chainVia,
   flatSpans,
   hasUnresolvedSpans,
+  isTraced,
   mergeSpans,
+  pathLinks,
   placeSpans,
   readsOtherKeys,
   sameOrigin,
@@ -132,11 +134,17 @@ export function namedParams(chunks: readonly ReferenceBodyChunk[]): string[] {
 }
 
 /** The sources a span came through. */
-export function sourcePath(source: string, via: string | undefined): string[] {
-  const links =
-    via === undefined
-      ? [source]
-      : [...via.split(ReferenceConfig.CHAIN_SEPARATOR), source];
+export function sourcePath({
+  source = "",
+  via,
+  operations,
+}: Pick<ResolvedSpan, "source" | "via" | "operations">): string[] {
+  const links = via ? pathLinks(via) : [];
+
+  // Without a source, only its operations are worth a link of their own
+  if (source || operations || links.length === 0) {
+    links.push(source);
+  }
 
   return links.filter((link, i) => {
     const next = links[i + 1];
@@ -147,9 +155,7 @@ export function sourcePath(source: string, via: string | undefined): string[] {
 /** How the text of another key reached `span`. */
 function spanOrigin(span: ResolvedSpan): SpanOrigin {
   const origin: SpanOrigin = {
-    path: sourcePath(span.source ?? "", span.via).join(
-      ReferenceConfig.CHAIN_SEPARATOR,
-    ),
+    path: sourcePath(span).join(ReferenceConfig.CHAIN_SEPARATOR),
   };
 
   if (span.operations) {
@@ -208,7 +214,7 @@ export function chainOrigins(
       // Text the operations made themselves names only what they read
       if (span.depth === 0) {
         span.derivedFrom?.forEach((origin) => add(origin, link));
-      } else {
+      } else if (isTraced(span)) {
         add(spanOrigin(span), link);
       }
     }

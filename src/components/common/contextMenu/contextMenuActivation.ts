@@ -5,6 +5,7 @@ export interface SubmenuActivation {
   setActiveId: (id: string | null) => void;
 }
 
-export const SubmenuActivationContext = createContext<SubmenuActivation | null>(
-  null,
-);
+export const SubmenuActivationContext = createContext<SubmenuActivation>({
+  activeId: null,
+  setActiveId: () => {},
+});

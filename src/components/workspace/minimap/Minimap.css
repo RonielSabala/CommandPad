@@ -67,13 +67,13 @@
 }
 
 .minimap:hover .minimap-viewport {
-  opacity: 0.07;
-}
-
-.minimap:hover .minimap-viewport:hover {
   opacity: 0.1;
 }
 
-.minimap:hover .minimap-viewport:active {
+.minimap:hover .minimap-viewport:hover {
   opacity: 0.15;
+}
+
+.minimap:hover .minimap-viewport:active {
+  opacity: 0.22;
 }

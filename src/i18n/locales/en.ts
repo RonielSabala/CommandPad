@@ -2,6 +2,8 @@ import { ELLIPSIS, MIDDLE_DOT } from "@/common/config";
 import { DocsSectionId } from "@/common/constants/docs";
 import { COMMAND_PROMPT_PREFIX } from "@/common/editorConfig";
 import {
+  AppMenu,
+  AppMode,
   BlockType,
   EmbeddedRunbookStatus,
   NoteFormat,
@@ -10,6 +12,7 @@ import {
   PanelId,
   PanelSide,
   RunbookSyncStatus,
+  RunbookView,
   SaveOutcome,
   SettingsCategory,
   SortDirection,
@@ -47,20 +50,56 @@ export const en: Messages = {
     hideDescription: "Hide description",
     expandSection: "Expand section",
     collapseSection: "Collapse section",
+    withShortcut: (label, shortcut) => `${label} (${shortcut})`,
   },
   header: {
     reloadTitle: "Reload CommandPad",
-    switchToEdit: "Switch to Edit mode",
-    switchToRead: "Switch to Read mode",
+    mode: "App mode",
+    modes: {
+      [AppMode.EDIT]: "Edit",
+      [AppMode.READ]: "Read",
+    },
+    switchMode: {
+      [AppMode.EDIT]: "Switch to Edit mode",
+      [AppMode.READ]: "Switch to Read mode",
+    },
     switchToDark: "Switch to dark mode",
     switchToLight: "Switch to light mode",
-    collapseAll: "Collapse All",
-    toggleEditorsTitle: "Expand/collapse all blocks",
-    toggleSectionsTitle: "Expand/collapse all variable sections",
-    openSettings: "Open settings",
-    exportTitle: "Export runbook",
-    export: "Export",
     changeLanguage: "Change language",
+  },
+  menuBar: {
+    title: "Menu",
+    menus: {
+      [AppMenu.FILE]: "File",
+      [AppMenu.EDIT]: "Edit",
+      [AppMenu.SELECTION]: "Selection",
+      [AppMenu.VIEW]: "View",
+      [AppMenu.HELP]: "Help",
+    },
+    openRunbook: `Open runbook${ELLIPSIS}`,
+    openRecent: "Open recent",
+    import: `Import${ELLIPSIS}`,
+    pasteRunbook: `Paste runbook JSON${ELLIPSIS}`,
+    export: `Export${ELLIPSIS}`,
+    insertBlock: "Insert block",
+    insertVariable: "Insert variable",
+    duplicateSelection: "Duplicate selection",
+    deleteSelection: "Delete selection",
+    selectAll: "Select all",
+    invertSelection: "Invert selection",
+    clearSelection: "Clear selection",
+    commandPalette: `Command palette${ELLIPSIS}`,
+    views: {
+      [RunbookView.PREVIEW]: "Blocks",
+      [RunbookView.VARIABLES]: "Variables",
+      [RunbookView.SOURCE]: "Source",
+    },
+    toggleFolding: "Collapse or expand all",
+    sidebar: "Sidebar",
+    show: "Show",
+    moveLeft: "Move left",
+    moveRight: "Move right",
+    readMode: "Read mode",
   },
   panel: {
     names: {
@@ -538,7 +577,6 @@ export const en: Messages = {
       [NoteFormat.BULLETED_LIST]: "Bulleted list",
       [NoteFormat.CLEAR]: "Clear formatting",
     },
-    formatHint: (label: string, binding: string) => `${label} (${binding})`,
   },
   image: {
     dropHint: "Drop an image here, or paste one",
@@ -875,6 +913,10 @@ export const en: Messages = {
     [KeyBinding.TOGGLE_SPELLCHECK]: "Turn spell check in notes on or off",
     [KeyBinding.OPEN_SETTINGS]: "Open the settings",
     [KeyBinding.MULTISELECT_BLOCKS]: "Multi-select blocks",
+    [KeyBinding.SELECT_ALL]:
+      "Select all blocks, or all rows in the variables editor",
+    [KeyBinding.INVERT_SELECTION]:
+      "Select what is not selected, and deselect the rest",
     [KeyBinding.DUPLICATE_BLOCK]: "Duplicate selected blocks",
     [KeyBinding.DELETE_BLOCK]: "Delete selected blocks",
     [KeyBinding.OPEN_LINK]: "Open note link in new tab",
@@ -1325,7 +1367,7 @@ If something goes wrong, undo it in this order:
     workspace: {
       intro:
         "The workspace is the app's main screen, where you'll spend most of your time building and polishing your runbooks. It's made of three areas:",
-      items: `* The **header**: gathers the buttons with the app's global actions.
+      items: `* The **header**: gathers the menus, the runbook search and the switch between edit and read mode.
 * The **sidebar**: holds the runbook library and the variables panel.
 * The **main panel**: where every runbook you have open lives, its blocks included.`,
       persistence:
@@ -1334,15 +1376,17 @@ If something goes wrong, undo it in this order:
     header: {
       intro:
         "The header gathers the actions that affect the whole app. From left to right:",
-      items: (
-        exportLabel,
-        collapseAllLabel,
-      ) => `* The **CommandPad logo**: click it to reload the app.
-* The **padlock / pencil**: switches between read mode and edit mode. It has its own section later in this guide.
-* **${collapseAllLabel}**: collapses or expands every block in the active runbook at once. In the variables editor it folds or unfolds every variable section instead.
-* The **gear**: opens the settings. They have their own section later.
-* The **book**: opens this documentation.
-* **${exportLabel}**: saves the active runbook to a file. It also has its own section later.`,
+      items: (menus, searchLabel, editLabel, readLabel) =>
+        `* The **CommandPad icon**: click it to reload the app.
+* **${menus[AppMenu.FILE]}**: create, open, import, save and export runbooks, and open the settings.
+* **${menus[AppMenu.EDIT]}**: insert a block or a variable, and duplicate or delete what is selected.
+* **${menus[AppMenu.SELECTION]}**: select every block at once, or every row in the variables editor.
+* **${menus[AppMenu.VIEW]}**: switch between the blocks, the variables editor and the source, collapse everything, and arrange the sidebar and the minimap.
+* **${menus[AppMenu.HELP]}**: this documentation, the keyboard shortcuts and the legal pages.
+* **${searchLabel}**: finds a runbook in your library by name.
+* **${editLabel} / ${readLabel}**: the mode the app is in is lit, and a click on the other one switches to it. It has its own section later in this guide.`,
+      menus:
+        "Each item shows its keyboard shortcut, and is dimmed while it has nothing to act on. In a narrow window the menus fold into a single button.",
     },
     mainPanel: {
       intro: (newBlockLabel) =>
@@ -1971,8 +2015,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "Press `Escape` or click outside block controls to clear the selection.",
     },
     readMode: {
-      intro:
-        "Read mode locks editing, not navigation. Click the **padlock icon** in the header to enter it:",
+      intro: (readLabel) =>
+        `Read mode locks editing, not navigation. Click **${readLabel}** at the end of the header to enter it:`,
       rules: `* All command editors collapse and cannot be expanded.
 * Block and note text cannot be edited.
 * Block structure cannot be changed (no adding, deleting, or reordering).
@@ -1983,11 +2027,12 @@ Each step below shows one piece with a small example of its own. Hover the highl
 * Images open full screen with a click.`,
       persisted:
         "This mode is part of your saved preferences, so reloading the app keeps you in read mode.",
-      exit: "Click the **pencil icon** to return to edit mode.",
+      exit: (editLabel, shortcut) =>
+        `Click **${editLabel}** to return to edit mode, or press \`${shortcut}\` to switch either way.`,
     },
     export: {
-      intro: (exportLabel) =>
-        `Click **${exportLabel}** in the header to open the format picker.`,
+      intro: (fileLabel, exportLabel, shortcut) =>
+        `Pick **${exportLabel}** in the **${fileLabel}** menu, or press \`${shortcut}\`, to open the format picker.`,
       formats: `* **JSON**: the full workspace (variables and blocks). Can be re-imported.
 * **Markdown**: a human-readable \`.md\` file with headings, subheadings, dividers, resolved commands, and images.
 * **Plain text**: the same content as Markdown, saved as \`.txt\`.`,
@@ -2041,8 +2086,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "It grows with the app: every new block type, field and operation lands in it too, so copy it again after an update. And read what your agent writes before you run it, exactly as you would a script somebody sent you.",
     },
     settings: {
-      intro: (shortcut) =>
-        `The settings gather the preferences that apply to the whole app. Open them with the **gear** in the header, or press \`${shortcut}\`. A change applies at once and is remembered in this browser.`,
+      intro: (fileLabel, settingsLabel, shortcut) =>
+        `The settings gather the preferences that apply to the whole app. Open them with **${settingsLabel}** in the **${fileLabel}** menu, or press \`${shortcut}\`. A change applies at once and is remembered in this browser.`,
       categories: (
         appearanceLabel,
         editorLabel,

@@ -54,7 +54,8 @@ export {
   pathLinks,
   sameOrigin,
   sourceKey,
-  sourceParam
+  sourceParam,
+  spanWriter
 } from "./spans";
 export {
   braceToken,

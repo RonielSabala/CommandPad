@@ -3,7 +3,7 @@ import { CommandSegmentType } from "@/common/enums";
 import type { CommandSegment, ResolvedSpan } from "@/common/types";
 import { countLines } from "@/utils/string";
 
-import { hasUnresolvedSpans, originWriters, sourceKey } from "./spans";
+import { hasUnresolvedSpans, originWriters, spanWriter } from "./spans";
 
 export function hasUnresolvedSegments(
   segments: readonly CommandSegment[],
@@ -42,8 +42,9 @@ export function resolvedSegmentKeys(
         continue;
       }
 
-      if (span.source) {
-        keys.add(sourceKey(span.source));
+      const writer = spanWriter(span);
+      if (writer) {
+        keys.add(writer);
       }
 
       originWriters(span.derivedFrom ?? []).forEach((key) => keys.add(key));
@@ -60,7 +61,7 @@ function isSecretSpan(
 ): boolean {
   return (
     !span.unresolved &&
-    ((!!span.source && secretKeys.has(sourceKey(span.source))) ||
+    (secretKeys.has(spanWriter(span)) ||
       (!!span.derivedFrom &&
         originWriters(span.derivedFrom).some((key) => secretKeys.has(key))))
   );

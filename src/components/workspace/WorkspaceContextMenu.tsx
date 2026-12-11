@@ -11,8 +11,8 @@ import { CopyIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import {
   foldsAllSections,
-  getActiveTab,
   getRunbookView,
+  hasBlocks,
   useStore,
   useStoreActions,
 } from "@/store/store";
@@ -53,7 +53,7 @@ function SectionsToggleItem() {
 
 export function WorkspaceContextMenu({ anchor, onClose }: Props) {
   const t = useTranslation();
-  const isEmpty = useStore((state) => !getActiveTab(state)?.blocks.length);
+  const isEmpty = !useStore(hasBlocks);
   const minimapEnabled = useStore((state) => state.minimapEnabled);
   const minimapOnLeft = useStore(
     (state) => state.minimapPosition === PanelSide.LEFT,

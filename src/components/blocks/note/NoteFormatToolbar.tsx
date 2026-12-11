@@ -248,7 +248,7 @@ export function NoteFormatToolbar({
             const disabled = state === NoteFormatState.DISABLED;
             const bindingId = NOTE_FORMAT_BINDINGS[format];
             const hint = bindingId
-              ? t.note.formatHint(
+              ? t.common.withShortcut(
                   label,
                   bindingLabel(bindingId, SPACED_BINDING_SEPARATOR),
                 )

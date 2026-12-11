@@ -1,8 +1,6 @@
 import {
   createBlock,
   getBlockLabelText,
-  isBlockFoldable,
-  isBlockFolded,
   isSectionFolded,
   mapBlockCommandTexts,
   setBlockFolded,
@@ -33,6 +31,7 @@ import {
 import type { StoreKit } from "@/store/kit";
 import {
   actsOnBlockSelection,
+  foldsAllBlocks,
   foldsAllSections,
   getActiveTab,
   getRunbookView,
@@ -134,6 +133,8 @@ export function createBlocksSlice(
       if (state.tabs.length === 0) {
         await get().createNewTab();
       }
+
+      get().showRunbookView(RunbookView.PREVIEW);
 
       const created = createBlock(blockType);
       const newBlock =
@@ -352,19 +353,10 @@ export function createBlocksSlice(
     },
 
     toggleAllBlocksFolded: () => {
-      const state = get();
-      if (state.mode === AppMode.READ) {
+      const folded = foldsAllBlocks(get());
+      if (folded === null) {
         return;
       }
-
-      const active = getActiveTab(state);
-      if (!active) {
-        return;
-      }
-
-      const folded = !active.blocks
-        .filter(isBlockFoldable)
-        .every(isBlockFolded);
 
       set((s) =>
         withActiveTab(s, (tab) => ({

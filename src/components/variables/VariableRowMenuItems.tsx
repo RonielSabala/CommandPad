@@ -1,9 +1,5 @@
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import {
-  VariableEntryKind,
-  VariableKind,
-  type InsertPosition,
-} from "@/common/enums";
+import { CssClass } from "@/common/constants/css";
+import { VariableEntryKind } from "@/common/enums";
 import { ActionsMenu } from "@/components/common/contextMenu/ActionsMenu";
 import {
   ContextMenuItem,
@@ -15,7 +11,6 @@ import { SelectionActionsContext } from "@/components/common/contextMenu/selecti
 import { SelectionToggleItem } from "@/components/common/contextMenu/SelectionToggleItem";
 import { InfoMenuItem } from "@/components/common/info/InfoMenuItem";
 import { useInfoTooltip } from "@/components/common/info/useInfoTooltip";
-import { EnumIcon, SectionIcon, VariableIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { countVariableTargets, useStore, useStoreActions } from "@/store/store";
 import { classNames } from "@/utils/string";
@@ -23,58 +18,15 @@ import { useContext, type ReactNode } from "react";
 import { Copy } from "react-bootstrap-icons";
 
 import { VariableRowInfo } from "./info/VariableRowInfo";
+import { VariableEntryItems } from "./VariableEntryItems";
 
 interface Props {
   targetId: string;
 }
 
-interface InsertItemsProps extends Props {
-  position: InsertPosition;
-}
-
-function InsertItems({ targetId, position }: InsertItemsProps) {
-  const t = useTranslation();
-  const { insertVariableRow } = useStoreActions();
-
-  return (
-    <>
-      <ContextMenuItem
-        icon={<VariableIcon className={STANDARD_ICON_CLASS} />}
-        onSelect={() =>
-          insertVariableRow(targetId, VariableEntryKind.VARIABLE, position)
-        }
-      >
-        {t.variables.variableLabel}
-      </ContextMenuItem>
-
-      <ContextMenuItem
-        icon={<EnumIcon className={STANDARD_ICON_CLASS} />}
-        onSelect={() =>
-          insertVariableRow(
-            targetId,
-            VariableEntryKind.VARIABLE,
-            position,
-            VariableKind.ENUM,
-          )
-        }
-      >
-        {t.variables.enumLabel}
-      </ContextMenuItem>
-
-      <ContextMenuItem
-        icon={<SectionIcon className={STANDARD_ICON_CLASS} />}
-        onSelect={() =>
-          insertVariableRow(targetId, VariableEntryKind.SECTION, position)
-        }
-      >
-        {t.variables.sectionLabel}
-      </ContextMenuItem>
-    </>
-  );
-}
-
 function VariableInsertItems({ targetId }: Props) {
   const t = useTranslation();
+  const { insertVariableRow } = useStoreActions();
 
   return (
     <>
@@ -83,7 +35,13 @@ function VariableInsertItems({ targetId }: Props) {
         aboveLabel={t.variables.insertAbove}
         belowLabel={t.variables.insertBelow}
       >
-        {(position) => <InsertItems targetId={targetId} position={position} />}
+        {(position) => (
+          <VariableEntryItems
+            onSelect={(kind, variableKind) =>
+              insertVariableRow(targetId, kind, position, variableKind)
+            }
+          />
+        )}
       </InsertSubmenus>
       <ContextMenuSeparator />
     </>

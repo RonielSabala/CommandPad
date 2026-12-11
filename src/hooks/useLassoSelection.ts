@@ -1,5 +1,4 @@
 import { CssClass } from "@/common/constants/css";
-import { InputSelector, ModalSelector } from "@/common/constants/dom";
 import { EventType, Key, MouseButton } from "@/common/constants/events";
 import { AppMode, LassoMode, type SelectionGroup } from "@/common/enums";
 import { isModifierPressed, ModifierAction } from "@/common/keybindings";
@@ -7,7 +6,7 @@ import { useStoreApi } from "@/store/store";
 import { classSelector } from "@/utils/string";
 import { useEffect } from "react";
 
-import { lasso } from "./lasso";
+import { isRowSelectionBlocked, lasso } from "./lasso";
 import { SELECTION_GROUPS } from "./selectionGroups";
 
 /** A click on one of these controls must not clear the selection. */
@@ -15,6 +14,8 @@ const KEEP_SELECTION_SELECTOR = classSelector(
   CssClass.TOOLTIP,
   CssClass.ITEM_CONTROL,
   CssClass.CONTEXT_MENU,
+  CssClass.MENU_BAR,
+  CssClass.MINIMAP,
 );
 
 export function useLassoSelection(
@@ -35,11 +36,6 @@ export function useLassoSelection(
     const scoped = root !== document;
     let pointerInside = !scoped;
 
-    const isEditing = () =>
-      !!document.activeElement?.matches(InputSelector.EDITABLE);
-
-    const isModalOpen = () => !!document.querySelector(ModalSelector.OPEN);
-
     const setSelectMode = (held: boolean) =>
       store.getState().setSelectKeyHeld(held);
 
@@ -47,10 +43,9 @@ export function useLassoSelection(
       if (
         pointerInside &&
         !event.ctrlKey &&
-        !isEditing() &&
-        !isModalOpen() &&
         isModifierPressed(event, ModifierAction.SELECT_BLOCKS) &&
-        store.getState().mode !== AppMode.READ
+        store.getState().mode !== AppMode.READ &&
+        !isRowSelectionBlocked()
       ) {
         setSelectMode(true);
       }
@@ -79,8 +74,7 @@ export function useLassoSelection(
         state.mode === AppMode.READ ||
         event.button !== MouseButton.LEFT ||
         !isModifierPressed(event, ModifierAction.SELECT_BLOCKS) ||
-        isEditing() ||
-        isModalOpen()
+        isRowSelectionBlocked()
       ) {
         return;
       }

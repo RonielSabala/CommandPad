@@ -111,11 +111,30 @@ export function pathLinks(path: string): string[] {
   return path.split(ReferenceConfig.CHAIN_SEPARATOR);
 }
 
-function lastLink(path: string): string {
+/** The key that wrote what `path` leads to, the last one it names. */
+function pathWriter(path: string): string {
   const at = path.lastIndexOf(ReferenceConfig.CHAIN_SEPARATOR);
-  return at === -1
-    ? path
-    : path.slice(at + ReferenceConfig.CHAIN_SEPARATOR.length);
+  if (at === -1) {
+    return sourceKey(path);
+  }
+
+  return (
+    sourceKey(path.slice(at + ReferenceConfig.CHAIN_SEPARATOR.length)) ||
+    pathWriter(path.slice(0, at))
+  );
+}
+
+/** The key that wrote `span`, empty when the command did. */
+export function spanWriter({
+  source,
+  via,
+}: Pick<ResolvedSpan, "source" | "via">): string {
+  return source ? sourceKey(source) : via ? pathWriter(via) : "";
+}
+
+/** Whether `span` says anything about where its text came from. */
+export function isTraced({ source, via, operations }: ResolvedSpan): boolean {
+  return !!(source || via || operations);
 }
 
 /** Every key whose text `origins` say an operation read, added to `keys`. */
@@ -124,7 +143,7 @@ export function originWriters(
   keys: string[] = [],
 ): string[] {
   for (const { path, derivedFrom } of origins) {
-    const writer = sourceKey(lastLink(path));
+    const writer = pathWriter(path);
     if (writer) {
       keys.push(writer);
     }
