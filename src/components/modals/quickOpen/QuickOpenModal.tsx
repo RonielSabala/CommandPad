@@ -1,15 +1,13 @@
 import { QuickOpenConfig } from "@/common/config";
-import { AriaRole, ElementId, ScrollIntoView } from "@/common/constants/dom";
+import { AriaRole, ScrollIntoView } from "@/common/constants/dom";
 import { Key } from "@/common/constants/events";
 import { SearchInput } from "@/components/common/SearchInput";
 import { runWorkspaceAction } from "@/components/workspace/workspaceActions";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions, useStoreApi } from "@/store/store";
-import { toPx } from "@/utils/dom";
 import { foundRunbooks } from "@/utils/libraryTree";
 import {
   useCallback,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -48,7 +46,6 @@ function QuickOpenSearch({ initialQuery }: { initialQuery: string }) {
   const [commands] = useState(() => availableCommands(store.getState()));
 
   const listRef = useRef<HTMLUListElement>(null);
-  const searchRef = useRef<HTMLDivElement>(null);
 
   const search = commandSearch(query);
   const listings = useMemo(() => {
@@ -66,16 +63,6 @@ function QuickOpenSearch({ initialQuery }: { initialQuery: string }) {
   );
 
   const rowCount = search === null ? listings.length : matchedCommands.length;
-
-  // The modal's top edge starts where the tabs bar does
-  useLayoutEffect(() => {
-    const modal = searchRef.current?.parentElement;
-    const bar = document.getElementById(ElementId.TABS_BAR);
-
-    if (modal && bar) {
-      modal.style.marginTop = toPx(bar.getBoundingClientRect().top);
-    }
-  }, []);
 
   const moveHighlight = (step: number) => {
     const index = (highlighted + step + rowCount) % rowCount;
@@ -121,7 +108,7 @@ function QuickOpenSearch({ initialQuery }: { initialQuery: string }) {
 
   return (
     <>
-      <div ref={searchRef} onKeyDown={onKeyDown}>
+      <div className="quick-open-search" onKeyDown={onKeyDown}>
         <SearchInput
           value={query}
           placeholder={t.quickOpen.placeholder(QuickOpenConfig.COMMAND_PREFIX)}
@@ -188,6 +175,7 @@ export function QuickOpenModal() {
       className="modal-quick-open"
       closeButton={false}
       onMouseDown={keepSearchFocused}
+      animated={false}
       noBackdrop
     >
       {shown.openings > 0 && (

@@ -1,9 +1,20 @@
 .modal.modal-quick-open {
+  --quick-open-inset-top: var(--space-1);
+
   align-self: flex-start;
+  margin-top: var(--quick-open-inset-top);
   width: min(var(--modal-quick-open-width), 80vw);
   max-width: none;
-  padding: var(--space-4) var(--space-4) 0 var(--space-4);
-  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  gap: var(--space-1);
+}
+
+.quick-open-search {
+  display: grid;
+  align-items: center;
+  height: calc(
+    var(--workspace-header-height) - 2 * var(--quick-open-inset-top)
+  );
 }
 
 .modal-quick-open .search-input {
