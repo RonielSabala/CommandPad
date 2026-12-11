@@ -35,7 +35,7 @@ export function HelpMenu() {
 
       <ContextMenuItem
         onSelect={() =>
-          window.open(SiteLink.GITHUB, Anchor.TARGET_BLANK, Anchor.REL)
+          window.open(SiteLink.REPOSITORY, Anchor.TARGET_BLANK, Anchor.REL)
         }
       >
         GitHub

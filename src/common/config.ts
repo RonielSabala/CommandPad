@@ -12,6 +12,7 @@ import type { PanelState } from "./types";
 export const SiteLink = {
   ICON: "/favicon.svg",
   GITHUB: "https://github.com/RonielSabala",
+  REPOSITORY: "https://github.com/RonielSabala/CommandPad",
   LINKEDIN: "https://www.linkedin.com/in/ronielsabala/",
 } as const;
 
