@@ -269,6 +269,7 @@ export interface StoreState {
   // UI
   setAppMode: (mode: AppMode) => void;
   toggleAppMode: () => void;
+  showRunbookView: (view: RunbookView) => void;
   toggleRunbookView: (view: RunbookView) => void;
   applyRunbookSource: (text: string) => string | null;
   setTheme: (theme: ThemeSetting) => void;
@@ -397,7 +398,7 @@ export interface StoreState {
   consumeVariableFocus: () => void;
 
   // Variable sections
-  addVariableSection: (variableId?: string) => void;
+  addVariableSection: (variableId?: string) => Promise<void>;
   insertVariableRow: (
     targetId: string,
     kind: VariableEntryKind,
@@ -443,6 +444,8 @@ export interface StoreState {
   setVariableSelected: (variableId: string, selected: boolean) => void;
   toggleVariableSelection: (variableId: string) => void;
   clearVariableSelection: () => void;
+  selectAllRows: () => void;
+  invertRowSelection: () => void;
 
   // Interaction
   setSelectKeyHeld: (held: boolean) => void;

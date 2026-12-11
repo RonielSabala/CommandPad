@@ -7,6 +7,14 @@ import {
 } from "./enums";
 import type { PanelState } from "./types";
 
+// Links
+
+export const SiteLink = {
+  ICON: "/favicon.svg",
+  GITHUB: "https://github.com/RonielSabala",
+  LINKEDIN: "https://www.linkedin.com/in/ronielsabala/",
+} as const;
+
 // Storage
 
 export const StorageKey = {

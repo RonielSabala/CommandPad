@@ -1,4 +1,9 @@
-import { AppMode, VariableEntryKind, VariableKind } from "@/common/enums";
+import {
+  AppMode,
+  RunbookView,
+  VariableEntryKind,
+  VariableKind,
+} from "@/common/enums";
 import type { VariableSection } from "@/common/types";
 import { generateId } from "@/utils/id";
 import {
@@ -32,10 +37,20 @@ export function createVariableSectionsSlice(
   const { set, get, debouncedSaveState } = kit;
 
   return {
-    addVariableSection: (variableId) => {
+    addVariableSection: async (variableId) => {
+      if (get().mode === AppMode.READ) {
+        return;
+      }
+
+      if (get().tabs.length === 0) {
+        await get().createNewTab();
+      }
+
+      get().showRunbookView(RunbookView.VARIABLES);
+
       const state = get();
       const active = getActiveTab(state);
-      if (state.mode === AppMode.READ || !active) {
+      if (!active) {
         return;
       }
 

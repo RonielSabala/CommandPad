@@ -1,0 +1,35 @@
+.quick-open-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--border-standard);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.quick-open-button:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.quick-open-button > svg {
+  flex-shrink: 0;
+}
+
+.quick-open-button-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quick-open-button-shortcut {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}

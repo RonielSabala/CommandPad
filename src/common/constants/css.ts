@@ -72,6 +72,7 @@ export const CssClass = {
   ICON_BOLD: "icon-bold",
 
   // Menus
+  MENU_BAR: "menu-bar",
   MENU_OPEN: "menu-open",
   CONTEXT_MENU: "context-menu",
   CONTEXT_MENU_ITEM: "context-menu-item",

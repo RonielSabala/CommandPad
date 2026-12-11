@@ -1,4 +1,4 @@
-import { SettingsCategory } from "@/common/enums";
+import { AppMenu, SettingsCategory } from "@/common/enums";
 import { KeyBinding } from "@/common/keybindings";
 import { useTranslation } from "@/i18n";
 
@@ -12,7 +12,13 @@ export function SettingsDocs() {
 
   return (
     <>
-      <Prose text={t.docs.settings.intro(settingsKey)} />
+      <Prose
+        text={t.docs.settings.intro(
+          t.menuBar.menus[AppMenu.FILE],
+          t.settings.title,
+          settingsKey,
+        )}
+      />
       <Prose
         text={t.docs.settings.categories(
           categories[SettingsCategory.APPEARANCE],

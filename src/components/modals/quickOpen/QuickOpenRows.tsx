@@ -91,7 +91,6 @@ export const QuickOpenCommandRow = memo(function QuickOpenCommandRow({
   ...row
 }: CommandRowProps) {
   const t = useTranslation();
-  const { binding } = PALETTE_COMMANDS[command];
 
   return (
     <QuickOpenOption {...row}>
@@ -99,7 +98,7 @@ export const QuickOpenCommandRow = memo(function QuickOpenCommandRow({
         {t.quickOpen.commands[command]}
       </span>
 
-      <Kbd binding={binding} />
+      <Kbd binding={PALETTE_COMMANDS[command]} />
     </QuickOpenOption>
   );
 });

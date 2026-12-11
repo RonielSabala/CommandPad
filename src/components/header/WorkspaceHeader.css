@@ -1,0 +1,42 @@
+#app-shell {
+  --header-height: var(--workspace-header-height);
+}
+
+.workspace-header {
+  display: grid;
+  grid-template-columns:
+    minmax(max-content, 1fr)
+    minmax(0, var(--quick-open-button-width))
+    minmax(max-content, 1fr);
+  padding: 0 var(--space-4);
+}
+
+.workspace-header-start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.workspace-header > .mode-switch {
+  justify-self: end;
+}
+
+/* App logo. */
+
+.workspace-header-logo {
+  display: inline-flex;
+  padding: var(--space-2);
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.workspace-header-logo:hover {
+  background: var(--color-surface-hover-bg);
+}
+
+.workspace-header-logo > img {
+  width: var(--workspace-header-logo-size);
+  height: var(--workspace-header-logo-size);
+}

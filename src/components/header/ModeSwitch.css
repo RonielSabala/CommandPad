@@ -1,0 +1,32 @@
+.mode-switch {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: var(--border-standard);
+  border-radius: var(--radius-md);
+}
+
+.mode-switch-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-4);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mode-switch-option:hover {
+  color: var(--color-text-primary);
+}
+
+.mode-switch-option[aria-pressed="true"] {
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  cursor: default;
+}

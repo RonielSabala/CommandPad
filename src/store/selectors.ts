@@ -1,4 +1,7 @@
+import { isBlockFoldable, isBlockFolded } from "@/blocks";
 import {
+  AppMode,
+  PanelId,
   RunbookEmbedView,
   RunbookView,
   SortDirection,
@@ -14,11 +17,18 @@ import type {
   VariableSection,
 } from "@/common/types";
 import { getMessages } from "@/i18n/messages";
-import { foldsHeadings } from "@/utils/blockOutline";
+import {
+  foldsHeadings,
+  getBlockOutline,
+  visibleBlocks,
+} from "@/utils/blockOutline";
 import { isLibraryLevelOutOfOrder } from "@/utils/libraryTree";
 import { isOutOfOrder, sortedByName } from "@/utils/sort";
 import { findTabById, findTabByRunbookId } from "@/utils/tabs";
-import { foldsVariableSections } from "@/utils/variableSections";
+import {
+  foldsVariableSections,
+  hiddenVariableIds,
+} from "@/utils/variableSections";
 
 import type { StoreState } from "./types";
 
@@ -87,6 +97,48 @@ export function getAppliedTheme(state: StoreState): Theme {
 
 export function getRunbookView(state: StoreState): RunbookView {
   return getActiveTab(state)?.view ?? RunbookView.PREVIEW;
+}
+
+export function hasBlocks(state: StoreState): boolean {
+  return !!getActiveTab(state)?.blocks.length;
+}
+
+/** Whether the sidebar is showing the variables. */
+export function sidebarShowsVariables(state: StoreState): boolean {
+  return (
+    !state.panels[PanelId.SIDEBAR].collapsed && !state.variablesSectionCollapsed
+  );
+}
+
+/** The rows of the view showing that no folded section hides. */
+export function getSelectableRowIds(state: StoreState): string[] {
+  const tab = getActiveTab(state);
+
+  switch (tab?.view) {
+    case RunbookView.PREVIEW:
+      return visibleBlocks(tab.blocks, getBlockOutline(tab.blocks)).map(
+        ({ id }) => id,
+      );
+
+    case RunbookView.VARIABLES: {
+      const hidden = hiddenVariableIds(tab);
+      return [...tab.variableSections, ...tab.variables]
+        .map(({ id }) => id)
+        .filter((id) => !hidden.has(id));
+    }
+
+    default:
+      return [];
+  }
+}
+
+/** Whether toggling every block folds them. */
+export function foldsAllBlocks(state: StoreState): boolean | null {
+  const foldable = getActiveTab(state)?.blocks.filter(isBlockFoldable);
+
+  return state.mode !== AppMode.READ && foldable?.length
+    ? !foldable.every(isBlockFolded)
+    : null;
 }
 
 /** Whether toggling the sections of the view showing folds them. */

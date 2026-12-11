@@ -1,3 +1,4 @@
+import { AppMode } from "@/common/enums";
 import { KeyBinding } from "@/common/keybindings";
 import { useTranslation } from "@/i18n";
 
@@ -23,8 +24,14 @@ export function HeaderDocs() {
     <>
       <Prose text={t.docs.header.intro} />
       <Prose
-        text={t.docs.header.items(t.header.export, t.header.collapseAll)}
+        text={t.docs.header.items(
+          t.menuBar.menus,
+          t.runbooks.searchPlaceholder,
+          t.header.modes[AppMode.EDIT],
+          t.header.modes[AppMode.READ],
+        )}
       />
+      <Prose text={t.docs.header.menus} />
     </>
   );
 }

@@ -2,6 +2,8 @@ import { ELLIPSIS, MIDDLE_DOT } from "@/common/config";
 import { DocsSectionId } from "@/common/constants/docs";
 import { COMMAND_PROMPT_PREFIX } from "@/common/editorConfig";
 import {
+  AppMenu,
+  AppMode,
   BlockType,
   EmbeddedRunbookStatus,
   NoteFormat,
@@ -10,6 +12,7 @@ import {
   PanelId,
   PanelSide,
   RunbookSyncStatus,
+  RunbookView,
   SaveOutcome,
   SettingsCategory,
   SortDirection,
@@ -47,20 +50,56 @@ export const es: Messages = {
     hideDescription: "Ocultar descripción",
     expandSection: "Expandir sección",
     collapseSection: "Contraer sección",
+    withShortcut: (label, shortcut) => `${label} (${shortcut})`,
   },
   header: {
     reloadTitle: "Recargar CommandPad",
-    switchToEdit: "Cambiar a modo edición",
-    switchToRead: "Cambiar a modo lectura",
+    mode: "Modo de la app",
+    modes: {
+      [AppMode.EDIT]: "Edición",
+      [AppMode.READ]: "Lectura",
+    },
+    switchMode: {
+      [AppMode.EDIT]: "Cambiar a modo edición",
+      [AppMode.READ]: "Cambiar a modo lectura",
+    },
     switchToDark: "Cambiar a modo oscuro",
     switchToLight: "Cambiar a modo claro",
-    collapseAll: "Contraer todo",
-    toggleEditorsTitle: "Expandir/contraer todos los bloques",
-    toggleSectionsTitle: "Expandir/contraer todas las secciones de variables",
-    openSettings: "Abrir configuración",
-    exportTitle: "Exportar libro",
-    export: "Exportar",
     changeLanguage: "Cambiar idioma",
+  },
+  menuBar: {
+    title: "Menú",
+    menus: {
+      [AppMenu.FILE]: "Archivo",
+      [AppMenu.EDIT]: "Editar",
+      [AppMenu.SELECTION]: "Selección",
+      [AppMenu.VIEW]: "Ver",
+      [AppMenu.HELP]: "Ayuda",
+    },
+    openRunbook: `Abrir libro${ELLIPSIS}`,
+    openRecent: "Abrir reciente",
+    import: `Importar${ELLIPSIS}`,
+    pasteRunbook: `Pegar el JSON de un libro${ELLIPSIS}`,
+    export: `Exportar${ELLIPSIS}`,
+    insertBlock: "Insertar bloque",
+    insertVariable: "Insertar variable",
+    duplicateSelection: "Duplicar selección",
+    deleteSelection: "Eliminar selección",
+    selectAll: "Seleccionar todo",
+    invertSelection: "Invertir selección",
+    clearSelection: "Limpiar selección",
+    commandPalette: `Paleta de comandos${ELLIPSIS}`,
+    views: {
+      [RunbookView.PREVIEW]: "Bloques",
+      [RunbookView.VARIABLES]: "Variables",
+      [RunbookView.SOURCE]: "Código fuente",
+    },
+    toggleFolding: "Contraer o expandir todo",
+    sidebar: "Barra lateral",
+    show: "Mostrar",
+    moveLeft: "Mover a la izquierda",
+    moveRight: "Mover a la derecha",
+    readMode: "Modo lectura",
   },
   panel: {
     names: {
@@ -552,7 +591,6 @@ export const es: Messages = {
       [NoteFormat.BULLETED_LIST]: "Lista con viñetas",
       [NoteFormat.CLEAR]: "Borrar formato",
     },
-    formatHint: (label: string, binding: string) => `${label} (${binding})`,
   },
   image: {
     dropHint: "Suelta una imagen aquí, o pégala",
@@ -897,6 +935,10 @@ export const es: Messages = {
       "Activar o desactivar el corrector ortográfico en las notas",
     [KeyBinding.OPEN_SETTINGS]: "Abrir la configuración",
     [KeyBinding.MULTISELECT_BLOCKS]: "Selección múltiple de bloques",
+    [KeyBinding.SELECT_ALL]:
+      "Seleccionar todos los bloques, o todas las filas en el editor de variables",
+    [KeyBinding.INVERT_SELECTION]:
+      "Seleccionar lo que no está seleccionado y deseleccionar el resto",
     [KeyBinding.DUPLICATE_BLOCK]: "Duplicar bloques seleccionados",
     [KeyBinding.DELETE_BLOCK]: "Eliminar bloques seleccionados",
     [KeyBinding.OPEN_LINK]: "Abrir enlace de nota en una pestaña nueva",
@@ -1356,7 +1398,7 @@ Si algo sale mal, deshazlo en este orden:
     workspace: {
       intro:
         "El espacio de trabajo es la pantalla principal de la app, donde pasarás la mayor parte del tiempo armando y puliendo tus libros. Está formado por tres zonas:",
-      items: `* La **cabecera**: reúne los botones con las acciones globales de la app.
+      items: `* La **cabecera**: reúne los menús, la búsqueda de libros y el selector entre modo edición y modo lectura.
 * La **barra lateral**: contiene la biblioteca de libros y el panel de variables.
 * El **panel principal**: aquí viven todos los libros que tengas abiertos, junto con sus bloques.`,
       persistence:
@@ -1365,15 +1407,17 @@ Si algo sale mal, deshazlo en este orden:
     header: {
       intro:
         "La cabecera reúne las acciones que afectan a toda la app. De izquierda a derecha:",
-      items: (
-        exportLabel,
-        collapseAllLabel,
-      ) => `* El **logo de CommandPad**: haz clic en él para recargar la app.
-* El **candado / lápiz**: alterna entre el modo lectura y el modo edición. Tiene su propia sección más adelante.
-* **${collapseAllLabel}**: contrae o expande de golpe todos los bloques del libro activo. En el editor de variables pliega o despliega todas las secciones de variables.
-* El **engranaje**: abre la configuración. Tiene su propia sección más adelante.
-* El **libro**: abre esta documentación.
-* **${exportLabel}**: guarda el libro activo en un archivo. También tiene su propia sección más adelante.`,
+      items: (menus, searchLabel, editLabel, readLabel) =>
+        `* El **icono de CommandPad**: haz clic en él para recargar la app.
+* **${menus[AppMenu.FILE]}**: crea, abre, importa, guarda y exporta libros, y abre la configuración.
+* **${menus[AppMenu.EDIT]}**: inserta un bloque o una variable, y duplica o elimina lo seleccionado.
+* **${menus[AppMenu.SELECTION]}**: selecciona de golpe todos los bloques, o todas las filas en el editor de variables.
+* **${menus[AppMenu.VIEW]}**: cambia entre los bloques, el editor de variables y el código fuente, contrae todo y coloca la barra lateral y el minimapa.
+* **${menus[AppMenu.HELP]}**: esta documentación, los atajos de teclado y las páginas legales.
+* **${searchLabel}**: encuentra un libro de tu biblioteca por su nombre.
+* **${editLabel} / ${readLabel}**: el modo en el que está la app aparece resaltado, y un clic en el otro cambia a él. Tiene su propia sección más adelante.`,
+      menus:
+        "Cada opción muestra su atajo de teclado, y aparece atenuada mientras no tiene sobre qué actuar. En una ventana estrecha los menús se pliegan en un solo botón.",
     },
     mainPanel: {
       intro: (newBlockLabel) =>
@@ -2004,8 +2048,8 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         "Pulsa `Escape` o haz clic fuera de los controles de bloque para limpiar la selección.",
     },
     readMode: {
-      intro:
-        "El modo lectura bloquea la edición, no la navegación. Haz clic en el **icono de candado** de la cabecera para activarlo:",
+      intro: (readLabel) =>
+        `El modo lectura bloquea la edición, no la navegación. Haz clic en **${readLabel}** al final de la cabecera para activarlo:`,
       rules: `* Todos los editores de comandos se contraen y no pueden expandirse.
 * El texto de bloques y notas no puede editarse.
 * La estructura de bloques no puede cambiarse (sin agregar, eliminar ni reordenar).
@@ -2016,11 +2060,12 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
 * Las imágenes se abren a pantalla completa con un clic.`,
       persisted:
         "Este modo forma parte de tus preferencias guardadas, así que recargar la app te mantiene en modo lectura.",
-      exit: "Haz clic en el **icono de lápiz** para volver al modo edición.",
+      exit: (editLabel, shortcut) =>
+        `Haz clic en **${editLabel}** para volver al modo edición, o pulsa \`${shortcut}\` para cambiar en cualquier sentido.`,
     },
     export: {
-      intro: (exportLabel) =>
-        `Haz clic en **${exportLabel}** en la cabecera para abrir el selector de formato.`,
+      intro: (fileLabel, exportLabel, shortcut) =>
+        `Elige **${exportLabel}** en el menú **${fileLabel}**, o pulsa \`${shortcut}\`, para abrir el selector de formato.`,
       formats: `* **JSON**: el espacio de trabajo completo (variables y bloques). Puede reimportarse.
 * **Markdown**: un archivo \`.md\` legible con títulos, subtítulos, divisores, comandos resueltos e imágenes.
 * **Texto plano**: el mismo contenido que Markdown, guardado como \`.txt\`.`,
@@ -2074,8 +2119,8 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         "Crece con la aplicación: cada bloque, campo u operación que se añade acaba también aquí, así que vuelve a copiarlo después de cada actualización. Y revisa lo que escriba tu agente antes de ejecutarlo, igual que harías con cualquier script que te pasen.",
     },
     settings: {
-      intro: (shortcut) =>
-        `La configuración reúne las preferencias que afectan a toda la app. Ábrela con el **engranaje** de la cabecera, o pulsa \`${shortcut}\`. Un cambio se aplica al momento y se recuerda en este navegador.`,
+      intro: (fileLabel, settingsLabel, shortcut) =>
+        `La configuración reúne las preferencias que afectan a toda la app. Ábrela con **${settingsLabel}** en el menú **${fileLabel}**, o pulsa \`${shortcut}\`. Un cambio se aplica al momento y se recuerda en este navegador.`,
       categories: (
         appearanceLabel,
         editorLabel,

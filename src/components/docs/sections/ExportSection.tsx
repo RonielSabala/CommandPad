@@ -1,3 +1,4 @@
+import { AppMenu } from "@/common/enums";
 import { KeyBinding } from "@/common/keybindings";
 import { useTranslation } from "@/i18n";
 
@@ -6,10 +7,17 @@ import { useShortcutLabel } from "../useShortcutLabel";
 
 export function ExportDocs() {
   const t = useTranslation();
+  const exportKey = useShortcutLabel(KeyBinding.EXPORT);
 
   return (
     <>
-      <Prose text={t.docs.export.intro(t.header.export)} />
+      <Prose
+        text={t.docs.export.intro(
+          t.menuBar.menus[AppMenu.FILE],
+          t.menuBar.export,
+          exportKey,
+        )}
+      />
       <Prose text={t.docs.export.formats} />
       <Prose text={t.docs.export.saveDialog} />
       <Prose text={t.docs.export.copyMarkdown(t.contextMenu.copyMarkdown)} />
@@ -23,7 +31,7 @@ export function CloudExportDocs() {
   return (
     <>
       <Prose
-        text={t.docs.cloudExport.intro(t.header.export, t.runbooks.import)}
+        text={t.docs.cloudExport.intro(t.menuBar.export, t.menuBar.import)}
       />
       <Prose text={t.docs.cloudExport.switchProvider} />
       <Prose text={t.docs.cloudExport.overwrite} />

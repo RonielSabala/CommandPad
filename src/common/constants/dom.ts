@@ -92,6 +92,7 @@ export const AriaRole = {
   LISTBOX: "listbox",
   CHECKBOX: "checkbox",
   MENU: "menu",
+  MENU_BAR: "menubar",
   MENU_ITEM: "menuitem",
   MENU_ITEM_CHECKBOX: "menuitemcheckbox",
   PROGRESSBAR: "progressbar",
@@ -140,6 +141,11 @@ export const SelectSelector = {
     CssClass.IS_SELECTED,
   ),
   NESTED_POPUP: classSelector(CssClass.CONTEXT_MENU),
+} as const;
+
+export const MenuSelector = {
+  PANEL: classSelector(CssClass.CONTEXT_MENU),
+  ENABLED_ITEM: `${classSelector(CssClass.CONTEXT_MENU_ITEM)}:not(:disabled)`,
 } as const;
 
 export const ModalSelector = {

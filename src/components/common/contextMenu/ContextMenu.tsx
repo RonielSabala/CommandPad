@@ -15,8 +15,10 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+
 import "./ContextMenu.css";
-import { SubmenuActivationContext } from "./contextMenuActivation";
+import { focusFirstItem, moveMenuFocus } from "./menuFocus";
+import { SubmenuActivationProvider } from "./SubmenuActivationProvider";
 
 export const ContextMenuAlign = {
   START: "start",
@@ -38,6 +40,8 @@ interface ContextMenuProps {
   align?: ContextMenuAlign;
   triggerRef?: RefObject<HTMLElement | null>;
   className?: string;
+  /** Opens with its first item focused. */
+  focusOnOpen?: boolean;
 }
 
 const CloseContext = createContext<(() => void) | null>(null);
@@ -49,10 +53,10 @@ export function ContextMenu({
   align = ContextMenuAlign.START,
   triggerRef,
   className,
+  focusOnOpen = false,
 }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState(anchor);
-  const [activeSubmenuId, setActiveSubmenuId] = useState<string | null>(null);
 
   // Keep the menu fully on screen
   useLayoutEffect(() => {
@@ -75,6 +79,12 @@ export function ContextMenu({
       y: clamp(anchor.y, 0, maxY),
     });
   }, [anchor.x, anchor.y, anchor.flipX, align]);
+
+  useEffect(() => {
+    if (focusOnOpen) {
+      focusFirstItem(menuRef.current);
+    }
+  }, [focusOnOpen]);
 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
@@ -106,9 +116,7 @@ export function ContextMenu({
 
   return createPortal(
     <CloseContext.Provider value={onClose}>
-      <SubmenuActivationContext.Provider
-        value={{ activeId: activeSubmenuId, setActiveId: setActiveSubmenuId }}
-      >
+      <SubmenuActivationProvider>
         <div
           className={classNames(
             className,
@@ -118,10 +126,11 @@ export function ContextMenu({
           ref={menuRef}
           role={AriaRole.MENU}
           style={{ left: position.x, top: position.y }}
+          onKeyDown={moveMenuFocus}
         >
           {children}
         </div>
-      </SubmenuActivationContext.Provider>
+      </SubmenuActivationProvider>
     </CloseContext.Provider>,
     document.body,
   );
@@ -134,6 +143,7 @@ interface ContextMenuItemProps {
   checked?: boolean;
   disabled?: boolean;
   danger?: boolean;
+  shortcut?: string;
 }
 
 export function ContextMenuItem({
@@ -143,6 +153,7 @@ export function ContextMenuItem({
   checked,
   disabled,
   danger,
+  shortcut,
 }: ContextMenuItemProps) {
   const close = useContext(CloseContext);
   const isCheckbox = checked !== undefined;
@@ -165,7 +176,9 @@ export function ContextMenuItem({
           icon
         )}
       </span>
+
       {children}
+      {shortcut && <span className="context-menu-shortcut">{shortcut}</span>}
     </button>
   );
 }

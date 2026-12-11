@@ -1,0 +1,41 @@
+.menu-bar {
+  display: flex;
+  align-items: center;
+}
+
+.menu-bar-item {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu-bar-item:is(:hover, [aria-expanded="true"]) {
+  background: var(--color-surface-hover-bg);
+}
+
+.menu-bar-folded {
+  display: none;
+}
+
+.menu-bar-runbook {
+  max-width: var(--menu-bar-runbook-max-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 48rem) {
+  .menu-bar-menu {
+    display: none;
+  }
+
+  .menu-bar-folded {
+    display: inline-flex;
+  }
+}

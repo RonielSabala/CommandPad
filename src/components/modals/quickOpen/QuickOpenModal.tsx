@@ -2,6 +2,7 @@ import { QuickOpenConfig } from "@/common/config";
 import { AriaRole, ElementId, ScrollIntoView } from "@/common/constants/dom";
 import { Key } from "@/common/constants/events";
 import { SearchInput } from "@/components/common/SearchInput";
+import { runWorkspaceAction } from "@/components/workspace/workspaceActions";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions, useStoreApi } from "@/store/store";
 import { toPx } from "@/utils/dom";
@@ -91,7 +92,7 @@ function QuickOpenSearch({ initialQuery }: { initialQuery: string }) {
       state.closeQuickOpenModal();
 
       if (search !== null) {
-        PALETTE_COMMANDS[matchedCommands[index]].run(state);
+        runWorkspaceAction(state, PALETTE_COMMANDS[matchedCommands[index]]);
         return;
       }
 

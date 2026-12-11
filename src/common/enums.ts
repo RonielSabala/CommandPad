@@ -18,6 +18,15 @@ export const AppMode = {
 } as const;
 export type AppMode = (typeof AppMode)[keyof typeof AppMode];
 
+export const AppMenu = {
+  FILE: "file",
+  EDIT: "edit",
+  SELECTION: "selection",
+  VIEW: "view",
+  HELP: "help",
+} as const;
+export type AppMenu = (typeof AppMenu)[keyof typeof AppMenu];
+
 export const SettingsCategory = {
   APPEARANCE: "appearance",
   EDITOR: "editor",

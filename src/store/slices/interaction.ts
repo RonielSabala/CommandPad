@@ -1,11 +1,15 @@
-import { RunbookView } from "@/common/enums";
+import { AppMode, RunbookView } from "@/common/enums";
 import { revealBlocks } from "@/utils/blockOutline";
 import { withSetMember } from "@/utils/collections";
 import { getVariableKey } from "@/utils/resolution";
 import { revealVariables } from "@/utils/variableSections";
 
 import type { StoreKit } from "@/store/kit";
-import { getActiveTab, getRunbookView } from "@/store/selectors";
+import {
+  getActiveTab,
+  getRunbookView,
+  getSelectableRowIds,
+} from "@/store/selectors";
 import { withActiveTab, withTab } from "@/store/tabState";
 import type { StoreState } from "@/store/types";
 
@@ -27,6 +31,8 @@ type InteractionActions = Pick<
   | "setVariableSelected"
   | "toggleVariableSelection"
   | "clearVariableSelection"
+  | "selectAllRows"
+  | "invertRowSelection"
   | "setSelectKeyHeld"
   | "setLinkKeyHeld"
   | "setScrollTop"
@@ -59,14 +65,29 @@ export function createInteractionSlice(kit: StoreKit): InteractionActions {
     }
   }
 
+  /** Selects the rows of the view showing that `isPicked` picks. */
+  function selectRows(isPicked: (selected: boolean) => boolean) {
+    const state = get();
+    if (state.mode === AppMode.READ) {
+      return;
+    }
+
+    const key =
+      getRunbookView(state) === RunbookView.VARIABLES
+        ? "selectedVariableIds"
+        : "selectedBlockIds";
+
+    set({
+      [key]: new Set(
+        getSelectableRowIds(state).filter((id) => isPicked(state[key].has(id))),
+      ),
+    });
+  }
+
   return {
     revealBlock: (tabId, blockId, tone) => {
       get().switchTab(tabId);
-
-      const view = getRunbookView(get());
-      if (view !== RunbookView.PREVIEW) {
-        get().toggleRunbookView(view);
-      }
+      get().showRunbookView(RunbookView.PREVIEW);
 
       setShowing(blockId, {
         pendingRevealBlockId: blockId,
@@ -87,9 +108,7 @@ export function createInteractionSlice(kit: StoreKit): InteractionActions {
     clearBlockReveal: () => set({ revealedBlockId: null }),
 
     revealVariable: (variableId, tone) => {
-      if (getRunbookView(get()) !== RunbookView.VARIABLES) {
-        get().toggleRunbookView(RunbookView.VARIABLES);
-      }
+      get().showRunbookView(RunbookView.VARIABLES);
 
       // A folded section unfolds to show it
       set((s) => {
@@ -216,6 +235,9 @@ export function createInteractionSlice(kit: StoreKit): InteractionActions {
 
       set({ selectedVariableIds: new Set() });
     },
+
+    selectAllRows: () => selectRows(() => true),
+    invertRowSelection: () => selectRows((selected) => !selected),
 
     setSelectKeyHeld: (held) => set({ selectKeyHeld: held }),
     setLinkKeyHeld: (held) => set({ linkKeyHeld: held }),

@@ -132,6 +132,11 @@
   --panel-scroll-gutter: 0.25rem;
 
   --header-height: 3.5rem;
+  --workspace-header-height: 2.75rem;
+  --workspace-header-logo-size: 1.5rem;
+  --quick-open-button-width: 30rem;
+  --menu-bar-runbook-max-width: 20rem;
+
   --scrollbar-size: 0.625rem;
   --tab-max-width: 12rem;
   --tab-min-width: 4rem;

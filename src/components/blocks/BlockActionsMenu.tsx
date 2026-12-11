@@ -1,6 +1,5 @@
-import { BLOCK_TYPE_ORDER } from "@/blocks";
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import { BlockType, type InsertPosition } from "@/common/enums";
+import { BlockType } from "@/common/enums";
 import { ActionsMenu } from "@/components/common/contextMenu/ActionsMenu";
 import {
   ContextMenuItem,
@@ -21,32 +20,10 @@ import { foldsSubsections } from "@/utils/blockOutline";
 import { classNames } from "@/utils/string";
 import { useContext } from "react";
 
-import { getBlockIcon, getBlockInfo, type BlockViewProps } from "./blockViews";
+import { BlockTypeItems } from "./BlockTypeItems";
+import { getBlockInfo, type BlockViewProps } from "./blockViews";
 
 type Props = BlockViewProps;
-
-interface InsertItemsProps {
-  blockId: string;
-  position: InsertPosition;
-}
-
-function InsertItems({ blockId, position }: InsertItemsProps) {
-  const t = useTranslation();
-  const { addBlock } = useStoreActions();
-
-  return BLOCK_TYPE_ORDER.map((type) => {
-    const Icon = getBlockIcon(type);
-    return (
-      <ContextMenuItem
-        key={type}
-        icon={<Icon className={STANDARD_ICON_CLASS} />}
-        onSelect={() => void addBlock(type, { blockId, position })}
-      >
-        {t.blocks.typeLabel[type]}
-      </ContextMenuItem>
-    );
-  });
-}
 
 /** Folds or unfolds every subheading under a heading that has any. */
 function SubheadingsToggleItem({ blockId }: { blockId: string }) {
@@ -73,7 +50,7 @@ export function BlockActionsMenu({ block, variableMap, secretKeys }: Props) {
   const Info = getBlockInfo(block.type);
   const blockId = block.id;
   const isNote = block.type === BlockType.NOTE;
-  const { duplicateBlock, removeBlock, toggleBlockSelection } =
+  const { addBlock, duplicateBlock, removeBlock, toggleBlockSelection } =
     useStoreActions();
 
   const isSelected = useStore((state) => state.selectedBlockIds.has(blockId));
@@ -131,7 +108,11 @@ export function BlockActionsMenu({ block, variableMap, secretKeys }: Props) {
           aboveLabel={t.blocks.insertAbove}
           belowLabel={t.blocks.insertBelow}
         >
-          {(position) => <InsertItems blockId={blockId} position={position} />}
+          {(position) => (
+            <BlockTypeItems
+              onSelect={(type) => void addBlock(type, { blockId, position })}
+            />
+          )}
         </InsertSubmenus>
 
         <ContextMenuSeparator />

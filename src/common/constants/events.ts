@@ -84,6 +84,12 @@ export const Modifier = {
 } as const;
 export type Modifier = (typeof Modifier)[keyof typeof Modifier];
 
+// Pointers
+
+export const PointerType = {
+  TOUCH: "touch",
+} as const;
+
 // Mouse buttons
 
 export const MouseButton = {

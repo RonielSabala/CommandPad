@@ -1,4 +1,4 @@
-import { MIDDLE_DOT } from "@/common/config";
+import { MIDDLE_DOT, SiteLink } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
 import { Anchor } from "@/common/constants/dom";
 import { AppRoute } from "@/common/constants/routes";
@@ -56,16 +56,8 @@ export function FooterLegalLinks() {
 export function FooterLinks() {
   return (
     <div className="footer-links">
-      <FooterLink
-        icon={Github}
-        title="GitHub"
-        href="https://github.com/RonielSabala"
-      />
-      <FooterLink
-        icon={Linkedin}
-        title="LinkedIn"
-        href="https://www.linkedin.com/in/ronielsabala/"
-      />
+      <FooterLink icon={Github} title="GitHub" href={SiteLink.GITHUB} />
+      <FooterLink icon={Linkedin} title="LinkedIn" href={SiteLink.LINKEDIN} />
     </div>
   );
 }

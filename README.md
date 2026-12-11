@@ -49,7 +49,7 @@ It is also deliberately **local-first**: there is no backend and no account. Eve
 
 ## Documentation
 
-Full usage documentation lives **inside the app**: click the book icon in the header, or open `/docs` directly. It covers every concept with live, interactive examples.
+Full usage documentation lives **inside the app**: pick **Help > Documentation** in the menu bar, or open `/docs` directly. It covers every concept with live, interactive examples.
 
 ---
 
