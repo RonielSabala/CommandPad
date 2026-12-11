@@ -1,6 +1,8 @@
 import { SiteLink } from "@/common/config";
+import { CssClass } from "@/common/constants/css";
 import { tooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
+import { classNames } from "@/utils/string";
 
 import "./Header.css";
 import { MenuBar } from "./menuBar/MenuBar";
@@ -15,7 +17,10 @@ export function Header() {
     <header className="header-bar workspace-header">
       <div className="workspace-header-start">
         <button
-          className="workspace-header-logo"
+          className={classNames(
+            "workspace-header-logo",
+            CssClass.NO_USER_SELECT,
+          )}
           aria-label={t.header.reloadTitle}
           onClick={() => location.reload()}
           {...tooltip(t.header.reloadTitle)}
