@@ -25,6 +25,7 @@ import { memo, useEffect, useState } from "react";
 import { Copy, FolderFill, Vr } from "react-bootstrap-icons";
 
 import { LibraryContextMenu } from "../menu/LibraryContextMenu";
+import { LibraryCopyPathItem } from "../menu/LibraryCopyPathItem";
 import { LibraryDownloadItem } from "../menu/LibraryDownloadItem";
 import { LibraryMenuItems } from "../menu/LibraryMenuItems";
 import { FolderProperties } from "../menu/LibraryProperties";
@@ -127,6 +128,7 @@ export const LibraryFolderRow = memo(function LibraryFolderRow({
     ),
     readActions: (
       <>
+        <LibraryCopyPathItem folderId={folderId} />
         <LibraryDownloadItem folderId={folderId} disabled={empty} />
         <InfoMenuItem label={t.info.properties} onSelect={info.open} />
       </>

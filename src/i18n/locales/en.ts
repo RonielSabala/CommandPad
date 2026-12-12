@@ -142,6 +142,7 @@ export const en: Messages = {
     stopSyncing: "Stop syncing",
     rename: "Rename",
     resetName: "Reset name",
+    copyPath: "Copy path",
     newFolder: "New folder",
     newRunbook: "New runbook",
     new: "New",
@@ -1463,6 +1464,8 @@ If something goes wrong, undo it in this order:
         `**Naming it yourself:** double-click the empty space beside a runbook's name in the list above, or its tab, or pick **${renameLabel}** from either menu, then press Enter or Escape to keep the name. A name you choose stays put while you edit the runbook; **${resetNameLabel}** goes back to auto-labelling.`,
       properties: (propertiesLabel) =>
         `**${propertiesLabel}**, in a folder's or runbook's menu, shows where it lives and how big it is, and a runbook's also lists the runbooks it embeds and the ones embedding it; right-click empty space in the list for the same about the whole library.`,
+      copyPath: (copyPathLabel) =>
+        `**${copyPathLabel}**, in a folder's or runbook's menu, puts its place in the library on your clipboard, written from the top of the library.`,
       folders: (
         newFolderLabel,
         newRunbookLabel,

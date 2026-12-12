@@ -148,6 +148,7 @@ export interface Messages {
     stopSyncing: string;
     rename: string;
     resetName: string;
+    copyPath: string;
     newFolder: string;
     newRunbook: string;
     new: string;
@@ -890,6 +891,7 @@ export interface Messages {
       autoLabel: string;
       manualName: (renameLabel: string, resetNameLabel: string) => string;
       properties: (propertiesLabel: string) => string;
+      copyPath: (copyPathLabel: string) => string;
       folders: (
         newFolderLabel: string,
         newRunbookLabel: string,

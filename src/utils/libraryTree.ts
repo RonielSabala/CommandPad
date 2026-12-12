@@ -262,16 +262,25 @@ function folderTrail(
   return trail;
 }
 
+/** The shown names of the folders from the top level down to `folderId`. */
+export function folderNames(
+  folders: readonly LibraryFolder[],
+  folderId: string | null | undefined,
+  t: Messages,
+): string[] {
+  return [...folderTrail(folders, folderId)].reverse().map(folderName(t));
+}
+
 /** Where a folder's contents live. */
 export function folderLocation(
   folders: readonly LibraryFolder[],
   folderId: string | null,
   t: Messages,
 ): string {
-  const nameFolder = folderName(t);
-  const names = [...folderTrail(folders, folderId)].reverse().map(nameFolder);
-
-  return LibraryFolderConfig.ROOT_PATH + folderPath(names);
+  return (
+    LibraryFolderConfig.ROOT_PATH +
+    folderPath(folderNames(folders, folderId, t))
+  );
 }
 
 /** What sits directly inside a folder. */

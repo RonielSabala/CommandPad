@@ -79,6 +79,7 @@ export function RunbookLibraryDocs() {
         )}
       />
       <Prose text={t.docs.runbookLibrary.properties(t.info.properties)} />
+      <Prose text={t.docs.runbookLibrary.copyPath(t.runbooks.copyPath)} />
       <Prose text={t.docs.runbookLibrary.uniqueNames} />
       <Prose text={t.docs.runbookLibrary.labelDetails} />
       <Prose text={t.docs.runbookLibrary.autoSave} />

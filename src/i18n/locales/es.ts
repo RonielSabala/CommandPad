@@ -142,6 +142,7 @@ export const es: Messages = {
     stopSyncing: "Dejar de sincronizar",
     rename: "Renombrar",
     resetName: "Restablecer nombre",
+    copyPath: "Copiar ruta",
     newFolder: "Nueva carpeta",
     newRunbook: "Nuevo libro",
     new: "Nuevo",
@@ -1495,6 +1496,8 @@ Si algo sale mal, deshazlo en este orden:
         `**Ponerle nombre tú mismo:** haz doble clic en el espacio vacío junto al nombre de un libro en la lista de arriba, o en su pestaña, o elige **${renameLabel}** en cualquiera de sus menús, y pulsa Enter o Escape para conservar el nombre. Un nombre que eliges se mantiene mientras editas el libro; **${resetNameLabel}** vuelve al etiquetado automático.`,
       properties: (propertiesLabel) =>
         `**${propertiesLabel}**, en el menú de una carpeta o de un libro, muestra dónde está y cuánto ocupa, y el de un libro también lista los libros que incrusta y los que lo incrustan; haz clic derecho en un espacio vacío de la lista para ver lo mismo de toda la biblioteca.`,
+      copyPath: (copyPathLabel) =>
+        `**${copyPathLabel}**, en el menú de una carpeta o de un libro, copia al portapapeles su lugar en la biblioteca, escrito desde la raíz.`,
       folders: (
         newFolderLabel,
         newRunbookLabel,

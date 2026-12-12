@@ -37,6 +37,7 @@ import {
 import { RunbookSecretBadge } from "../badges/RunbookSecretBadge";
 import { RunbookSyncBadge } from "../badges/RunbookSyncBadge";
 import { LibraryContextMenu } from "../menu/LibraryContextMenu";
+import { LibraryCopyPathItem } from "../menu/LibraryCopyPathItem";
 import { RunbookProperties } from "../menu/LibraryProperties";
 
 import { libraryDepthStyle } from "./libraryDepth";
@@ -138,7 +139,10 @@ export const LibraryRunbookRow = memo(function LibraryRunbookRow({
   const startRenamingOnBlank = renameOnBlank(readMode, () => setRenaming(true));
 
   const readActions = (
-    <InfoMenuItem label={t.info.properties} onSelect={info.open} />
+    <>
+      <LibraryCopyPathItem folderId={runbook.folderId} name={runbookLabel} />
+      <InfoMenuItem label={t.info.properties} onSelect={info.open} />
+    </>
   );
 
   const endActions = (
