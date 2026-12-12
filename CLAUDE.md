@@ -415,6 +415,7 @@ A user can rebind any `REBINDABLE_KEYBINDINGS` action (not Escape, gestures or n
 One app-wide layer replaces native `title`.
 
 - `tooltip(text, variant?)` (`components/common/tooltip/tooltip.ts`) returns the `data-` props; a falsy text returns `{}`. It does **not** set `aria-label`; icon-only controls add their own.
+- A tooltip that only repeats text its trigger shows (a name, a value) is `clippedTooltip`: the layer measures once the delay ends and shows it only if the trigger or a box inside it clips its text.
 - `TooltipLayer` is mounted once in `App`, delegates `pointerover`/`focusin` on `document` via `closest([data-tooltip])`, renders one portalled bubble, and renders nothing until first used.
 - Timing: `TooltipConfig.SHOW_DELAY_MS`, then `WARM_DELAY_MS` (non-zero) within `WARM_WINDOW_MS`; moving to another trigger hides the current one immediately; warm hand-offs skip the fade (`is-instant`). Leaving before the delay cancels without arming the warm window.
 - Opens only on keyboard focus (`:focus-visible`), hides on pointerdown, keys, scroll, resize, blur; doesn't follow its anchor.

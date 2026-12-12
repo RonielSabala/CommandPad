@@ -31,7 +31,7 @@ import {
   publishRichTooltipSlot,
   subscribeRichTooltipRequests,
 } from "./richTooltip";
-import { tooltipTarget } from "./tooltip";
+import { tooltipAddsText, tooltipTarget } from "./tooltip";
 import { placeTooltip, type TooltipPlacement } from "./tooltipPlacement";
 
 interface ActiveTooltip {
@@ -131,6 +131,12 @@ export function TooltipLayer() {
       element: HTMLElement,
       richId = element.getAttribute(DataAttr.TOOLTIP_RICH),
     ) => {
+      // Measured once the delay is over, never on every pointerover
+      if (!richId && !tooltipAddsText(element)) {
+        hide();
+        return;
+      }
+
       const next: ActiveTooltip = {
         element,
         text: element.getAttribute(DataAttr.TOOLTIP) ?? "",
@@ -147,7 +153,7 @@ export function TooltipLayer() {
       setActive(next);
       setPinned(false);
     },
-    [],
+    [hide],
   );
 
   /** The content is being edited. */

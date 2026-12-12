@@ -13,7 +13,7 @@ import { DragHandle } from "@/components/common/DragHandle";
 import { DragImage } from "@/components/common/DragImage";
 import { InfoMenuItem } from "@/components/common/info/InfoMenuItem";
 import { useInfoTooltip } from "@/components/common/info/useInfoTooltip";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import {
   getTabByRunbookId,
@@ -196,7 +196,7 @@ export const LibraryRunbookRow = memo(function LibraryRunbookRow({
               void loadLibraryRunbook(runbookId);
             }}
             onDoubleClick={() => setRenaming(!readMode)}
-            {...tooltip(runbookLabel)}
+            {...clippedTooltip(runbookLabel)}
           />
 
           {path && <span className="library-runbook-row-path">{path}</span>}

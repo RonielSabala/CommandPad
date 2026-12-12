@@ -9,7 +9,10 @@ import { DragHandle } from "@/components/common/DragHandle";
 import { DragImage } from "@/components/common/DragImage";
 import { InfoMenuItem } from "@/components/common/info/InfoMenuItem";
 import { useInfoTooltip } from "@/components/common/info/useInfoTooltip";
-import { NO_TOOLTIP, tooltip } from "@/components/common/tooltip/tooltip";
+import {
+  clippedTooltip,
+  NO_TOOLTIP,
+} from "@/components/common/tooltip/tooltip";
 import {
   EditorToggleChevronIcon,
   FolderOpenFillIcon,
@@ -195,7 +198,7 @@ export const LibraryFolderRow = memo(function LibraryFolderRow({
           onRenameEnd={stopRenaming}
           aria-expanded={empty ? undefined : !folder.collapsed}
           onClick={() => toggleLibraryFolder(folderId)}
-          {...tooltip(folderName)}
+          {...clippedTooltip(folderName)}
         />
       </div>
 

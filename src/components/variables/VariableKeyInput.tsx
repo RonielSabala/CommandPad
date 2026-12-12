@@ -4,7 +4,7 @@ import { Key } from "@/common/constants/events";
 import { AppMode, TooltipVariant, VariableField } from "@/common/enums";
 import { useDomScrollTarget } from "@/components/common/scrollTarget";
 import { StickyScrollbar } from "@/components/common/StickyScrollbar";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { usePairWrapping } from "@/hooks/usePairWrapping";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions } from "@/store/store";
@@ -73,10 +73,9 @@ export function VariableKeyInput({
 
           handlePairWrap(event);
         }}
-        {...tooltip(
-          unused ? t.variables.unusedTitle(variableKey) : variableKey,
-          TooltipVariant.CODE,
-        )}
+        {...(unused
+          ? tooltip(t.variables.unusedTitle(variableKey), TooltipVariant.CODE)
+          : clippedTooltip(variableKey, TooltipVariant.CODE))}
       />
 
       {scrollable && (

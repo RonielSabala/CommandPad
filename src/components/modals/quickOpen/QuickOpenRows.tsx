@@ -2,7 +2,7 @@ import { CssClass } from "@/common/constants/css";
 import { AriaRole } from "@/common/constants/dom";
 import type { PaletteCommand } from "@/common/enums";
 import { Kbd } from "@/components/common/Kbd";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { clippedTooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import { libraryPath, type LibraryRunbookListing } from "@/utils/libraryTree";
 import { displayLabel } from "@/utils/runbook";
@@ -56,7 +56,7 @@ function QuickOpenOption({
         tabIndex={-1}
         onClick={() => onActivate(index)}
         onPointerMove={() => onHighlight(index)}
-        {...tooltip(tip)}
+        {...clippedTooltip(tip)}
       >
         {children}
       </button>

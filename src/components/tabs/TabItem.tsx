@@ -6,7 +6,7 @@ import type { Tab } from "@/common/types";
 import { useInfoTooltip } from "@/components/common/info/useInfoTooltip";
 import { RenameInput } from "@/components/common/RenameInput";
 import { useRichTooltip } from "@/components/common/tooltip/richTooltip";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { CloseIcon } from "@/components/icons";
 import { RunbookProperties } from "@/components/sidebar/runbooks/menu/LibraryProperties";
 import { blockDrag } from "@/hooks/blockDrag";
@@ -88,7 +88,7 @@ export function TabItem({ tab, renaming, onRename, onRenameEnd }: Props) {
           dropSide === TabDropSide.RIGHT && "drag-over-right",
           dragging && CssClass.DRAGGING,
         )}
-        {...(renaming ? {} : tooltip(tabLabel))}
+        {...(renaming ? {} : clippedTooltip(tabLabel))}
         draggable={!renaming}
         onClick={() => switchTab(tabId)}
         onMouseDown={(event) => {
