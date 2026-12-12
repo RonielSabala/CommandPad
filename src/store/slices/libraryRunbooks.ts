@@ -407,7 +407,7 @@ export function createLibraryRunbooksSlice(
       const shown = displayLabel(label, t);
       const existing = state.libraryRunbooks.find(
         (r) =>
-          r.filename === filename ||
+          (filename !== "" && r.filename === filename) ||
           (!r.folderId && displayLabel(r.label, t) === shown),
       );
 
@@ -548,7 +548,7 @@ export function createLibraryRunbooksSlice(
 
       return await get().addLibraryRunbook(
         decrypted.content,
-        generateId(),
+        "",
         getMessages(get().language).dialogs.pastedRunbook,
         undefined,
         undefined,
