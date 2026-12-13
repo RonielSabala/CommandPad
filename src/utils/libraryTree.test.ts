@@ -8,16 +8,19 @@ import type { LibraryFolder, LibraryRunbook } from "@/common/types";
 import { getMessages } from "@/i18n/messages";
 import { describe, expect, it } from "vitest";
 
+import type { TextRange } from "./fuzzy";
 import {
   collapsesSubtree,
   displayFolderName,
   folderLocation,
   folderSubtree,
   foundRunbooks,
+  fuzzyFoundRunbooks,
   isLibraryLevelOutOfOrder,
   libraryDropZone,
   libraryFolderDropParent,
   libraryLevel,
+  libraryPath,
   libraryRows,
   libraryRunbookDropParent,
   libraryRunbookPath,
@@ -230,6 +233,62 @@ describe("foundRunbooks ranking", () => {
       "inside",
       "prefix",
       "prefix2",
+    ]);
+  });
+});
+
+describe("fuzzyFoundRunbooks", () => {
+  const named = (id: string, label: string, folderId?: string) => ({
+    ...runbook(id, folderId),
+    label,
+  });
+
+  const folders = [folder("ops"), folder("db", "ops")];
+  const runbooks = [
+    named("scattered", "Database push"),
+    named("words", "Deep pull", "db"),
+    named("run", "Deploy"),
+    named("path", "Backup", "db"),
+    named("file", "Notes"),
+  ];
+
+  /** The matched parts of `text`. */
+  const parts = (text: string, ranges: readonly TextRange[]) =>
+    ranges.map(({ start, end }) => text.slice(start, end));
+
+  /** Each runbook found, with its matched path parts, then name parts. */
+  const found = (query: string, recentIds?: string[]) =>
+    fuzzyFoundRunbooks(folders, runbooks, query, en, recentIds).map(
+      ({ listing, nameRanges, pathRanges }) => [
+        listing.runbook.id,
+        [
+          ...parts(libraryPath(listing.path), pathRanges),
+          ...parts(listing.runbook.label, nameRanges),
+        ],
+      ],
+    );
+
+  it("finds names first, the closest first, then paths, then filenames", () => {
+    expect(found("dep")).toEqual([
+      ["run", ["Dep"]],
+      ["words", ["De", "p"]],
+      ["scattered", ["D", "e", "p"]],
+    ]);
+    expect(found("dbb")).toEqual([["path", ["db", "B"]]]);
+    expect(found("file.json")).toEqual([["file", []]]);
+  });
+
+  it("highlights a match that runs from a folder into the name", () => {
+    expect(found("db/back")).toEqual([["path", ["db", "Back"]]]);
+  });
+
+  it("lists recent runbooks first with no query", () => {
+    expect(found("", ["path"]).map(([id]) => id)).toEqual([
+      "path",
+      "words",
+      "scattered",
+      "run",
+      "file",
     ]);
   });
 });

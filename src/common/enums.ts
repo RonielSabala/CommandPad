@@ -66,6 +66,14 @@ export const QueryMatch = {
 } as const;
 export type QueryMatch = (typeof QueryMatch)[keyof typeof QueryMatch];
 
+/** Where a fuzzy search found a runbook. */
+export const FuzzyTier = {
+  NAME: 0,
+  PATH: 1,
+  FILENAME: 2,
+} as const;
+export type FuzzyTier = (typeof FuzzyTier)[keyof typeof FuzzyTier];
+
 // Directions and order
 
 export const MoveDirection = {

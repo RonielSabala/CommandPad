@@ -4,6 +4,7 @@ import {
   PATH_SEPARATOR,
 } from "@/common/config";
 import {
+  FuzzyTier,
   LibraryDropZone,
   LibraryItemKind,
   type QueryMatch,
@@ -13,6 +14,13 @@ import type { LibraryFolder, LibraryRunbook } from "@/common/types";
 import { getMessages } from "@/i18n/messages";
 import { LANGUAGE_ORDER, type Messages } from "@/i18n/types";
 
+import {
+  EMPTY_RANGES,
+  fuzzyMatcher,
+  rangesWithin,
+  type FuzzyMatch,
+  type TextRange,
+} from "./fuzzy";
 import { folderPath, joinPath } from "./path";
 import { displayLabel } from "./runbook";
 import { isOutOfOrder, sortedByName } from "./sort";
@@ -39,6 +47,13 @@ export type LibraryRunbookListing = Extract<
   LibraryRow,
   { kind: typeof LibraryItemKind.RUNBOOK }
 > & { path: readonly string[] };
+
+/** A runbook a fuzzy search found. */
+export interface FoundRunbook {
+  listing: LibraryRunbookListing;
+  nameRanges: readonly TextRange[];
+  pathRanges: readonly TextRange[];
+}
 
 interface LibraryItems {
   folders: LibraryFolder[];
@@ -146,21 +161,14 @@ export function libraryRows(
   return rows;
 }
 
-/** Every runbook `query` finds, closest name first. */
-export function foundRunbooks(
+/** Every runbook, with its name and folders as shown, in library order. */
+function namedRunbookListings(
   folders: readonly LibraryFolder[],
   runbooks: readonly LibraryRunbook[],
-  query: string,
   t: Messages,
-  recentIds: readonly string[] = [],
-): LibraryRunbookListing[] {
+): { listing: LibraryRunbookListing; name: string }[] {
   const { subfolders, contents } = libraryChildren(folders, runbooks);
-  const recency = new Map(recentIds.map((id, index) => [id, index]));
-  const found: {
-    listing: LibraryRunbookListing;
-    match: QueryMatch;
-    recency: number;
-  }[] = [];
+  const listings: { listing: LibraryRunbookListing; name: string }[] = [];
 
   const nameFolder = folderName(t);
   const nameRunbook = runbookName(t);
@@ -171,23 +179,133 @@ export function foundRunbooks(
     }
 
     for (const runbook of contents.get(parentId) ?? []) {
-      const name = nameRunbook(runbook);
-
-      if (matchesQuery(query, libraryPath([...path, name]), runbook.filename)) {
-        found.push({
-          listing: { kind: LibraryItemKind.RUNBOOK, runbook, depth: 0, path },
-          match: queryMatch(query, name),
-          recency: recency.get(runbook.id) ?? recentIds.length,
-        });
-      }
+      listings.push({
+        listing: { kind: LibraryItemKind.RUNBOOK, runbook, depth: 0, path },
+        name: nameRunbook(runbook),
+      });
     }
   };
 
   visit(null, EMPTY_PATH);
+  return listings;
+}
+
+/** Every runbook `query` finds. */
+export function foundRunbooks(
+  folders: readonly LibraryFolder[],
+  runbooks: readonly LibraryRunbook[],
+  query: string,
+  t: Messages,
+  recentIds: readonly string[] = [],
+): LibraryRunbookListing[] {
+  const recency = new Map(recentIds.map((id, index) => [id, index]));
+  const found: {
+    listing: LibraryRunbookListing;
+    match: QueryMatch;
+    recency: number;
+  }[] = [];
+
+  for (const { listing, name } of namedRunbookListings(folders, runbooks, t)) {
+    const { runbook, path } = listing;
+
+    if (matchesQuery(query, libraryPath([...path, name]), runbook.filename)) {
+      found.push({
+        listing,
+        match: queryMatch(query, name),
+        recency: recency.get(runbook.id) ?? recentIds.length,
+      });
+    }
+  }
 
   return found
     .sort((a, b) => a.match - b.match || a.recency - b.recency)
     .map(({ listing }) => listing);
+}
+
+interface FuzzyRank {
+  tier: FuzzyTier;
+  score: number;
+  recency: number;
+}
+
+/** What `match` found in a runbook shown as `name`. */
+function fuzzyRunbookMatch(
+  match: (text: string) => FuzzyMatch | null,
+  listing: LibraryRunbookListing,
+  name: string,
+): (FoundRunbook & Omit<FuzzyRank, "recency">) | null {
+  const byName = match(name);
+  if (byName) {
+    return {
+      listing,
+      tier: FuzzyTier.NAME,
+      score: byName.score,
+      nameRanges: byName.ranges,
+      pathRanges: EMPTY_RANGES,
+    };
+  }
+
+  const pathText = libraryPath(listing.path);
+  const fullPath = libraryPath([...listing.path, name]);
+  const byPath = match(fullPath);
+
+  if (byPath) {
+    return {
+      listing,
+      tier: FuzzyTier.PATH,
+      score: byPath.score,
+      nameRanges: rangesWithin(
+        byPath.ranges,
+        fullPath.length - name.length,
+        fullPath.length,
+      ),
+      pathRanges: rangesWithin(byPath.ranges, 0, pathText.length),
+    };
+  }
+
+  const byFilename = match(listing.runbook.filename);
+  return (
+    byFilename && {
+      listing,
+      tier: FuzzyTier.FILENAME,
+      score: byFilename.score,
+      nameRanges: EMPTY_RANGES,
+      pathRanges: EMPTY_RANGES,
+    }
+  );
+}
+
+/** Every runbook `query` finds fuzzily: names, then paths, then filenames. */
+export function fuzzyFoundRunbooks(
+  folders: readonly LibraryFolder[],
+  runbooks: readonly LibraryRunbook[],
+  query: string,
+  t: Messages,
+  recentIds: readonly string[] = [],
+): FoundRunbook[] {
+  const recency = new Map(recentIds.map((id, index) => [id, index]));
+  const match = fuzzyMatcher(query);
+  const found: (FoundRunbook & FuzzyRank)[] = [];
+
+  for (const { listing, name } of namedRunbookListings(folders, runbooks, t)) {
+    const matched = fuzzyRunbookMatch(match, listing, name);
+    if (matched) {
+      found.push({
+        ...matched,
+        recency: recency.get(listing.runbook.id) ?? recentIds.length,
+      });
+    }
+  }
+
+  return found
+    .sort(
+      (a, b) => a.tier - b.tier || b.score - a.score || a.recency - b.recency,
+    )
+    .map(({ listing, nameRanges, pathRanges }) => ({
+      listing,
+      nameRanges,
+      pathRanges,
+    }));
 }
 
 /** The runbooks the library list shows. */

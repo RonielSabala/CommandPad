@@ -1531,7 +1531,7 @@ Si algo sale mal, deshazlo en este orden:
       zipImport: (importZipLabel) =>
         `**Recupérala:** suelta un \`.zip\` en la biblioteca, o elige **${importZipLabel}** en la flecha junto al botón de importar. Llega en una carpeta nueva con el nombre del zip, con sus carpetas y libros dentro.`,
       quickOpen: (binding, recentlyOpened) =>
-        `**Abrir por nombre:** pulsa \`${binding}\` en cualquier parte del espacio de trabajo para buscar en toda la biblioteca por etiqueta, nombre de archivo, carpeta o ruta. Elige un resultado con las flechas y pulsa Enter para abrirlo. Los resultados se ordenan como en la búsqueda de la biblioteca y, entre nombres igual de parecidos, los que abriste por última vez van primero, marcados como \`${recentlyOpened}\`.`,
+        `**Abrir por nombre:** pulsa \`${binding}\` en cualquier parte del espacio de trabajo para buscar en toda la biblioteca por etiqueta, ruta de carpeta o nombre de archivo. Elige un resultado con las flechas y pulsa Enter para abrirlo. Los nombres que coinciden van antes que las rutas, los más parecidos primero y, entre los igual de parecidos, los libros que abriste por última vez van primero, marcados como \`${recentlyOpened}\`.`,
       commandPalette: (commandPrefix, binding) =>
         `**Ejecutar una acción:** escribe primero \`${commandPrefix}\` en la misma búsqueda, o pulsa \`${binding}\` para abrirla con \`${commandPrefix}\` ya escrito, y recorre las acciones del espacio de trabajo.`,
       uniqueNames:

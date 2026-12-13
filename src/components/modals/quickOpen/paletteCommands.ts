@@ -1,10 +1,16 @@
 import { QuickOpenConfig } from "@/common/config";
-import { PaletteCommand, QueryMatch } from "@/common/enums";
+import { PaletteCommand } from "@/common/enums";
 import { KeyBinding } from "@/common/keybindings";
 import { canRunWorkspaceAction } from "@/components/workspace/workspaceActions";
 import type { Messages } from "@/i18n/types";
 import type { StoreState } from "@/store/store";
-import { queryMatch } from "@/utils/string";
+import { fuzzyMatcher, type TextRange } from "@/utils/fuzzy";
+
+/** A command a search found. */
+export interface FoundCommand {
+  command: PaletteCommand;
+  ranges: readonly TextRange[];
+}
 
 /** The workspace action each command runs. */
 export const PALETTE_COMMANDS: Record<PaletteCommand, KeyBinding> = {
@@ -41,20 +47,23 @@ export function availableCommands(state: StoreState): PaletteCommand[] {
   );
 }
 
-/** Every command `query` finds. */
+/** Every command `query` finds fuzzily. */
 export function foundCommands(
   commands: readonly PaletteCommand[],
   query: string,
   t: Messages,
-): PaletteCommand[] {
-  const found: { command: PaletteCommand; match: QueryMatch }[] = [];
+): FoundCommand[] {
+  const match = fuzzyMatcher(query);
+  const found: (FoundCommand & { score: number })[] = [];
 
   for (const command of commands) {
-    const match = queryMatch(query, t.quickOpen.commands[command]);
-    if (match !== QueryMatch.ELSEWHERE) {
-      found.push({ command, match });
+    const matched = match(t.quickOpen.commands[command]);
+    if (matched) {
+      found.push({ command, ranges: matched.ranges, score: matched.score });
     }
   }
 
-  return found.sort((a, b) => a.match - b.match).map(({ command }) => command);
+  return found
+    .sort((a, b) => b.score - a.score)
+    .map(({ command, ranges }) => ({ command, ranges }));
 }

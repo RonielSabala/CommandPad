@@ -1499,7 +1499,7 @@ If something goes wrong, undo it in this order:
       zipImport: (importZipLabel) =>
         `**Bringing it back:** drop a \`.zip\` on the library, or pick **${importZipLabel}** from the arrow beside the import button. It lands in a new folder named after the zip, with its folders and runbooks inside.`,
       quickOpen: (binding, recentlyOpened) =>
-        `**Opening by name:** press \`${binding}\` anywhere in the workspace to search the whole library by label, filename, folder or path. Pick a result with the arrow keys and press Enter to open it. Results are ordered like the library search, and among equally close names the ones you opened last come first, tagged \`${recentlyOpened}\`.`,
+        `**Opening by name:** press \`${binding}\` anywhere in the workspace to search the whole library by label, folder path or filename. Pick a result with the arrow keys and press Enter to open it. Names that match come before paths, the closest first, and among equally close ones the runbooks you opened last come first, tagged \`${recentlyOpened}\`.`,
       commandPalette: (commandPrefix, binding) =>
         `**Running an action:** type \`${commandPrefix}\` first in the same search, or press \`${binding}\` to open it with \`${commandPrefix}\` already typed, to look through the workspace actions instead.`,
       uniqueNames:

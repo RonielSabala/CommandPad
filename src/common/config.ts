@@ -214,6 +214,18 @@ export const QuickOpenConfig = {
   COMMAND_PREFIX: ">",
 } as const;
 
+/** What each matched character of a fuzzy search is worth. */
+export const FuzzyScore = {
+  MATCH: 1,
+  SAME_CASE: 1,
+  CONSECUTIVE: 5,
+  START: 8,
+  WORD_START: 5,
+  CAMEL_CASE: 2,
+  GAP: 1,
+  WHOLE: 10,
+} as const;
+
 // Copies made by a "Duplicate" action
 
 export const DuplicateNameConfig = {
