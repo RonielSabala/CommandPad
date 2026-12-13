@@ -14,6 +14,7 @@ export function folderChoices(
   names: readonly string[],
   entries: readonly FolderEntry[],
   parentDescription: string,
+  root = "",
 ): EditorChoice[] {
   const choices = entries.map(
     ({ name, label = name, ...entry }): EditorChoice => ({
@@ -26,7 +27,7 @@ export function folderChoices(
   if (names.length > 0) {
     choices.push({
       label: RunbookBlockConfig.PARENT_FOLDER_LABEL,
-      value: folderPath(names.slice(0, -1)),
+      value: root + folderPath(names.slice(0, -1)),
       describe: () => parentDescription,
       folder: true,
       pinned: true,

@@ -77,11 +77,7 @@ export function useTabUnresolved(tab: Tab): boolean {
       (state: StoreState) =>
         !references &&
         runbookBlocks.length > 0 &&
-        (hasUnresolvedEmbeds(
-          runbookBlocks,
-          state.libraryRunbooks,
-          state.embeddedRunbooks,
-        ) ||
+        (hasUnresolvedEmbeds(runbookBlocks, state, state.embeddedRunbooks) ||
           runbookBlocks.some((block) =>
             hasUnresolvedBlockOverrides(block, variableMap, state),
           )),

@@ -101,7 +101,8 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
   const tabs = useStore((state) => state.tabs);
   const readMode = useStore((state) => state.mode === AppMode.READ);
   const isActive = useStore((state) => getActiveTab(state)?.id === tab.id);
-  const runbooks = useStore((state) => state.libraryRunbooks);
+  const libraryFolders = useStore((state) => state.libraryFolders);
+  const libraryRunbooks = useStore((state) => state.libraryRunbooks);
   const embeddedRunbooks = useStore((state) => state.embeddedRunbooks);
   const { switchTab, revealVariable, defineVariable } = useStoreActions();
 
@@ -114,7 +115,12 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
   const { groups, problemCount, blockCount } = useMemo(() => {
     const found = new Map<string, Problem>();
     const byCause = new Map<UnresolvedCause, Problem[]>();
-    const embedLookup = { libraryRunbooks: runbooks, embeddedRunbooks, tabs };
+    const embedLookup = {
+      libraryFolders,
+      libraryRunbooks,
+      embeddedRunbooks,
+      tabs,
+    };
     let blockCount = 0;
 
     const report = (
@@ -173,7 +179,7 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
 
       const missing =
         block.type === BlockType.RUNBOOK &&
-        isEmbedBlockUnresolved(block, runbooks, embeddedRunbooks);
+        isEmbedBlockUnresolved(block, embedLookup, embeddedRunbooks);
 
       if (missing) {
         report(
@@ -199,7 +205,8 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
     blockId,
     variableMap,
     secretKeys,
-    runbooks,
+    libraryFolders,
+    libraryRunbooks,
     embeddedRunbooks,
     tabs,
   ]);

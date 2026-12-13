@@ -1,4 +1,8 @@
-import { DuplicateNameConfig, LibraryFolderConfig } from "@/common/config";
+import {
+  DuplicateNameConfig,
+  LibraryFolderConfig,
+  PATH_SEPARATOR,
+} from "@/common/config";
 import {
   LibraryDropZone,
   LibraryItemKind,
@@ -6,7 +10,8 @@ import {
   type SortDirection,
 } from "@/common/enums";
 import type { LibraryFolder, LibraryRunbook } from "@/common/types";
-import type { Messages } from "@/i18n/types";
+import { getMessages } from "@/i18n/messages";
+import { LANGUAGE_ORDER, type Messages } from "@/i18n/types";
 
 import { folderPath, joinPath } from "./path";
 import { displayLabel } from "./runbook";
@@ -356,32 +361,103 @@ export function withLibraryLevelSorted(
   };
 }
 
-/** The folders a typed path has fully spelled. */
-export function libraryPathTrail(
+const CATALOGS = LANGUAGE_ORDER.map(getMessages);
+
+/** The texts that name an item, as stored and as each language shows it. */
+function writtenNames(
+  stored: string,
+  show: (stored: string, t: Messages) => string,
+): string[] {
+  return [stored, ...CATALOGS.map((t) => show(stored, t))];
+}
+
+export interface LibraryPath {
+  /** Whether it starts at the top of the library. */
+  rooted: boolean;
+  /** The folders it fully spells. */
+  trail: LibraryFolder[];
+  /** What follows the last folder. */
+  rest: string;
+}
+
+/** The folder in `parentId` that `text` starts with. */
+function spelledFolder(
   folders: readonly LibraryFolder[],
+  parentId: string | null,
   text: string,
-  t: Messages,
-): LibraryFolder[] {
-  const nameFolder = folderName(t);
-  const trail: LibraryFolder[] = [];
-  let rest = text;
+): { folder: LibraryFolder; step: string } | undefined {
+  if (!text.includes(PATH_SEPARATOR)) {
+    return undefined;
+  }
 
-  for (;;) {
-    const parentId = trail.at(-1)?.id ?? null;
-    const prefix = rest;
-    const next = folders.find(
-      (f) =>
-        f.parentId === parentId &&
-        prefix.startsWith(folderPath([nameFolder(f)])),
-    );
-
-    if (!next) {
-      return trail;
+  for (const folder of folders) {
+    if (folder.parentId !== parentId) {
+      continue;
     }
 
-    trail.push(next);
-    rest = rest.slice(folderPath([nameFolder(next)]).length);
+    const step = writtenNames(folder.name, displayFolderName)
+      .map((name) => folderPath([name]))
+      .find((prefix) => text.startsWith(prefix));
+
+    if (step) {
+      return { folder, step };
+    }
   }
+
+  return undefined;
+}
+
+export function readLibraryPath(
+  folders: readonly LibraryFolder[],
+  text: string,
+): LibraryPath {
+  const { ROOT_PATH } = LibraryFolderConfig;
+  const rooted = text.startsWith(ROOT_PATH);
+
+  const trail: LibraryFolder[] = [];
+  let rest = rooted ? text.slice(ROOT_PATH.length) : text;
+
+  for (
+    let next = spelledFolder(folders, null, rest);
+    next;
+    next = spelledFolder(folders, next.folder.id, rest)
+  ) {
+    trail.push(next.folder);
+    rest = rest.slice(next.step.length);
+  }
+
+  return { rooted, trail, rest };
+}
+
+export const isLibraryPath = ({ rooted, trail }: LibraryPath) =>
+  rooted || trail.length > 0;
+
+/** The runbook a path names inside the last folder it spells. */
+export function runbookAtPath(
+  runbooks: readonly LibraryRunbook[],
+  { trail, rest }: LibraryPath,
+): LibraryRunbook | undefined {
+  const folderId = trail.at(-1)?.id ?? null;
+  const name = rest.trim();
+
+  return name
+    ? runbooks.find(
+        (runbook) =>
+          runbookParent(runbook) === folderId &&
+          writtenNames(runbook.label.trim(), displayLabel).includes(name),
+      )
+    : undefined;
+}
+
+export function libraryRunbookPath(
+  folders: readonly LibraryFolder[],
+  runbook: LibraryRunbook,
+  t: Messages,
+): string {
+  return libraryPath([
+    ...folderNames(folders, runbook.folderId, t),
+    displayLabel(runbook.label, t),
+  ]);
 }
 
 /** `name` numbered past what its siblings show, each name shown by `show`. */

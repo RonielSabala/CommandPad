@@ -140,7 +140,7 @@ export const LibraryRunbookRow = memo(function LibraryRunbookRow({
 
   const readActions = (
     <>
-      <LibraryCopyPathItem folderId={runbook.folderId} name={runbookLabel} />
+      <LibraryCopyPathItem runbook={runbook} />
       <InfoMenuItem label={t.info.properties} onSelect={info.open} />
     </>
   );

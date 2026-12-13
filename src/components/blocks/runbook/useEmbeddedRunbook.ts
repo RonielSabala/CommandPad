@@ -48,11 +48,12 @@ export function useEmbeddedRunbook(
   { variableMap, secretKeys }: VariableScope,
   trail: readonly string[],
 ): EmbeddedRunbookState {
-  const runbooks = useStore((state) => state.libraryRunbooks);
+  const libraryFolders = useStore((state) => state.libraryFolders);
+  const libraryRunbooks = useStore((state) => state.libraryRunbooks);
   const { loadEmbeddedRunbook } = useStoreActions();
   const source = useMemo(
-    () => resolveEmbedSource(runbooks, block),
-    [runbooks, block],
+    () => resolveEmbedSource({ libraryRunbooks, libraryFolders }, block),
+    [libraryRunbooks, libraryFolders, block],
   );
 
   const key = source?.key ?? null;

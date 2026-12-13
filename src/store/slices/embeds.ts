@@ -126,7 +126,7 @@ export function createEmbedsSlice(
 
     /** The library runbooks `runbookId` embeds, and the ones embedding it. */
     readRunbookLinks: async (runbookId) => {
-      const { libraryRunbooks, tabs } = get();
+      const { libraryFolders, libraryRunbooks, tabs } = get();
       const embedBlocks = await Promise.all(
         libraryRunbooks.map(({ id }) => readEmbedBlocks(tabs, id)),
       );
@@ -134,7 +134,11 @@ export function createEmbedsSlice(
       // Read after the wait, so a cloud embed loaded meanwhile counts
       const { embeddedRunbooks } = get();
       const embeddedId = (block: Block) =>
-        embeddedRunbookId(block, libraryRunbooks, embeddedRunbooks);
+        embeddedRunbookId(
+          block,
+          { libraryFolders, libraryRunbooks },
+          embeddedRunbooks,
+        );
 
       const own = libraryRunbooks.findIndex(({ id }) => id === runbookId);
       const usedIds = new Set(embedBlocks[own]?.map(embeddedId));

@@ -126,9 +126,10 @@ A horizontal rule between phases. It takes no other field.
 Embeds another runbook, read-only, in place: its blocks are shown and resolved against
 its own variables.
 
-- `label` (required): the label of a runbook already in the user's library, i.e. the text
-  of that runbook's first note. Only use a label the user gave you; an unknown one shows in
-  red.
+- `label` (required): a runbook already in the user's library, either by its path from the
+  top of the library (`~/Ops/Deploy`: folder names, then the runbook's label, separated by
+  `/`) or by its bare label (the text of its first note), which matches it in any folder.
+  Only use a label or path the user gave you; an unknown one shows in red.
 - `cloud` (optional): `{"provider": "onedrive" | "google-drive", "path": "folder/file.json"}`
   reads the runbook from that path in the provider's app folder instead of the library.
   `label` is then ignored, write it as `""`.

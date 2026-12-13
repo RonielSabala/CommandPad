@@ -8,12 +8,14 @@ import type {
   Block,
   CloudRunbookRef,
   EmbeddedRunbook,
+  LibraryFolder,
   LibraryRunbook,
   RunbookBlock,
   Tab,
   Variable,
 } from "@/common/types";
 
+import { isLibraryPath, readLibraryPath, runbookAtPath } from "./libraryTree";
 import { joinPath, splitPath } from "./path";
 import { findTabByRunbookId } from "./tabs";
 import { isEnumValue, isObject, isString } from "./typeGuards";
@@ -23,6 +25,12 @@ export type EmbedSource = { key: string } & (
   | { local: LibraryRunbook; cloud?: never }
   | { cloud: CloudRunbookRef; local?: never }
 );
+
+/** The library a runbook block resolves against. */
+export interface EmbedLibrary {
+  libraryFolders: readonly LibraryFolder[];
+  libraryRunbooks: readonly LibraryRunbook[];
+}
 
 export function isCloudRunbookRef(value: unknown): value is CloudRunbookRef {
   return (
@@ -46,28 +54,37 @@ export function cloudSourceKey(ref: CloudRunbookRef): string {
   ].join(RunbookBlockConfig.KEY_SEPARATOR);
 }
 
+/** By stored id, else by path, else by label anywhere. */
 export function resolveLocalRunbook(
-  libraryRunbooks: readonly LibraryRunbook[],
+  { libraryFolders, libraryRunbooks }: EmbedLibrary,
   block: Pick<RunbookBlock, "label" | "runbookId">,
 ): LibraryRunbook | null {
+  const { runbookId } = block;
+  const byId = runbookId && libraryRunbooks.find(({ id }) => id === runbookId);
+  if (byId) {
+    return byId;
+  }
+
   const label = block.label.trim();
-  let labeled: LibraryRunbook | null = null;
+  if (!label) {
+    return null;
+  }
 
-  for (const runbook of libraryRunbooks) {
-    if (runbook.id === block.runbookId) {
-      return runbook;
-    }
-
-    if (!labeled && label && runbook.label.trim() === label) {
-      labeled = runbook;
+  const path = readLibraryPath(libraryFolders, label);
+  if (isLibraryPath(path)) {
+    const found = runbookAtPath(libraryRunbooks, path);
+    if (found || path.rooted) {
+      return found ?? null;
     }
   }
 
-  return labeled;
+  return (
+    libraryRunbooks.find((runbook) => runbook.label.trim() === label) ?? null
+  );
 }
 
 export function resolveEmbedSource(
-  libraryRunbooks: readonly LibraryRunbook[],
+  library: EmbedLibrary,
   block: RunbookBlock,
 ): EmbedSource | null {
   const { cloud } = block;
@@ -77,7 +94,7 @@ export function resolveEmbedSource(
       : null;
   }
 
-  const local = resolveLocalRunbook(libraryRunbooks, block);
+  const local = resolveLocalRunbook(library, block);
   return local ? { key: localSourceKey(local.id), local } : null;
 }
 
@@ -94,61 +111,66 @@ export function isEmbedUnresolved(
 /** Each block's last source. */
 const blockSources = new WeakMap<
   RunbookBlock,
-  { libraryRunbooks: readonly LibraryRunbook[]; source: EmbedSource | null }
+  EmbedLibrary & { source: EmbedSource | null }
 >();
 
 function cachedEmbedSource(
-  libraryRunbooks: readonly LibraryRunbook[],
+  { libraryFolders, libraryRunbooks }: EmbedLibrary,
   block: RunbookBlock,
 ): EmbedSource | null {
   const cached = blockSources.get(block);
-  if (cached?.libraryRunbooks === libraryRunbooks) {
+  if (
+    cached?.libraryRunbooks === libraryRunbooks &&
+    cached.libraryFolders === libraryFolders
+  ) {
     return cached.source;
   }
 
-  const source = resolveEmbedSource(libraryRunbooks, block);
-  blockSources.set(block, { libraryRunbooks, source });
+  const library = { libraryRunbooks, libraryFolders };
+  const source = resolveEmbedSource(library, block);
+  blockSources.set(block, { ...library, source });
+
   return source;
 }
 
 export function isEmbedBlockUnresolved(
   block: RunbookBlock,
-  libraryRunbooks: readonly LibraryRunbook[],
+  library: EmbedLibrary,
   embeddedRunbooks: Readonly<Record<string, EmbeddedRunbook>>,
 ): boolean {
-  const source = cachedEmbedSource(libraryRunbooks, block);
+  const source = cachedEmbedSource(library, block);
   const status = source ? embeddedRunbooks[source.key]?.status : undefined;
+
   return isEmbedUnresolved(block, source, status);
 }
 
 export function hasUnresolvedEmbeds(
   blocks: readonly RunbookBlock[],
-  libraryRunbooks: readonly LibraryRunbook[],
+  library: EmbedLibrary,
   embeddedRunbooks: Readonly<Record<string, EmbeddedRunbook>>,
 ): boolean {
   return blocks.some((block) =>
-    isEmbedBlockUnresolved(block, libraryRunbooks, embeddedRunbooks),
+    isEmbedBlockUnresolved(block, library, embeddedRunbooks),
   );
 }
 
 /** The library runbook `block` embeds. */
 export function embeddedRunbookId(
   block: Block,
-  libraryRunbooks: readonly LibraryRunbook[],
+  library: EmbedLibrary,
   embeddedRunbooks: Readonly<Record<string, EmbeddedRunbook>>,
 ): string | undefined {
   if (block.type !== BlockType.RUNBOOK) {
     return undefined;
   }
 
-  const source = cachedEmbedSource(libraryRunbooks, block);
+  const source = cachedEmbedSource(library, block);
   return source?.cloud
     ? embeddedRunbooks[source.key]?.runbookId
     : source?.local.id;
 }
 
-export interface EmbedLookup {
-  libraryRunbooks: readonly LibraryRunbook[];
+export interface EmbedLookup extends EmbedLibrary {
   embeddedRunbooks: Readonly<Record<string, EmbeddedRunbook>>;
   tabs: readonly Tab[];
 }
@@ -156,16 +178,18 @@ export interface EmbedLookup {
 /** The embedded runbook's variables. */
 export function embeddedVariables(
   block: RunbookBlock,
-  { libraryRunbooks, embeddedRunbooks, tabs }: EmbedLookup,
+  lookup: EmbedLookup,
 ): Variable[] | null {
-  const source = cachedEmbedSource(libraryRunbooks, block);
+  const source = cachedEmbedSource(lookup, block);
   if (!source) {
     return null;
   }
 
-  const entry = embeddedRunbooks[source.key];
+  const entry = lookup.embeddedRunbooks[source.key];
   const runbookId = source.local?.id ?? entry?.runbookId;
-  const openTab = runbookId ? findTabByRunbookId(tabs, runbookId) : undefined;
+  const openTab = runbookId
+    ? findTabByRunbookId(lookup.tabs, runbookId)
+    : undefined;
 
   return openTab?.variables ?? entry?.content?.variables ?? null;
 }

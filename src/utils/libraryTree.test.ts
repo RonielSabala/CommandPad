@@ -18,9 +18,10 @@ import {
   libraryDropZone,
   libraryFolderDropParent,
   libraryLevel,
-  libraryPathTrail,
   libraryRows,
   libraryRunbookDropParent,
+  libraryRunbookPath,
+  readLibraryPath,
   repairLibrary,
   uniqueFolderName,
   uniqueRunbookLabel,
@@ -372,10 +373,10 @@ describe("libraryLevel", () => {
   });
 });
 
-describe("libraryPathTrail", () => {
+describe("readLibraryPath", () => {
   const folders = [folder("ops"), folder("deploys", "ops"), folder("a/b")];
   const trailIds = (text: string) =>
-    libraryPathTrail(folders, text, en).map((f) => f.id);
+    readLibraryPath(folders, text).trail.map((f) => f.id);
 
   it("stops at the last folder fully spelled", () => {
     expect(trailIds("")).toEqual([]);
@@ -391,6 +392,43 @@ describe("libraryPathTrail", () => {
 
   it("reads a separator inside a folder's name", () => {
     expect(trailIds("a/b/x")).toEqual(["a/b"]);
+  });
+
+  it("reads the top of the library, and what follows the last folder", () => {
+    expect(readLibraryPath(folders, "~/ops/deploys/rollback")).toEqual({
+      rooted: true,
+      trail: [folders[0], folders[1]],
+      rest: "rollback",
+    });
+    expect(readLibraryPath(folders, "ops").rooted).toBe(false);
+  });
+
+  it("reads the default folder name in any language", () => {
+    const named = [
+      { ...folder("new"), name: LibraryFolderConfig.DEFAULT_NAME },
+    ];
+    const trail = (text: string) =>
+      readLibraryPath(named, text).trail.map((f) => f.id);
+
+    expect(trail("~/New folder/x")).toEqual(["new"]);
+    expect(trail("~/Nueva carpeta/x")).toEqual(["new"]);
+  });
+});
+
+describe("libraryRunbookPath", () => {
+  it("spells a runbook from the top, as the language shows it", () => {
+    const folders = [
+      { ...folder("ops"), name: "Ops" },
+      { ...folder("new", "ops"), name: LibraryFolderConfig.DEFAULT_NAME },
+    ];
+
+    expect(libraryRunbookPath(folders, runbook("deploy", "new"), en)).toBe(
+      "~/Ops/New folder/deploy",
+    );
+    expect(libraryRunbookPath(folders, runbook("deploy", "new"), es)).toBe(
+      "~/Ops/Nueva carpeta/deploy",
+    );
+    expect(libraryRunbookPath(folders, runbook("deploy"), en)).toBe("~/deploy");
   });
 });
 

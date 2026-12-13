@@ -1,23 +1,29 @@
 import { CssClass } from "@/common/constants/css";
+import type { LibraryRunbook } from "@/common/types";
 import { ContextMenuItem } from "@/components/common/contextMenu/ContextMenu";
 import { useTranslation } from "@/i18n";
 import { useStoreApi } from "@/store/store";
-import { folderNames, libraryPath } from "@/utils/libraryTree";
+import {
+  folderNames,
+  libraryPath,
+  libraryRunbookPath,
+} from "@/utils/libraryTree";
 import { Clipboard } from "react-bootstrap-icons";
 
-interface Props {
-  folderId: string | null | undefined;
-  /** A runbook's shown name. */
-  name?: string;
-}
+/** A folder's path, or a runbook's. */
+type Props = { folderId: string } | { runbook: LibraryRunbook };
 
-export function LibraryCopyPathItem({ folderId, name }: Props) {
+export function LibraryCopyPathItem(props: Props) {
   const t = useTranslation();
   const store = useStoreApi();
 
   const copyPath = () => {
-    const names = folderNames(store.getState().libraryFolders, folderId, t);
-    const path = libraryPath(name === undefined ? names : [...names, name]);
+    const folders = store.getState().libraryFolders;
+    const path =
+      "runbook" in props
+        ? libraryRunbookPath(folders, props.runbook, t)
+        : libraryPath(folderNames(folders, props.folderId, t));
+
     void navigator.clipboard.writeText(path);
   };
 
