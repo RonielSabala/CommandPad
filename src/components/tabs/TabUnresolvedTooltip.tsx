@@ -233,10 +233,8 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
   };
 
   const edit = (id: string, key: string) => {
-    void loadVariableTooltipEditor().then(() => {
-      tip.pin();
-      setEditing({ id, key });
-    });
+    tip.pin();
+    void loadVariableTooltipEditor().then(() => setEditing({ id, key }));
   };
 
   const action = ({ cause, key }: Problem) => {

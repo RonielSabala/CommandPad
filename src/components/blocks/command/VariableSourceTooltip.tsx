@@ -266,10 +266,8 @@ export function VariableSourceTooltip({
   };
 
   const edit = (variableId: string) => {
-    void loadVariableTooltipEditor().then(() => {
-      tip.pin();
-      setEditingId(variableId);
-    });
+    tip.pin();
+    void loadVariableTooltipEditor().then(() => setEditingId(variableId));
   };
 
   const create = () => {
