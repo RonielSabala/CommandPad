@@ -2,6 +2,7 @@ import { FilePickerConfig, ZIP_EXTENSION } from "@/common/config";
 import {
   AppMode,
   CloudExportStatus,
+  CopiedContent,
   DialogTone,
   ExportFormat,
   SyncDestination,
@@ -288,7 +289,7 @@ export function createTransferSlice(
         readEmbeddedForExport,
       );
 
-      await navigator.clipboard.writeText(text);
+      await get().copyToClipboard(text, CopiedContent.MARKDOWN);
     },
   };
 }

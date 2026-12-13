@@ -5,11 +5,13 @@ import { createCloudBrowse } from "./cloudBrowse";
 import { createCloudSave } from "./cloudSave";
 import { createContentService } from "./content";
 import { createEmbedLoading, createEmbedState } from "./embeds";
+import { createNoticeService } from "./notice";
 import { createSyncService } from "./sync";
 import { createVaultFlows, createVaultRecords } from "./vault";
 
 /** Every private helper the slices share, built in dependency order. */
 export function createStoreServices(kit: StoreKit) {
+  const notice = createNoticeService(kit);
   const sync = createSyncService(kit);
   const embedState = createEmbedState(kit);
   const vaultRecords = createVaultRecords(kit);
@@ -26,6 +28,7 @@ export function createStoreServices(kit: StoreKit) {
   });
   const embedLoading = createEmbedLoading(kit, { ...content });
   const cloudSave = createCloudSave(kit, {
+    ...notice,
     ...sync,
     ...content,
     ...vaultFlows,
@@ -75,6 +78,7 @@ export function createStoreServices(kit: StoreKit) {
   };
 
   return {
+    ...notice,
     ...sync,
     ...embedState,
     ...vaultRecords,

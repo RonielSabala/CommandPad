@@ -5,6 +5,7 @@ import {
   AppMenu,
   AppMode,
   BlockType,
+  CopiedContent,
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
@@ -171,15 +172,6 @@ export const es: Messages = {
         `Sesión cerrada en ${provider} ${MIDDLE_DOT} haz clic para iniciar sesión y guardar`,
       [RunbookSyncStatus.ERROR]: (provider) =>
         `No se pudo guardar en ${provider} ${MIDDLE_DOT} haz clic para reintentar`,
-    },
-    saveNotice: {
-      [SaveOutcome.LOCAL]: () => "CommandPad guarda mientras trabajas.",
-      [SaveOutcome.SAVING]: (provider) => `Guardando en ${provider}${ELLIPSIS}`,
-      [SaveOutcome.SAVED]: (provider) => `Guardado en ${provider}`,
-      [SaveOutcome.UP_TO_DATE]: () => "Ya está al día",
-      [SaveOutcome.UPDATED]: (provider) => `Actualizado desde ${provider}`,
-      [SaveOutcome.SIGNED_OUT]: (provider) => `Sesión cerrada en ${provider}`,
-      [SaveOutcome.FAILED]: (provider) => `No se pudo guardar en ${provider}`,
     },
     secretStatus: {
       [VaultStatus.UNLOCKED]: `Los secretos están cifrados ${MIDDLE_DOT} haz clic para cambiar la frase de contraseña`,
@@ -876,6 +868,28 @@ export const es: Messages = {
       `¿Escribir el contenido de \`${key}\` en lugar de cada referencia a ella, en los comandos y en los valores de otras variables? **Esto no se puede deshacer.**`,
     inlineManyReferencesMessage: (keys) =>
       `¿Escribir el contenido de estas ${keys.length} variables en lugar de cada referencia a ellas, en los comandos y en los valores de otras variables?\n${codeBulletList(keys, andMore)}\n\n**Esto no se puede deshacer.**`,
+  },
+  notices: {
+    save: {
+      [SaveOutcome.LOCAL]: () => "CommandPad guarda mientras trabajas.",
+      [SaveOutcome.SAVING]: (provider) => `Guardando en ${provider}${ELLIPSIS}`,
+      [SaveOutcome.SAVED]: (provider) => `Guardado en ${provider}`,
+      [SaveOutcome.UP_TO_DATE]: () => "Ya está al día",
+      [SaveOutcome.UPDATED]: (provider) => `Actualizado desde ${provider}`,
+      [SaveOutcome.SIGNED_OUT]: (provider) => `Sesión cerrada en ${provider}`,
+      [SaveOutcome.FAILED]: (provider) => `No se pudo guardar en ${provider}`,
+    },
+    copied: {
+      [CopiedContent.PATH]: "Ruta copiada al portapapeles",
+      [CopiedContent.MARKDOWN]: "Libro copiado como Markdown",
+      [CopiedContent.NOTE]: "Nota copiada al portapapeles",
+      [CopiedContent.OPTION]: "Opción copiada al portapapeles",
+    },
+    copyFailed: "No se pudo copiar al portapapeles",
+    blocksCopied: (count, tabLabel) =>
+      count === 1
+        ? `Se copió 1 bloque a ${tabLabel}`
+        : `Se copiaron ${count} bloques a ${tabLabel}`,
   },
   quickOpen: {
     placeholder: (commandPrefix) =>

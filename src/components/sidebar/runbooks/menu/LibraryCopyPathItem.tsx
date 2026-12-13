@@ -1,8 +1,9 @@
 import { CssClass } from "@/common/constants/css";
+import { CopiedContent } from "@/common/enums";
 import type { LibraryRunbook } from "@/common/types";
 import { ContextMenuItem } from "@/components/common/contextMenu/ContextMenu";
 import { useTranslation } from "@/i18n";
-import { useStoreApi } from "@/store/store";
+import { useStoreActions, useStoreApi } from "@/store/store";
 import {
   folderNames,
   libraryPath,
@@ -16,6 +17,7 @@ type Props = { folderId: string } | { runbook: LibraryRunbook };
 export function LibraryCopyPathItem(props: Props) {
   const t = useTranslation();
   const store = useStoreApi();
+  const { copyToClipboard } = useStoreActions();
 
   const copyPath = () => {
     const folders = store.getState().libraryFolders;
@@ -24,7 +26,7 @@ export function LibraryCopyPathItem(props: Props) {
         ? libraryRunbookPath(folders, props.runbook, t)
         : libraryPath(folderNames(folders, props.folderId, t));
 
-    void navigator.clipboard.writeText(path);
+    void copyToClipboard(path, CopiedContent.PATH);
   };
 
   return (

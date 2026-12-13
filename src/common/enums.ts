@@ -472,3 +472,21 @@ export const SaveOutcome = {
   FAILED: "failed",
 } as const;
 export type SaveOutcome = (typeof SaveOutcome)[keyof typeof SaveOutcome];
+
+/** What the workspace toast reports. */
+export const NoticeKind = {
+  SAVE: "save",
+  COPIED: "copied",
+  COPY_FAILED: "copy-failed",
+  BLOCKS_COPIED: "blocks-copied",
+} as const;
+export type NoticeKind = (typeof NoticeKind)[keyof typeof NoticeKind];
+
+/** What a copy put on the clipboard. */
+export const CopiedContent = {
+  PATH: "path",
+  MARKDOWN: "markdown",
+  NOTE: "note",
+  OPTION: "option",
+} as const;
+export type CopiedContent = (typeof CopiedContent)[keyof typeof CopiedContent];

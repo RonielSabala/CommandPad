@@ -2,6 +2,7 @@ import { MimeType } from "@/common/config";
 import {
   CloudProvider,
   ExportFormat,
+  NoticeKind,
   RunbookSyncStatus,
   SaveOutcome,
 } from "@/common/enums";
@@ -27,15 +28,21 @@ import {
 import type { CloudConflict } from "@/store/types";
 import type { ContentService } from "./content";
 import type { EmbedLoading } from "./embeds";
+import type { NoticeService } from "./notice";
 import type { SyncService } from "./sync";
 import type { VaultFlows } from "./vault";
 
 export function createCloudSave(
   kit: StoreKit,
-  deps: SyncService & ContentService & VaultFlows & EmbedLoading,
+  deps: NoticeService &
+    SyncService &
+    ContentService &
+    VaultFlows &
+    EmbedLoading,
 ) {
   const { set, isDemo, saveTabs, saveLibrary } = kit;
   const {
+    showNotice,
     syncedContent,
     setSyncStatus,
     clearSyncStatus,
@@ -55,12 +62,10 @@ export function createCloudSave(
     }
   };
 
-  let saveNoticeId = 0;
-
   const showSaveNotice = (
     outcome: SaveOutcome,
     provider: CloudProvider | null,
-  ) => set({ saveNotice: { id: ++saveNoticeId, outcome, provider } });
+  ) => showNotice({ kind: NoticeKind.SAVE, outcome, provider });
 
   const savingRunbooks = new Set<string>();
 
@@ -134,7 +139,7 @@ export function createCloudSave(
     new Promise<RunbookContent | null>((resolve) =>
       set({
         cloudConflict: { ...conflict, error: null, resolve },
-        saveNotice: null,
+        notice: null,
       }),
     );
 

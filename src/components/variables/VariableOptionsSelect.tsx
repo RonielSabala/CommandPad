@@ -8,6 +8,7 @@ import {
 import { Key } from "@/common/constants/events";
 import {
   AppMode,
+  CopiedContent,
   DragGroup,
   TooltipVariant,
   VariableField,
@@ -145,6 +146,7 @@ function VariableOptionRow({
     removeVariableOption,
     duplicateVariableOption,
     reorderVariableOptions,
+    copyToClipboard,
   } = useStoreActions();
 
   const [editing, setEditing] = useState(false);
@@ -217,7 +219,7 @@ function VariableOptionRow({
 
         <ContextMenuItem
           icon={<CopyIcon className={STANDARD_ICON_CLASS} />}
-          onSelect={() => void navigator.clipboard.writeText(option)}
+          onSelect={() => void copyToClipboard(option, CopiedContent.OPTION)}
         >
           {t.variables.copyOption}
         </ContextMenuItem>

@@ -382,6 +382,7 @@ Every code surface is **Monaco, bundled locally** (never a CDN). `src/monaco/` i
 - **Destructive row actions live in menus**, never as a bare button (`DeleteMenuItem`). The variable mask eye stays a bare button because it doubles as a state indicator.
 - **Dialogs are typed by severity**: `confirm`/`alert` take a `DialogTone` (`DANGER` irreversible, `WARNING` replacing content, `INFO` reversible); `DialogModal` maps the tone to `--dialog-*` variables. Messages are note markdown (code spans for names, bold for stakes; don't nest), lists via `i18n/lists.ts#codeBulletList`.
 - **Tooltips** go through `tooltip(text)`, never a native `title`. See [Tooltips](#tooltips).
+- **Clipboard writes go through the `copyToClipboard(text, copied)` action**, never `navigator.clipboard`: it confirms the copy in the workspace toast (`notice`, a `NoticeContent` per `NoticeKind`, shown by the `showNotice` service), and a `null` `copied` reports only a failure, for a caller that confirms on its own (a command's Copy).
 - **Type-check unknown values** with `utils/typeGuards.ts`.
 
 ### The in-app documentation (`/docs`)

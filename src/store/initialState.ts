@@ -102,6 +102,7 @@ export function createInitialState(): StoreData {
     quickOpenQuery: null,
     confirmDialog: null,
     alertDialog: null,
+    notice: null,
 
     // Secret encryption
     vaultStatus: {},
@@ -119,7 +120,6 @@ export function createInitialState(): StoreData {
     cloudFileEditor: null,
     cloudSelectedEntries: new Map(),
     cloudConflict: null,
-    saveNotice: null,
 
     // Cloud folder navigation
     cloudPath: ROOT_CLOUD_PATH,

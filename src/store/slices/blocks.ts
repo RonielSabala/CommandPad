@@ -10,6 +10,7 @@ import {
   AppMode,
   BlockType,
   InsertPosition,
+  NoticeKind,
   RunbookView,
 } from "@/common/enums";
 import type { Block, Tab } from "@/common/types";
@@ -122,7 +123,7 @@ export function createBlocksSlice(
   services: StoreServices,
 ): BlocksActions {
   const { set, get, debouncedSaveState } = kit;
-  const { persistTabContent } = services;
+  const { persistTabContent, showNotice } = services;
 
   return {
     addBlock: async (blockType, anchor) => {
@@ -299,9 +300,20 @@ export function createBlocksSlice(
         };
       });
 
-      // saveState only persists the active tab, so another target is written here
-      if (copied?.runbookId && copied.id !== getActiveTab(get())?.id) {
-        persistTabContent(copied.runbookId, copied);
+      // A tab not showing takes the blocks out of sight, so say where they went
+      const after = get();
+      const landed = getTabById(after, targetTabId);
+
+      if (landed && landed.id !== getActiveTab(after)?.id) {
+        if (landed.runbookId) {
+          persistTabContent(landed.runbookId, landed);
+        }
+
+        showNotice({
+          kind: NoticeKind.BLOCKS_COPIED,
+          count: ordered.length,
+          tabLabel: landed.label,
+        });
       }
 
       get().saveState();

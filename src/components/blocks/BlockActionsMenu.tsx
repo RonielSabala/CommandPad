@@ -1,5 +1,5 @@
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import { BlockType } from "@/common/enums";
+import { BlockType, CopiedContent } from "@/common/enums";
 import { ActionsMenu } from "@/components/common/contextMenu/ActionsMenu";
 import {
   ContextMenuItem,
@@ -50,8 +50,13 @@ export function BlockActionsMenu({ block, variableMap, secretKeys }: Props) {
   const Info = getBlockInfo(block.type);
   const blockId = block.id;
   const isNote = block.type === BlockType.NOTE;
-  const { addBlock, duplicateBlock, removeBlock, toggleBlockSelection } =
-    useStoreActions();
+  const {
+    addBlock,
+    duplicateBlock,
+    removeBlock,
+    toggleBlockSelection,
+    copyToClipboard,
+  } = useStoreActions();
 
   const isSelected = useStore((state) => state.selectedBlockIds.has(blockId));
   const canSelect = useContext(SelectionActionsContext);
@@ -74,7 +79,9 @@ export function BlockActionsMenu({ block, variableMap, secretKeys }: Props) {
           <>
             <ContextMenuItem
               icon={<CopyIcon className={STANDARD_ICON_CLASS} />}
-              onSelect={() => void navigator.clipboard.writeText(block.text)}
+              onSelect={() =>
+                void copyToClipboard(block.text, CopiedContent.NOTE)
+              }
               disabled={!block.text.trim()}
             >
               {t.blocks.copyNote}

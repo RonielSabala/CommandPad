@@ -6,12 +6,14 @@ import {
   CloudProvider,
   CloudSortColumn,
   CodeLanguage,
+  CopiedContent,
   DialogTone,
   ExportFormat,
   HistoryDirection,
   InsertPosition,
   LibraryDropZone,
   MoveDirection,
+  NoticeKind,
   PanelId,
   PanelSide,
   RevealTone,
@@ -112,11 +114,18 @@ interface VaultDialog {
 
 // --- Cloud ---
 
-interface SaveNotice {
-  id: number;
-  outcome: SaveOutcome;
-  provider: CloudProvider | null;
-}
+export type NoticeContent =
+  | {
+      kind: typeof NoticeKind.SAVE;
+      outcome: SaveOutcome;
+      provider: CloudProvider | null;
+    }
+  | { kind: typeof NoticeKind.COPIED; copied: CopiedContent }
+  | { kind: typeof NoticeKind.COPY_FAILED }
+  | { kind: typeof NoticeKind.BLOCKS_COPIED; count: number; tabLabel: string };
+
+/** A shown toast. */
+export type Notice = NoticeContent & { id: number };
 
 interface CloudFileEditor {
   file: CloudEntry;
@@ -218,6 +227,7 @@ export interface StoreState {
   quickOpenQuery: string | null;
   confirmDialog: ConfirmDialog | null;
   alertDialog: AlertDialog | null;
+  notice: Notice | null;
 
   // Secret encryption
   vaultStatus: Record<string, VaultStatus>;
@@ -235,7 +245,6 @@ export interface StoreState {
   cloudFileEditor: CloudFileEditor | null;
   cloudSelectedEntries: Map<string, PlacedCloudEntry>;
   cloudConflict: CloudConflict | null;
-  saveNotice: SaveNotice | null;
 
   // Cloud folder navigation
   cloudPath: CloudFolderRef[];
@@ -493,6 +502,13 @@ export interface StoreState {
   alert: (message: string, options?: AlertOptions) => Promise<void>;
   resolveAlert: () => void;
 
+  // Notices
+  copyToClipboard: (
+    text: string,
+    copied: CopiedContent | null,
+  ) => Promise<boolean>;
+  dismissNotice: (id: number) => void;
+
   // Vault
   requestVaultUnlock: (runbookId: string) => Promise<boolean>;
   changeVaultPassphrase: (runbookId: string) => Promise<boolean>;
@@ -528,7 +544,6 @@ export interface StoreState {
   saveActiveRunbook: () => Promise<void>;
   saveRunbookToCloud: (id: string) => Promise<void>;
   resolveCloudConflict: (text: string | null) => void;
-  dismissSaveNotice: (id: number) => void;
   unlinkRunbookSync: (id: string) => void;
 
   // Cloud session and browsing

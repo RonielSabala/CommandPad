@@ -384,6 +384,7 @@ export const CommandPreview = memo(function CommandPreview({
   renderUnresolved,
 }: Props) {
   const t = useTranslation();
+  const { copyToClipboard } = useStoreActions();
   const [copied, setCopied] = useState(false);
   const [warnings, setWarnings] = useState(NO_WARNINGS);
   const copiedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -449,7 +450,11 @@ export const CommandPreview = memo(function CommandPreview({
       encrypted: countEncryptedValues(segments, variableMap),
     };
 
-    void navigator.clipboard.writeText(resolved).then(() => {
+    void copyToClipboard(resolved, null).then((written) => {
+      if (!written) {
+        return;
+      }
+
       clearTimeout(copiedTimer.current);
       setCopied(true);
       setWarnings(next);

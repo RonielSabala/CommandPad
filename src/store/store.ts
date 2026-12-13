@@ -25,6 +25,7 @@ import { createKeybindingsSlice } from "./slices/keybindings";
 import { createLibraryFoldersSlice } from "./slices/libraryFolders";
 import { createLibraryRunbooksSlice } from "./slices/libraryRunbooks";
 import { createLifecycleSlice } from "./slices/lifecycle";
+import { createNoticesSlice } from "./slices/notices";
 import { createTabsSlice } from "./slices/tabs";
 import { createTransferSlice } from "./slices/transfer";
 import { createUiSlice } from "./slices/ui";
@@ -120,6 +121,7 @@ export function createAppStore(options: AppStoreOptions = {}): AppStoreApi {
       ...createCloudFilesSlice(kit, services),
       ...createVaultSlice(kit, services),
       ...createDialogsSlice(kit),
+      ...createNoticesSlice(kit, services),
     };
   });
 

@@ -3,6 +3,7 @@ import type {
   AppMenu,
   AppMode,
   BlockType,
+  CopiedContent,
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
@@ -166,7 +167,6 @@ export interface Messages {
       RunbookSyncStatus,
       (provider: string, shortcut: string) => string
     >;
-    saveNotice: Record<SaveOutcome, (provider: string) => string>;
     secretStatus: Record<VaultStatus, string>;
   };
   variables: {
@@ -658,6 +658,12 @@ export interface Messages {
     inlineReferencesConfirm: string;
     inlineReferencesMessage: (key: string) => string;
     inlineManyReferencesMessage: (keys: string[]) => string;
+  };
+  notices: {
+    save: Record<SaveOutcome, (provider: string) => string>;
+    copied: Record<CopiedContent, string>;
+    copyFailed: string;
+    blocksCopied: (count: number, tabLabel: string) => string;
   };
   quickOpen: {
     placeholder: (commandPrefix: string) => string;

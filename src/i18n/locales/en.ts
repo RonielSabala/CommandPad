@@ -5,6 +5,7 @@ import {
   AppMenu,
   AppMode,
   BlockType,
+  CopiedContent,
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
@@ -171,15 +172,6 @@ export const en: Messages = {
         `Signed out of ${provider} ${MIDDLE_DOT} click to sign in and save`,
       [RunbookSyncStatus.ERROR]: (provider) =>
         `Could not save to ${provider} ${MIDDLE_DOT} click to retry`,
-    },
-    saveNotice: {
-      [SaveOutcome.LOCAL]: () => "CommandPad saves as you go.",
-      [SaveOutcome.SAVING]: (provider) => `Saving to ${provider}${ELLIPSIS}`,
-      [SaveOutcome.SAVED]: (provider) => `Saved to ${provider}`,
-      [SaveOutcome.UP_TO_DATE]: () => "Already up to date",
-      [SaveOutcome.UPDATED]: (provider) => `Updated from ${provider}`,
-      [SaveOutcome.SIGNED_OUT]: (provider) => `Signed out of ${provider}`,
-      [SaveOutcome.FAILED]: (provider) => `Couldn't save to ${provider}`,
     },
     secretStatus: {
       [VaultStatus.UNLOCKED]: `Secrets are encrypted ${MIDDLE_DOT} click to change the passphrase`,
@@ -857,6 +849,28 @@ export const en: Messages = {
       `Write the content of \`${key}\` in place of every reference to it, in commands and in other variables' values? **This cannot be undone.**`,
     inlineManyReferencesMessage: (keys) =>
       `Write the content of these ${keys.length} variables in place of every reference to them, in commands and in other variables' values?\n${codeBulletList(keys, andMore)}\n\n**This cannot be undone.**`,
+  },
+  notices: {
+    save: {
+      [SaveOutcome.LOCAL]: () => "CommandPad saves as you go.",
+      [SaveOutcome.SAVING]: (provider) => `Saving to ${provider}${ELLIPSIS}`,
+      [SaveOutcome.SAVED]: (provider) => `Saved to ${provider}`,
+      [SaveOutcome.UP_TO_DATE]: () => "Already up to date",
+      [SaveOutcome.UPDATED]: (provider) => `Updated from ${provider}`,
+      [SaveOutcome.SIGNED_OUT]: (provider) => `Signed out of ${provider}`,
+      [SaveOutcome.FAILED]: (provider) => `Couldn't save to ${provider}`,
+    },
+    copied: {
+      [CopiedContent.PATH]: "Path copied to the clipboard",
+      [CopiedContent.MARKDOWN]: "Runbook copied as Markdown",
+      [CopiedContent.NOTE]: "Note copied to the clipboard",
+      [CopiedContent.OPTION]: "Option copied to the clipboard",
+    },
+    copyFailed: "Couldn't copy to the clipboard",
+    blocksCopied: (count, tabLabel) =>
+      count === 1
+        ? `Copied 1 block to ${tabLabel}`
+        : `Copied ${count} blocks to ${tabLabel}`,
   },
   quickOpen: {
     placeholder: (commandPrefix) =>
