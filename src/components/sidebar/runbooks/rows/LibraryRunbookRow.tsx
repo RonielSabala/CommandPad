@@ -13,6 +13,7 @@ import { DragHandle } from "@/components/common/DragHandle";
 import { DragImage } from "@/components/common/DragImage";
 import { InfoMenuItem } from "@/components/common/info/InfoMenuItem";
 import { useInfoTooltip } from "@/components/common/info/useInfoTooltip";
+import { MatchedText } from "@/components/common/MatchedText";
 import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import {
@@ -22,6 +23,7 @@ import {
   useStoreActions,
   useStoreApi,
 } from "@/store/store";
+import { EMPTY_RANGES, type TextRange } from "@/utils/fuzzy";
 import { libraryDropZone } from "@/utils/libraryTree";
 import { displayLabel } from "@/utils/runbook";
 import { classNames } from "@/utils/string";
@@ -53,6 +55,9 @@ interface Props {
   marksOpenTabs?: boolean;
   depth?: number;
   path?: string;
+  /** What a search matched in its name and its path. */
+  nameRanges?: readonly TextRange[];
+  pathRanges?: readonly TextRange[];
 }
 
 export const LibraryRunbookRow = memo(function LibraryRunbookRow({
@@ -60,6 +65,8 @@ export const LibraryRunbookRow = memo(function LibraryRunbookRow({
   marksOpenTabs = true,
   depth = 0,
   path,
+  nameRanges,
+  pathRanges = EMPTY_RANGES,
 }: Props) {
   const t = useTranslation();
   const store = useStoreApi();
@@ -191,6 +198,7 @@ export const LibraryRunbookRow = memo(function LibraryRunbookRow({
               />
             }
             name={runbookLabel}
+            nameRanges={nameRanges}
             renaming={renaming}
             maxLength={RunbookConfig.LABEL_MAX_LENGTH}
             onRename={(name) => renameLibraryRunbook(runbookId, name)}
@@ -203,7 +211,11 @@ export const LibraryRunbookRow = memo(function LibraryRunbookRow({
             {...clippedTooltip(runbookLabel)}
           />
 
-          {path && <span className="library-runbook-row-path">{path}</span>}
+          {path && (
+            <span className="library-runbook-row-path">
+              <MatchedText text={path} ranges={pathRanges} />
+            </span>
+          )}
         </div>
 
         {runbook.secured && <RunbookSecretBadge runbookId={runbookId} />}

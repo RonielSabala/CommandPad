@@ -1472,7 +1472,7 @@ If something goes wrong, undo it in this order:
 * Open the **${runbookActionsLabel}** menu shown on row hover to duplicate a runbook or delete it from the library.
 * Right-click anywhere in the library for **${newLabel}** (a folder or a runbook). On a row, the menu also holds that row's actions. On an empty area, it also offers **${clearLibraryLabel}**.
 * Drag the handle on the left of a runbook or folder to move it.
-* Use the **search bar** to filter runbooks by label, filename, folder or path.`,
+* Use the **search bar** to filter runbooks by label, folder path or filename.`,
       autoLabel:
         "**Auto-labelling:** if a runbook's first block is a note, its text is used as the library label. Otherwise the imported filename is used as the fallback.",
       manualName: (renameLabel, resetNameLabel) =>

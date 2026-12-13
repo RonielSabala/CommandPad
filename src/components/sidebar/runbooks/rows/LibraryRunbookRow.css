@@ -44,6 +44,11 @@
   color: var(--color-text-muted);
 }
 
+/* What the search matched. */
+.library-runbook-row-content strong {
+  color: var(--color-text-primary);
+}
+
 /* Status badges */
 
 .library-runbook-badge {

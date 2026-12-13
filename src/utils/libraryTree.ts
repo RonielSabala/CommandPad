@@ -7,7 +7,6 @@ import {
   FuzzyTier,
   LibraryDropZone,
   LibraryItemKind,
-  type QueryMatch,
   type SortDirection,
 } from "@/common/enums";
 import type { LibraryFolder, LibraryRunbook } from "@/common/types";
@@ -24,7 +23,7 @@ import {
 import { folderPath, joinPath } from "./path";
 import { displayLabel } from "./runbook";
 import { isOutOfOrder, sortedByName } from "./sort";
-import { buildDuplicateName, matchesQuery, queryMatch } from "./string";
+import { buildDuplicateName } from "./string";
 
 // Types
 
@@ -41,6 +40,9 @@ export type LibraryRow =
       depth: number;
       /** The names of the folders holding it. */
       path?: readonly string[];
+      /** What a search matched. */
+      nameRanges?: readonly TextRange[];
+      pathRanges?: readonly TextRange[];
     };
 
 export type LibraryRunbookListing = Extract<
@@ -131,7 +133,13 @@ export function libraryRows(
   t: Messages,
 ): LibraryRow[] {
   if (query) {
-    return foundRunbooks(folders, runbooks, query, t);
+    return fuzzyFoundRunbooks(folders, runbooks, query, t).map(
+      ({ listing, nameRanges, pathRanges }) => ({
+        ...listing,
+        nameRanges,
+        pathRanges,
+      }),
+    );
   }
 
   const { subfolders, contents } = libraryChildren(folders, runbooks);
@@ -188,38 +196,6 @@ function namedRunbookListings(
 
   visit(null, EMPTY_PATH);
   return listings;
-}
-
-/** Every runbook `query` finds. */
-export function foundRunbooks(
-  folders: readonly LibraryFolder[],
-  runbooks: readonly LibraryRunbook[],
-  query: string,
-  t: Messages,
-  recentIds: readonly string[] = [],
-): LibraryRunbookListing[] {
-  const recency = new Map(recentIds.map((id, index) => [id, index]));
-  const found: {
-    listing: LibraryRunbookListing;
-    match: QueryMatch;
-    recency: number;
-  }[] = [];
-
-  for (const { listing, name } of namedRunbookListings(folders, runbooks, t)) {
-    const { runbook, path } = listing;
-
-    if (matchesQuery(query, libraryPath([...path, name]), runbook.filename)) {
-      found.push({
-        listing,
-        match: queryMatch(query, name),
-        recency: recency.get(runbook.id) ?? recentIds.length,
-      });
-    }
-  }
-
-  return found
-    .sort((a, b) => a.match - b.match || a.recency - b.recency)
-    .map(({ listing }) => listing);
 }
 
 interface FuzzyRank {

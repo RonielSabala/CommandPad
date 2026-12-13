@@ -56,16 +56,6 @@ export const PaletteCommand = {
 export type PaletteCommand =
   (typeof PaletteCommand)[keyof typeof PaletteCommand];
 
-/** How closely a name matches a search. */
-export const QueryMatch = {
-  EXACT: 0,
-  PREFIX: 1,
-  WORD_START: 2,
-  INSIDE: 3,
-  ELSEWHERE: 4,
-} as const;
-export type QueryMatch = (typeof QueryMatch)[keyof typeof QueryMatch];
-
 /** Where a fuzzy search found a runbook. */
 export const FuzzyTier = {
   NAME: 0,

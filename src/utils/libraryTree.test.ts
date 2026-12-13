@@ -14,7 +14,6 @@ import {
   displayFolderName,
   folderLocation,
   folderSubtree,
-  foundRunbooks,
   fuzzyFoundRunbooks,
   isLibraryLevelOutOfOrder,
   libraryDropZone,
@@ -158,85 +157,6 @@ describe("withLibraryLevelSorted", () => {
   });
 });
 
-describe("foundRunbooks", () => {
-  const folders = [folder("ops", null, true), folder("db", "ops")];
-  const runbooks = [runbook("backup", "db"), runbook("readme")];
-
-  const found = (query: string) =>
-    foundRunbooks(folders, runbooks, query, en).map(({ runbook, path }) => [
-      runbook.id,
-      path,
-    ]);
-
-  it("lists every runbook with its path, even with no query", () => {
-    expect(found("")).toEqual([
-      ["backup", ["ops", "db"]],
-      ["readme", []],
-    ]);
-  });
-
-  it("leaves out what the query doesn't match", () => {
-    expect(found("read")).toEqual([["readme", []]]);
-    expect(found("missing")).toEqual([]);
-  });
-});
-
-describe("foundRunbooks ranking", () => {
-  const named = (id: string, label: string, folderId?: string) => ({
-    ...runbook(id, folderId),
-    label,
-    filename: "",
-  });
-
-  const folders = [folder("Apps")];
-  const runbooks = [
-    named("inside", "Backup"),
-    named("word", "Run a check"),
-    named("elsewhere", "Deploy", "Apps"),
-    named("prefix", "Api keys"),
-    named("exact", "A"),
-    named("prefix2", "Alerts"),
-  ];
-
-  const ranked = (query: string, recentIds?: string[]) =>
-    foundRunbooks(folders, runbooks, query, en, recentIds).map(
-      ({ runbook }) => runbook.id,
-    );
-
-  it("puts the closest name first, then library order", () => {
-    expect(ranked("a")).toEqual([
-      "exact",
-      "prefix",
-      "prefix2",
-      "word",
-      "inside",
-      "elsewhere",
-    ]);
-  });
-
-  it("breaks ties by recency, most recent first", () => {
-    expect(ranked("a", ["inside", "prefix2"])).toEqual([
-      "exact",
-      "prefix2",
-      "prefix",
-      "word",
-      "inside",
-      "elsewhere",
-    ]);
-  });
-
-  it("lists recent runbooks first with no query", () => {
-    expect(ranked("", ["word", "gone", "exact"])).toEqual([
-      "word",
-      "exact",
-      "elsewhere",
-      "inside",
-      "prefix",
-      "prefix2",
-    ]);
-  });
-});
-
 describe("fuzzyFoundRunbooks", () => {
   const named = (id: string, label: string, folderId?: string) => ({
     ...runbook(id, folderId),
@@ -321,7 +241,7 @@ describe("libraryRows", () => {
 
   it("lists matching runbooks flat with their path, ignoring folding", () => {
     const collapsed = [folder("ops", null, true), folder("db", "ops")];
-    const rows = libraryRows(collapsed, runbooks, "back", en);
+    const rows = libraryRows(collapsed, runbooks, "bck", en);
 
     expect(rows).toEqual([
       {
@@ -329,6 +249,11 @@ describe("libraryRows", () => {
         runbook: runbooks[1],
         depth: 0,
         path: ["ops", "db"],
+        nameRanges: [
+          { start: 0, end: 1 },
+          { start: 2, end: 4 },
+        ],
+        pathRanges: [],
       },
     ]);
   });
@@ -377,7 +302,7 @@ describe("libraryRows", () => {
       "0:backup",
       "0:restore",
     ]);
-    expect(describeRows(folders, runbooks, "~/re")).toEqual(["0:readme"]);
+    expect(describeRows(folders, runbooks, "~/rea")).toEqual(["0:readme"]);
     expect(describeRows(folders, runbooks, "db/ops")).toEqual([]);
   });
 });

@@ -5,8 +5,12 @@ import { describe, expect, it } from "vitest";
 import { withRecentRunbook, withoutRunbooks } from "./libraryState";
 import type { StoreState } from "./types";
 
-const runbook = (id: string, folderId?: string) =>
-  ({ id, label: id, folderId }) as LibraryRunbook;
+const runbook = (id: string, folderId?: string): LibraryRunbook => ({
+  id,
+  label: id,
+  filename: `${id}.json`,
+  folderId,
+});
 
 const COLLAPSED: LibraryFolder = {
   id: "closed",

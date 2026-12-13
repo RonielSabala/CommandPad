@@ -19,6 +19,8 @@ export function LibraryTreeRow({ row, marksOpenTabs }: Props) {
       marksOpenTabs={marksOpenTabs}
       depth={row.depth}
       path={row.path && libraryPath(row.path)}
+      nameRanges={row.nameRanges}
+      pathRanges={row.pathRanges}
     />
   );
 }

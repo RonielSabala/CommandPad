@@ -2,6 +2,7 @@ import { CssClass } from "@/common/constants/css";
 import { AriaRole } from "@/common/constants/dom";
 import type { PaletteCommand } from "@/common/enums";
 import { Kbd } from "@/components/common/Kbd";
+import { MatchedText } from "@/components/common/MatchedText";
 import { clippedTooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import type { TextRange } from "@/utils/fuzzy";
@@ -39,30 +40,7 @@ interface CommandRowProps extends RowProps {
   ranges: readonly TextRange[];
 }
 
-interface MatchedTextProps {
-  text: string;
-  ranges: readonly TextRange[];
-}
-
 // Rows
-
-/** `text` with the parts the query matched in bold. */
-function MatchedText({ text, ranges }: MatchedTextProps) {
-  const parts: ReactNode[] = [];
-  let shown = 0;
-
-  for (const { start, end } of ranges) {
-    parts.push(
-      text.slice(shown, start),
-      <strong key={start}>{text.slice(start, end)}</strong>,
-    );
-
-    shown = end;
-  }
-
-  parts.push(text.slice(shown));
-  return parts;
-}
 
 function QuickOpenOption({
   index,
