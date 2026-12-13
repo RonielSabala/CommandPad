@@ -11,15 +11,17 @@ import { useStore, useStoreActions } from "@/store/store";
 import type { NoticeContent } from "@/store/types";
 import { displayLabel } from "@/utils/runbook";
 import { classNames } from "@/utils/string";
-import { useEffect, useState, type ComponentType } from "react";
+import { useContext, useEffect, useState, type ComponentType } from "react";
 import {
   CheckCircleFill,
   ClipboardCheckFill,
   CloudSlashFill,
   ExclamationTriangleFill,
 } from "react-bootstrap-icons";
+import { createPortal } from "react-dom";
 
 import "./Notice.css";
+import { NoticeHostContext } from "./noticeHost";
 
 type NoticeIcon = ComponentType<{ className?: string }>;
 
@@ -89,6 +91,7 @@ export function Notice() {
   const t = useTranslation();
   const notice = useStore((state) => state.notice);
   const { dismissNotice: dismiss } = useStoreActions();
+  const host = useContext(NoticeHostContext);
 
   const [shown, setShown] = useState(notice);
   const [closedByHand, setClosedByHand] = useState(false);
@@ -112,10 +115,11 @@ export function Notice() {
   const view = shown && describeNotice(shown, t);
   const busy = shown !== null && isBusy(shown);
 
-  return (
+  const toast = (
     <div
       className={classNames(
         "notice",
+        host && "is-hosted",
         busy && "is-busy",
         notice && "is-visible",
         closedByHand && "is-instant",
@@ -154,4 +158,6 @@ export function Notice() {
       )}
     </div>
   );
+
+  return host ? createPortal(toast, host) : toast;
 }

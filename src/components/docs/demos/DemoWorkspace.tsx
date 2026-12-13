@@ -8,6 +8,7 @@ import { LibraryTopLevelDrop } from "@/components/sidebar/runbooks/rows/LibraryT
 import { LibraryTreeRow } from "@/components/sidebar/runbooks/rows/LibraryTreeRow";
 import "@/components/sidebar/shared/SidebarSectionList.css";
 import { VariableRow } from "@/components/sidebar/variables/VariableRow";
+import { Notice } from "@/components/workspace/Notice";
 import { useSelectModeBodyClass } from "@/hooks/useBodyClasses";
 import { useLassoSelection } from "@/hooks/useLassoSelection";
 import { useUsedVariableKeys } from "@/hooks/useUsedVariableKeys";
@@ -132,6 +133,7 @@ export function DemoWorkspace({
         </SelectionActionsContext.Provider>
       </DocsDemo>
       <ImageLightbox />
+      <Notice />
     </StoreProvider>
   );
 }

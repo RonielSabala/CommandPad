@@ -31,6 +31,12 @@
     transform var(--transition-base);
 }
 
+/* Above its host instead of the window's bottom edge. */
+.notice.is-hosted {
+  position: absolute;
+  bottom: calc(100% + var(--space-6));
+}
+
 .notice.is-visible {
   pointer-events: auto;
   opacity: 1;
