@@ -595,6 +595,7 @@ export const es: Messages = {
     previous: "Imagen anterior",
     next: "Imagen siguiente",
     position: (index, total) => `${index} / ${total}`,
+    showImage: (index, total) => `Mostrar la imagen ${index} de ${total}`,
     actions: "Acciones de la imagen",
     replace: "Reemplazar imagen",
     remove: "Eliminar imagen",
@@ -2022,7 +2023,7 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
       sizing:
         "Una imagen se muestra con su mismo tamaño, pero nunca por debajo de un mínimo legible ni más allá de lo que permite el bloque: una imagen diminuta se amplía, una enorme se reduce, y ninguna se deforma.",
       slideshow:
-        "Cuando un libro tiene más de una imagen, la pantalla completa se convierte en un pase de diapositivas: las flechas fijas en los bordes izquierdo y derecho de la pantalla, o las teclas `Izquierda` y `Derecha`, recorren todas las imágenes del libro en el orden en que aparecen, y el contador indica en cuál estás. La página acompaña el recorrido y deja cada imagen en la parte superior de la pantalla, para que así al cerrar la pantalla completa te quedes justo en la última que miraste.",
+        "Cuando un libro tiene más de una imagen, la pantalla completa se convierte en un pase de diapositivas: las flechas fijas en los bordes izquierdo y derecho de la pantalla, o las teclas `Izquierda` y `Derecha`, recorren todas las imágenes del libro en el orden en que aparecen, y el contador indica en cuál estás. La tira de miniaturas de la parte inferior las muestra todas a la vez: haz clic en una para saltar directamente a ella, y desplaza la tira con la rueda del ratón cuando no caben todas. La página acompaña el recorrido y deja cada imagen en la parte superior de la pantalla, para que así al cerrar la pantalla completa te quedes justo en la última que miraste.",
       demoHint: (viewFullscreen, download, replace, remove) =>
         `Pasa el cursor sobre una imagen para revelar sus controles: **${viewFullscreen}** la abre sobre la página atenuada, y su menú de acciones tiene **${download}**, que guarda la foto en tu computadora, **${replace}**, que cambia la foto sin tocar el bloque, y **${remove}**, que lo vacía y devuelve la zona para soltar.`,
     },

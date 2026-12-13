@@ -1,4 +1,5 @@
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
+import { ButtonType } from "@/common/constants/dom";
 import { useRichTooltip } from "@/components/common/tooltip/richTooltip";
 import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
@@ -28,7 +29,7 @@ function AddRowTip({ title, info }: Pick<AddRowItem, "title" | "info">) {
         <span className="add-row-tip-title">{title}</span>
 
         <button
-          type="button"
+          type={ButtonType.BUTTON}
           className="add-row-tip-toggle"
           onClick={() => setOpen(!open)}
           aria-expanded={open}

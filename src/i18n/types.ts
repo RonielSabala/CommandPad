@@ -466,6 +466,7 @@ export interface Messages {
     previous: string;
     next: string;
     position: (index: number, total: number) => string;
+    showImage: (index: number, total: number) => string;
     actions: string;
     replace: string;
     remove: string;

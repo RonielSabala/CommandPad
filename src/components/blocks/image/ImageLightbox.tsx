@@ -1,4 +1,5 @@
 import { CssClass } from "@/common/constants/css";
+import { ButtonType } from "@/common/constants/dom";
 import { EventType, Key } from "@/common/constants/events";
 import type { ImageBlock } from "@/common/types";
 import { tooltip } from "@/components/common/tooltip/tooltip";
@@ -6,7 +7,7 @@ import { Modal } from "@/components/modals/Modal";
 import { useTranslation } from "@/i18n";
 import {
   EMPTY_BLOCKS,
-  getActiveTab,
+  getActiveBlocks,
   useStore,
   useStoreActions,
 } from "@/store/store";
@@ -16,22 +17,26 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "react-bootstrap-icons";
 
 import "./ImageLightbox.css";
+import { ImageLightboxStrip } from "./ImageLightboxStrip";
 import { ImagePlaceholderBadge } from "./ImagePlaceholderBadge";
 
 interface Slide {
   block: ImageBlock;
   index: number;
-  total: number;
+  images: readonly ImageBlock[];
 }
 
 export function ImageLightbox() {
   const t = useTranslation();
-  const activeTab = useStore(getActiveTab);
   const viewerBlockId = useStore((state) => state.imageViewerBlockId);
   const slides = useStore((state) => state.imageViewerSlides);
+  const blocks = useStore((state) =>
+    state.imageViewerBlockId && !state.imageViewerSlides
+      ? getActiveBlocks(state)
+      : EMPTY_BLOCKS,
+  );
   const { openImageViewer, closeImageViewer } = useStoreActions();
 
-  const blocks = activeTab?.blocks ?? EMPTY_BLOCKS;
   const images = useMemo(
     () => slides ?? blocks.filter(isFilledImage),
     [slides, blocks],
@@ -51,14 +56,19 @@ export function ImageLightbox() {
     }
   }, [viewerBlockId, current, closeImageViewer]);
 
+  const show = useCallback(
+    (id: string) => openImageViewer(id, slides),
+    [openImageViewer, slides],
+  );
+
   const step = useCallback(
     (delta: number) => {
       const next = images[currentIndex + delta];
       if (next) {
-        openImageViewer(next.id, slides);
+        show(next.id);
       }
     },
-    [images, currentIndex, openImageViewer, slides],
+    [images, currentIndex, show],
   );
 
   useEffect(() => {
@@ -83,11 +93,7 @@ export function ImageLightbox() {
   // Keep the last slide on screen while the dialog fades out
   const lastSlide = useRef<Slide | null>(null);
   if (current) {
-    lastSlide.current = {
-      block: current,
-      index: currentIndex,
-      total: images.length,
-    };
+    lastSlide.current = { block: current, index: currentIndex, images };
   }
 
   const slide = lastSlide.current;
@@ -95,7 +101,8 @@ export function ImageLightbox() {
     return null;
   }
 
-  const { block, index, total } = slide;
+  const { block, index } = slide;
+  const total = slide.images.length;
 
   return (
     <Modal
@@ -103,7 +110,7 @@ export function ImageLightbox() {
       onClose={closeImageViewer}
       className={classNames("modal-lightbox", CssClass.NO_USER_SELECT)}
     >
-      <div className="image-lightbox">
+      <div className={classNames("image-lightbox", total > 1 && "has-strip")}>
         {loadFailed ? (
           <div className="image-lightbox-broken">
             <ImagePlaceholderBadge />
@@ -122,6 +129,7 @@ export function ImageLightbox() {
         {total > 1 && (
           <>
             <button
+              type={ButtonType.BUTTON}
               className={classNames(
                 "image-lightbox-nav",
                 CssClass.BTN,
@@ -136,6 +144,7 @@ export function ImageLightbox() {
             </button>
 
             <button
+              type={ButtonType.BUTTON}
               className={classNames(
                 "image-lightbox-nav is-next",
                 CssClass.BTN,
@@ -152,6 +161,13 @@ export function ImageLightbox() {
             <p className="image-lightbox-counter">
               {t.image.position(index + 1, total)}
             </p>
+
+            <ImageLightboxStrip
+              images={slide.images}
+              currentId={block.id}
+              open={!!current}
+              onPick={show}
+            />
           </>
         )}
       </div>

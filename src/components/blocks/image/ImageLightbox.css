@@ -15,6 +15,12 @@
     )
   );
 
+  /* The thumbnail strip's box plus its inset. */
+  --image-lightbox-strip-reserve: calc(
+    2 * var(--image-lightbox-strip-inset) + 2 *
+      var(--image-lightbox-strip-padding) + var(--image-lightbox-thumb-height)
+  );
+
   width: var(--image-lightbox-safe-width);
   min-width: 0;
   max-width: none;
@@ -25,16 +31,20 @@
   transform: none;
 }
 
-.modal-lightbox .modal-close {
+.modal-lightbox .modal-close,
+.image-lightbox-counter {
   position: fixed;
   top: var(--space-12);
-  right: var(--image-lightbox-control-inset);
-  z-index: var(--z-raised);
   background: var(--color-surface);
   border: var(--border-standard);
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   box-shadow: 0 var(--space-2) var(--space-6) var(--shadow-color-float);
+}
+
+.modal-lightbox .modal-close {
+  right: var(--image-lightbox-control-inset);
+  z-index: var(--z-raised);
 }
 
 .modal-lightbox .modal-close:hover {
@@ -77,6 +87,14 @@
   height: auto;
   object-fit: contain;
   border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.image-lightbox.has-strip .image-lightbox-view {
+  max-height: min(
+    var(--image-lightbox-max-height),
+    calc(100vh - 2 * var(--image-lightbox-strip-reserve))
+  );
 }
 
 /* --- SLIDESHOW CONTROLS --- */
@@ -122,16 +140,14 @@
 }
 
 .image-lightbox-counter {
-  position: absolute;
-  bottom: var(--space-4);
   left: 50%;
   transform: translateX(-50%);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--block-backdrop);
+  display: flex;
+  align-items: center;
+  /* As tall as the close button beside it. */
+  height: var(--space-16);
+  padding: 0 var(--space-6);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  box-shadow: 0 var(--space-2) var(--space-6) var(--shadow-color-float);
   user-select: none;
 }
