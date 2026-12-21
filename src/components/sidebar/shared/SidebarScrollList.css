@@ -34,3 +34,13 @@
 .sidebar-section-list.is-scrolled + .sidebar-section-list-shadow {
   opacity: 1;
 }
+
+.library-toolbar + .sidebar-section-list-frame,
+.search-input-wrapper + .sidebar-kept-lists {
+  margin-top: calc(var(--space-2) - var(--sidebar-section-gap));
+}
+
+.library-toolbar + .sidebar-section-list-frame > .sidebar-section-list,
+.search-input-wrapper + .sidebar-kept-lists .sidebar-section-list {
+  padding-top: var(--space-1);
+}
