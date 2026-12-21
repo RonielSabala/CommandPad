@@ -12,7 +12,7 @@ import {
   PASSIVE,
   PASSIVE_CAPTURE,
 } from "@/common/constants/events";
-import type { TooltipVariant } from "@/common/enums";
+import type { TooltipSide, TooltipVariant } from "@/common/enums";
 import { toPx } from "@/utils/dom";
 import { visibleClientRect } from "@/utils/scrollParent";
 import { classNames } from "@/utils/string";
@@ -423,6 +423,9 @@ export function TooltipLayer() {
       return;
     }
 
+    // Where the bubble first went
+    let side: TooltipSide | undefined;
+
     const place = () => {
       if (!active.element.isConnected) {
         return;
@@ -433,8 +436,10 @@ export function TooltipLayer() {
         visibleClientRect(active.element),
         bubble.getBoundingClientRect(),
         { width: window.innerWidth, height: window.innerHeight },
+        side,
       );
 
+      side = next.side;
       lastPlacementRef.current = next;
       setPlacement(next);
     };
