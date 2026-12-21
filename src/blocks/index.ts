@@ -71,6 +71,10 @@ export function blockToMarkdown(
   return definitionFor(block).toMarkdown(block, context);
 }
 
+export function getBlockSearchTexts(block: Block): string[] {
+  return definitionFor(block).searchTexts(block);
+}
+
 export function getBlockCommandTexts(block: Block): string[] {
   return definitionFor(block).commandTexts?.get(block) ?? [];
 }

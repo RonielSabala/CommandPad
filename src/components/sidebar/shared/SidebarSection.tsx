@@ -22,6 +22,8 @@ interface Props {
   title: string;
   collapsed: boolean;
   onToggle: () => void;
+  /** Takes the section's whole share of the sidebar. */
+  fills?: boolean;
   dropZone?: DropZone;
   onContextMenu?: MouseEventHandler;
   children: ReactNode;
@@ -32,6 +34,7 @@ export function SidebarSection({
   title,
   collapsed,
   onToggle,
+  fills = false,
   dropZone,
   onContextMenu,
   children,
@@ -60,6 +63,7 @@ export function SidebarSection({
       id={id}
       className={classNames(
         "sidebar-section",
+        fills && "sidebar-section-fills",
         CssClass.PANEL_CARD,
         collapsed && CssClass.COLLAPSED,
         animating && CssClass.ANIMATING,

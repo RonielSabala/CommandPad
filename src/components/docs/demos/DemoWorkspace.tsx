@@ -8,10 +8,11 @@ import { LibraryTopLevelDrop } from "@/components/sidebar/runbooks/rows/LibraryT
 import { LibraryTreeRow } from "@/components/sidebar/runbooks/rows/LibraryTreeRow";
 import "@/components/sidebar/shared/SidebarSectionList.css";
 import { VariableRow } from "@/components/sidebar/variables/VariableRow";
+import { Notice } from "@/components/workspace/Notice";
 import { useSelectModeBodyClass } from "@/hooks/useBodyClasses";
 import { useLassoSelection } from "@/hooks/useLassoSelection";
 import { useUsedVariableKeys } from "@/hooks/useUsedVariableKeys";
-import { useLanguage, useTranslation } from "@/i18n";
+import { useLanguage } from "@/i18n";
 import {
   createAppStore,
   EMPTY_BLOCKS,
@@ -132,6 +133,7 @@ export function DemoWorkspace({
         </SelectionActionsContext.Provider>
       </DocsDemo>
       <ImageLightbox />
+      <Notice />
     </StoreProvider>
   );
 }
@@ -163,12 +165,11 @@ export function DemoVariableRows() {
 }
 
 export function DemoRunbookList() {
-  const t = useTranslation();
   const folders = useStore((state) => state.libraryFolders);
   const runbooks = useStore((state) => state.libraryRunbooks);
   const rows = useMemo(
-    () => libraryRows(folders, runbooks, "", t),
-    [folders, runbooks, t],
+    () => libraryRows(folders, runbooks),
+    [folders, runbooks],
   );
 
   return (

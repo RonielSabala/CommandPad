@@ -24,7 +24,9 @@ import { createInteractionSlice } from "./slices/interaction";
 import { createKeybindingsSlice } from "./slices/keybindings";
 import { createLibraryFoldersSlice } from "./slices/libraryFolders";
 import { createLibraryRunbooksSlice } from "./slices/libraryRunbooks";
+import { createLibrarySearchSlice } from "./slices/librarySearch";
 import { createLifecycleSlice } from "./slices/lifecycle";
+import { createNoticesSlice } from "./slices/notices";
 import { createTabsSlice } from "./slices/tabs";
 import { createTransferSlice } from "./slices/transfer";
 import { createUiSlice } from "./slices/ui";
@@ -89,6 +91,7 @@ export function createAppStore(options: AppStoreOptions = {}): AppStoreApi {
       persist,
       contentDb,
       debouncedSaveState,
+      flushSaveState: debouncedSaveState.flush,
       saveTabs: () => persist.saveTabsMeta(get().tabs, get().activeTabId),
       saveLibrary: () =>
         persist.saveRunbookLibrary(
@@ -107,6 +110,7 @@ export function createAppStore(options: AppStoreOptions = {}): AppStoreApi {
       ...createTabsSlice(kit, services),
       ...createLibraryFoldersSlice(kit, services),
       ...createLibraryRunbooksSlice(kit, services),
+      ...createLibrarySearchSlice(kit, services),
       ...createCloudSyncSlice(kit, services),
       ...createEmbedsSlice(kit, services),
       ...createVariablesSlice(kit, services),
@@ -120,6 +124,7 @@ export function createAppStore(options: AppStoreOptions = {}): AppStoreApi {
       ...createCloudFilesSlice(kit, services),
       ...createVaultSlice(kit, services),
       ...createDialogsSlice(kit),
+      ...createNoticesSlice(kit, services),
     };
   });
 

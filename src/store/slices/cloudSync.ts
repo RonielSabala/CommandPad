@@ -14,7 +14,6 @@ type CloudSyncActions = Pick<
   | "saveActiveRunbook"
   | "saveRunbookToCloud"
   | "resolveCloudConflict"
-  | "dismissSaveNotice"
   | "unlinkRunbookSync"
 >;
 
@@ -77,12 +76,6 @@ export function createCloudSyncSlice(
 
       set({ cloudConflict: null });
       conflict.resolve(kept);
-    },
-
-    dismissSaveNotice: (id) => {
-      if (get().saveNotice?.id === id) {
-        set({ saveNotice: null });
-      }
     },
 
     unlinkRunbookSync: (id) => {

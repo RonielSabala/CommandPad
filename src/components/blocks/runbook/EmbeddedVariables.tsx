@@ -2,7 +2,7 @@ import { CssClass } from "@/common/constants/css";
 import { CodeModelScope } from "@/common/editorConfig";
 import { TooltipVariant, VariableEntryKind } from "@/common/enums";
 import type { RunbookBlock, Variable, VariableSection } from "@/common/types";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { useScopedTab } from "@/components/tabs/tabScope";
 import { OptionScopeContext } from "@/components/variables/optionScopeContext";
 import { VariableSectionHeader } from "@/components/variables/VariableSectionHeader";
@@ -292,10 +292,9 @@ function EmbeddedVariable({
               CssClass.VARIABLE_EDITOR_KEY,
               isConstantVariableKey(key) && CssClass.IS_CONSTANT,
             )}
-            {...tooltip(
-              unused ? t.variables.unusedTitle(key) : key,
-              TooltipVariant.CODE,
-            )}
+            {...(unused
+              ? tooltip(t.variables.unusedTitle(key), TooltipVariant.CODE)
+              : clippedTooltip(key, TooltipVariant.CODE))}
           >
             {key || t.variables.keyPlaceholder}
           </div>

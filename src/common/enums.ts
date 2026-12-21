@@ -41,6 +41,7 @@ export const PaletteCommand = {
   NEW_FOLDER: "newFolder",
   IMPORT_RUNBOOKS: "importRunbooks",
   PASTE_RUNBOOK: "pasteRunbook",
+  SEARCH_LIBRARY: "searchLibrary",
   TOGGLE_MODE: "toggleMode",
   TOGGLE_FOLDING: "toggleFolding",
   TOGGLE_VARIABLES_VIEW: "toggleVariablesView",
@@ -56,15 +57,13 @@ export const PaletteCommand = {
 export type PaletteCommand =
   (typeof PaletteCommand)[keyof typeof PaletteCommand];
 
-/** How closely a name matches a search. */
-export const QueryMatch = {
-  EXACT: 0,
-  PREFIX: 1,
-  WORD_START: 2,
-  INSIDE: 3,
-  ELSEWHERE: 4,
+/** Where a fuzzy search found a runbook. */
+export const FuzzyTier = {
+  NAME: 0,
+  PATH: 1,
+  FILENAME: 2,
 } as const;
-export type QueryMatch = (typeof QueryMatch)[keyof typeof QueryMatch];
+export type FuzzyTier = (typeof FuzzyTier)[keyof typeof FuzzyTier];
 
 // Directions and order
 
@@ -101,6 +100,12 @@ export const SectionState = {
   COLLAPSED: "collapsed",
 } as const;
 export type SectionState = (typeof SectionState)[keyof typeof SectionState];
+
+export const LibraryView = {
+  RUNBOOKS: "runbooks",
+  SEARCH: "search",
+} as const;
+export type LibraryView = (typeof LibraryView)[keyof typeof LibraryView];
 
 export const TooltipVariant = {
   TEXT: "text",
@@ -186,6 +191,15 @@ export const LibraryItemKind = {
 } as const;
 export type LibraryItemKind =
   (typeof LibraryItemKind)[keyof typeof LibraryItemKind];
+
+/** What a library search found text in. */
+export const SearchTargetKind = {
+  BLOCK: "block",
+  VARIABLE: "variable",
+  SECTION: "section",
+} as const;
+export type SearchTargetKind =
+  (typeof SearchTargetKind)[keyof typeof SearchTargetKind];
 
 export const LibraryDropZone = {
   BEFORE: "before",
@@ -472,3 +486,21 @@ export const SaveOutcome = {
   FAILED: "failed",
 } as const;
 export type SaveOutcome = (typeof SaveOutcome)[keyof typeof SaveOutcome];
+
+/** What the workspace toast reports. */
+export const NoticeKind = {
+  SAVE: "save",
+  COPIED: "copied",
+  COPY_FAILED: "copy-failed",
+  BLOCKS_COPIED: "blocks-copied",
+} as const;
+export type NoticeKind = (typeof NoticeKind)[keyof typeof NoticeKind];
+
+/** What a copy put on the clipboard. */
+export const CopiedContent = {
+  PATH: "path",
+  MARKDOWN: "markdown",
+  NOTE: "note",
+  OPTION: "option",
+} as const;
+export type CopiedContent = (typeof CopiedContent)[keyof typeof CopiedContent];

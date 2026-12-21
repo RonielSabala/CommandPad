@@ -1,4 +1,6 @@
 .variable-source-tooltip {
+  --variable-source-line-gap: var(--space-1);
+
   flex-wrap: wrap;
 }
 
@@ -39,6 +41,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
+  row-gap: var(--variable-source-line-gap);
   column-gap: var(--variable-source-gap);
   min-width: 0;
   max-width: 100%;
@@ -59,13 +62,13 @@
 .variable-source-rows {
   display: inline-flex;
   flex-direction: column;
+  gap: var(--variable-source-line-gap);
   min-width: 0;
   max-width: 100%;
 }
 
 .variable-source-rows.variable-source-names {
   justify-content: center;
-  gap: var(--space-1);
 }
 
 /* Derived keys that hold others. */

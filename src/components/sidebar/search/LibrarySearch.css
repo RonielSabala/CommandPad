@@ -1,0 +1,64 @@
+.library-search {
+  display: contents;
+
+  --search-toggle-size: calc(var(--icon-md) + 2 * var(--space-1));
+  --search-line-indent: calc(
+    var(--search-row-padding-inline) + var(--icon-sm) + var(--search-row-gap)
+  );
+
+  --search-row-gap: var(--space-3);
+  --search-row-padding-inline: var(--space-3);
+
+  --search-empty-icon-stroke: 1.25;
+
+  --search-guide-width: 1px;
+  --search-guide-left: round(
+    calc(
+      var(--search-row-padding-inline) + var(--icon-sm) / 2 -
+        var(--search-guide-width) / 2
+    ),
+    1px
+  );
+}
+
+.library-search .search-input-wrapper {
+  --search-input-end-inset: calc(
+    var(--space-5) + 4 * var(--search-toggle-size) + 4 * var(--space-1)
+  );
+
+  margin-right: var(--panel-scroll-gutter);
+}
+
+/* Summary and errors */
+
+.search-message {
+  flex-shrink: 0;
+  margin-right: var(--panel-scroll-gutter);
+  padding-inline: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.search-message.search-error {
+  color: var(--danger);
+}
+
+/* Empty state */
+
+.library-search .empty-state {
+  margin: auto var(--panel-scroll-gutter) auto 0;
+  padding-inline: var(--space-4);
+}
+
+.library-search .empty-state-icon {
+  stroke-width: var(--search-empty-icon-stroke);
+}
+
+.library-search .empty-state-title {
+  font-size: var(--text-base);
+}
+
+.library-search .empty-state-hint {
+  font-size: var(--text-sm);
+}

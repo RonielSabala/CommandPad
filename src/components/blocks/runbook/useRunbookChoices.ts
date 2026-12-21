@@ -1,3 +1,4 @@
+import { LibraryFolderConfig } from "@/common/config";
 import type { CloudProvider } from "@/common/enums";
 import type { CloudRunbookRef, LibraryRunbook } from "@/common/types";
 import { useLanguage, useTranslation } from "@/i18n";
@@ -13,7 +14,7 @@ import { formatFileSize } from "@/utils/format";
 import {
   displayFolderName,
   libraryLevel,
-  libraryPathTrail,
+  readLibraryPath,
 } from "@/utils/libraryTree";
 import { folderPath, parentPath, splitPath } from "@/utils/path";
 import { displayLabel } from "@/utils/runbook";
@@ -56,12 +57,18 @@ export function useLibraryChoices(
         );
       };
 
-      const trail = libraryPathTrail(folders, text, t);
+      const { trail } = readLibraryPath(folders, text);
       const names = trail.map((folder) => displayFolderName(folder.name, t));
       const level = libraryLevel(folders, embeddable, trail.at(-1)?.id ?? null);
 
+      const { ROOT_PATH } = LibraryFolderConfig;
+      const root =
+        text.startsWith(ROOT_PATH) || ROOT_PATH.startsWith(text)
+          ? ROOT_PATH
+          : "";
+
       return folderChoices(
-        folderPath(names),
+        root + folderPath(names),
         names,
         [
           ...level.folders.map((folder) => ({
@@ -77,6 +84,7 @@ export function useLibraryChoices(
           })),
         ],
         t.runbookBlock.parentFolder,
+        root,
       );
     };
   }, [store, onPick, language, t]);

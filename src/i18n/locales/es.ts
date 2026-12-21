@@ -5,6 +5,7 @@ import {
   AppMenu,
   AppMode,
   BlockType,
+  CopiedContent,
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
@@ -77,6 +78,7 @@ export const es: Messages = {
       [AppMenu.HELP]: "Ayuda",
     },
     openRunbook: `Abrir libro${ELLIPSIS}`,
+    searchRunbooks: `Buscar en los libros${ELLIPSIS}`,
     openRecent: "Abrir reciente",
     import: `Importar${ELLIPSIS}`,
     pasteRunbook: `Pegar el JSON de un libro${ELLIPSIS}`,
@@ -126,6 +128,7 @@ export const es: Messages = {
   },
   runbooks: {
     title: "LIBROS",
+    show: "Libros",
     searchPlaceholder: `Buscar libros${ELLIPSIS}`,
     recentlyOpened: "abierto recientemente",
     empty: "No hay libros importados.",
@@ -142,6 +145,7 @@ export const es: Messages = {
     stopSyncing: "Dejar de sincronizar",
     rename: "Renombrar",
     resetName: "Restablecer nombre",
+    copyPath: "Copiar ruta",
     newFolder: "Nueva carpeta",
     newRunbook: "Nuevo libro",
     new: "Nuevo",
@@ -171,15 +175,6 @@ export const es: Messages = {
       [RunbookSyncStatus.ERROR]: (provider) =>
         `No se pudo guardar en ${provider} ${MIDDLE_DOT} haz clic para reintentar`,
     },
-    saveNotice: {
-      [SaveOutcome.LOCAL]: () => "CommandPad guarda mientras trabajas.",
-      [SaveOutcome.SAVING]: (provider) => `Guardando en ${provider}${ELLIPSIS}`,
-      [SaveOutcome.SAVED]: (provider) => `Guardado en ${provider}`,
-      [SaveOutcome.UP_TO_DATE]: () => "Ya está al día",
-      [SaveOutcome.UPDATED]: (provider) => `Actualizado desde ${provider}`,
-      [SaveOutcome.SIGNED_OUT]: (provider) => `Sesión cerrada en ${provider}`,
-      [SaveOutcome.FAILED]: (provider) => `No se pudo guardar en ${provider}`,
-    },
     secretStatus: {
       [VaultStatus.UNLOCKED]: `Los secretos están cifrados ${MIDDLE_DOT} haz clic para cambiar la frase de contraseña`,
       [VaultStatus.LOCKED]: `Los secretos están bloqueados ${MIDDLE_DOT} haz clic para desbloquearlos`,
@@ -187,6 +182,27 @@ export const es: Messages = {
       [VaultStatus.UNSUPPORTED]:
         "Este navegador no puede cifrar secretos, así que se guardan tal cual",
     },
+  },
+  librarySearch: {
+    title: "BUSCAR",
+    show: "Buscar en los libros",
+    placeholder: `Buscar en los libros${ELLIPSIS}`,
+    emptyTitle: "Busca en todos los libros.",
+    emptyHint:
+      "Escribe arriba para encontrar texto en comandos, notas y variables.",
+    matchCase: "Coincidir mayúsculas y minúsculas",
+    wholeWord: "Solo palabras completas",
+    regex: "Usar expresión regular",
+    invalidRegex: "No es una expresión regular válida.",
+    summary: (matches, runbooks) =>
+      `${matches} ${matches === 1 ? "resultado" : "resultados"} en ${runbooks} ${
+        runbooks === 1 ? "libro" : "libros"
+      }`,
+    noResults: "No se encontraron resultados.",
+    truncated: (limit) =>
+      `Se muestran los primeros ${limit} resultados. Acota la búsqueda para ver el resto.`,
+    matchCount: (count) =>
+      count === 1 ? "1 coincidencia" : `${count} coincidencias`,
   },
   variables: {
     title: "VARIABLES",
@@ -497,11 +513,11 @@ export const es: Messages = {
   },
   runbookBlock: {
     changeSource: "Dónde está el runbook",
-    labelPlaceholder: "Etiqueta del runbook",
+    labelPlaceholder: "Etiqueta o ruta del runbook",
     pathPlaceholder: "carpeta/runbook.json",
     parentFolder: "Volver a la carpeta anterior",
-    unresolvedLabel: `Ningún runbook de tu biblioteca tiene la etiqueta ${MessageSlot.LABEL}.`,
-    emptyLabel: "Escribe la etiqueta de un runbook de tu biblioteca.",
+    unresolvedLabel: `Ningún runbook de tu biblioteca coincide con ${MessageSlot.LABEL}.`,
+    emptyLabel: "Escribe la etiqueta o la ruta de un runbook de tu biblioteca.",
     emptyPath: "Escribe la ruta de un runbook en la nube.",
     choiceStats: (size, blocks, variables) =>
       [
@@ -540,7 +556,6 @@ export const es: Messages = {
     hideEditor: "Ocultar editor",
     showMoreLines: "Mostrar más líneas",
     showFewerLines: "Mostrar menos",
-    copy: "Copiar comando",
     copiedUnresolved: (parts) =>
       `Copiado con ${parts} ${parts === 1 ? "parte sin resolver" : "partes sin resolver"}`,
     showUnresolved: "Mostrar lo que no se resolvió",
@@ -602,6 +617,7 @@ export const es: Messages = {
     previous: "Imagen anterior",
     next: "Imagen siguiente",
     position: (index, total) => `${index} / ${total}`,
+    showImage: (index, total) => `Mostrar la imagen ${index} de ${total}`,
     actions: "Acciones de la imagen",
     replace: "Reemplazar imagen",
     remove: "Eliminar imagen",
@@ -876,6 +892,28 @@ export const es: Messages = {
     inlineManyReferencesMessage: (keys) =>
       `¿Escribir el contenido de estas ${keys.length} variables en lugar de cada referencia a ellas, en los comandos y en los valores de otras variables?\n${codeBulletList(keys, andMore)}\n\n**Esto no se puede deshacer.**`,
   },
+  notices: {
+    save: {
+      [SaveOutcome.LOCAL]: () => "CommandPad guarda mientras trabajas.",
+      [SaveOutcome.SAVING]: (provider) => `Guardando en ${provider}${ELLIPSIS}`,
+      [SaveOutcome.SAVED]: (provider) => `Guardado en ${provider}`,
+      [SaveOutcome.UP_TO_DATE]: () => "Ya está al día",
+      [SaveOutcome.UPDATED]: (provider) => `Actualizado desde ${provider}`,
+      [SaveOutcome.SIGNED_OUT]: (provider) => `Sesión cerrada en ${provider}`,
+      [SaveOutcome.FAILED]: (provider) => `No se pudo guardar en ${provider}`,
+    },
+    copied: {
+      [CopiedContent.PATH]: "Ruta copiada al portapapeles",
+      [CopiedContent.MARKDOWN]: "Libro copiado como Markdown",
+      [CopiedContent.NOTE]: "Nota copiada al portapapeles",
+      [CopiedContent.OPTION]: "Opción copiada al portapapeles",
+    },
+    copyFailed: "No se pudo copiar al portapapeles",
+    blocksCopied: (count, tabLabel) =>
+      count === 1
+        ? `Se copió 1 bloque a ${tabLabel}`
+        : `Se copiaron ${count} bloques a ${tabLabel}`,
+  },
   quickOpen: {
     placeholder: (commandPrefix) =>
       `Buscar libros, o escribe ${commandPrefix} para acciones`,
@@ -884,6 +922,7 @@ export const es: Messages = {
       [PaletteCommand.NEW_FOLDER]: "Nueva carpeta",
       [PaletteCommand.IMPORT_RUNBOOKS]: "Importar libros",
       [PaletteCommand.PASTE_RUNBOOK]: "Pegar el JSON de un libro",
+      [PaletteCommand.SEARCH_LIBRARY]: "Buscar en los libros",
       [PaletteCommand.TOGGLE_MODE]: "Alternar modo lectura",
       [PaletteCommand.TOGGLE_FOLDING]: "Plegar o desplegar todo",
       [PaletteCommand.TOGGLE_VARIABLES_VIEW]: "Alternar editor de variables",
@@ -909,6 +948,7 @@ export const es: Messages = {
       "Buscar en la biblioteca y abrir un libro, o ejecutar una acción",
     [KeyBinding.COMMAND_PALETTE]:
       "Abrir la búsqueda rápida lista para ejecutar una acción",
+    [KeyBinding.SEARCH_LIBRARY]: "Buscar en el texto de todos los libros",
     [KeyBinding.FOCUS_RUNBOOK]: "Seleccionar libro activo",
     [KeyBinding.NAVIGATE_RUNBOOKS]:
       "Navegar libros con el libro activo seleccionado",
@@ -1480,21 +1520,23 @@ Si algo sale mal, deshazlo en este orden:
         runbookActionsLabel,
         newLabel,
         pasteLabel,
+        importOptionsLabel,
         clearLibraryLabel,
-      ) => `* Haz clic en **${importLabel}**, junto a la barra de búsqueda, para cargar uno o varios archivos \`.json\` a la vez, o abre la flecha de su lado para **${pasteLabel}**.
+      ) => `* Haz clic en **${importLabel}**, al pie de la sección, para cargar uno o varios archivos \`.json\` a la vez, o abre el menú **${importOptionsLabel}** (los tres puntos de la parte superior de la sección) para **${pasteLabel}**.
 * También puedes **arrastrar archivos** desde tu explorador de archivos y soltarlos sobre la sección para importarlos.
 * Haz clic en cualquier libro para abrirlo. Si ya está abierto en una pestaña, esa pestaña pasará a estar activa.
 * Un pequeño círculo junto a un libro indica que está abierto en una pestaña que no estás viendo. Haz clic en el círculo para cerrar esa pestaña.
 * Abre el menú de **${runbookActionsLabel}** que aparece al pasar el cursor sobre la fila para duplicar un libro o eliminarlo de la biblioteca.
 * Haz clic derecho en cualquier parte de la biblioteca para ver **${newLabel}** (una carpeta o un libro). Sobre una fila, el menú también incluye las acciones de esa fila. En una zona vacía, también ofrece **${clearLibraryLabel}**.
-* Arrastra el control a la izquierda de un libro o una carpeta para moverlo.
-* Usa la **barra de búsqueda** para filtrar libros por su etiqueta, nombre de archivo, carpeta o ruta.`,
+* Arrastra el control a la izquierda de un libro o una carpeta para moverlo.`,
       autoLabel:
         "**Etiquetado automático:** si el primer bloque de un libro es una nota, su texto se usa como etiqueta en la biblioteca. En caso contrario se usa el nombre del archivo importado.",
       manualName: (renameLabel, resetNameLabel) =>
         `**Ponerle nombre tú mismo:** haz doble clic en el espacio vacío junto al nombre de un libro en la lista de arriba, o en su pestaña, o elige **${renameLabel}** en cualquiera de sus menús, y pulsa Enter o Escape para conservar el nombre. Un nombre que eliges se mantiene mientras editas el libro; **${resetNameLabel}** vuelve al etiquetado automático.`,
       properties: (propertiesLabel) =>
         `**${propertiesLabel}**, en el menú de una carpeta o de un libro, muestra dónde está y cuánto ocupa, y el de un libro también lista los libros que incrusta y los que lo incrustan; haz clic derecho en un espacio vacío de la lista para ver lo mismo de toda la biblioteca.`,
+      copyPath: (copyPathLabel) =>
+        `**${copyPathLabel}**, en el menú de una carpeta o de un libro, copia al portapapeles su lugar en la biblioteca, escrito desde la raíz.`,
       folders: (
         newFolderLabel,
         newRunbookLabel,
@@ -1503,19 +1545,29 @@ Si algo sale mal, deshazlo en este orden:
         collapseAllLabel,
         expandAllLabel,
       ) =>
-        `**Carpetas:** los botones **${newFolderLabel}** y **${newRunbookLabel}** al pie de la sección crean una carpeta en el nivel superior o un libro vacío. El menú de **${folderActionsLabel}** crea cualquiera de los dos dentro de ella con su submenú **${newLabel}**, la renombra, la duplica o la elimina, en ambos casos con todo lo que contiene. También puedes renombrarla con doble clic en el espacio vacío junto a su nombre. El menú del clic derecho de la biblioteca tiene el mismo submenú **${newLabel}**. Las carpetas se anidan tanto como quieras: haz clic en una para plegarla o desplegarla. **${collapseAllLabel}** y **${expandAllLabel}**, en el menú de una carpeta o en el del clic derecho de la biblioteca, pliegan o despliegan esa carpeta y todas las que contiene, a cualquier profundidad. Una carpeta vacía no muestra flecha. Mientras buscas, los libros que coinciden se listan sin anidar, cada uno con su ruta desde el nivel superior de la biblioteca.`,
+        `**Carpetas:** los botones **${newFolderLabel}** y **${newRunbookLabel}** de la parte superior de la sección crean una carpeta en el nivel superior o un libro vacío. El menú de **${folderActionsLabel}** crea cualquiera de los dos dentro de ella con su submenú **${newLabel}**, la renombra, la duplica o la elimina, en ambos casos con todo lo que contiene. También puedes renombrarla con doble clic en el espacio vacío junto a su nombre. El menú del clic derecho de la biblioteca tiene el mismo submenú **${newLabel}**. Las carpetas se anidan tanto como quieras: haz clic en una para plegarla o desplegarla. **${collapseAllLabel}** y **${expandAllLabel}**, en el menú de una carpeta o en el del clic derecho de la biblioteca, pliegan o despliegan esa carpeta y todas las que contiene, a cualquier profundidad. Una carpeta vacía no muestra flecha.`,
       sorting: (sortAscendingLabel, sortDescendingLabel) =>
         `**Ordenar:** **${sortAscendingLabel}** y **${sortDescendingLabel}** ordenan por nombre lo que está directamente en una carpeta. Las carpetas que contiene se ordenan entre sí y quedan encima de sus libros, y lo que hay dentro de cada subcarpeta conserva su orden.`,
       moving:
         "**Mover elementos:** una línea muestra dónde caerá el libro o la carpeta que arrastras, así que puedes dejarlo entre dos libros o entre dos carpetas, incluso en otra carpeta. Suéltalo sobre una carpeta para moverlo dentro; si lo mantienes ahí un momento, una carpeta plegada se abre.",
       zipExport: (downloadZipLabel) =>
         `**Llévatela contigo:** **${downloadZipLabel}**, en el menú de una carpeta, descarga esa carpeta. Las carpetas siguen siendo carpetas, incluso las vacías, y cada libro se convierte en un archivo \`.json\`.`,
-      zipImport: (importZipLabel) =>
-        `**Recupérala:** suelta un \`.zip\` en la biblioteca, o elige **${importZipLabel}** en la flecha junto al botón de importar. Llega en una carpeta nueva con el nombre del zip, con sus carpetas y libros dentro.`,
+      zipImport: (importZipLabel, importOptionsLabel) =>
+        `**Recupérala:** suelta un \`.zip\` en la biblioteca, o elige **${importZipLabel}** en el menú **${importOptionsLabel}**. Llega en una carpeta nueva con el nombre del zip, con sus carpetas y libros dentro.`,
       quickOpen: (binding, recentlyOpened) =>
-        `**Abrir por nombre:** pulsa \`${binding}\` en cualquier parte del espacio de trabajo para buscar en toda la biblioteca por etiqueta, nombre de archivo, carpeta o ruta. Elige un resultado con las flechas y pulsa Enter para abrirlo. Los resultados se ordenan como en la búsqueda de la biblioteca y, entre nombres igual de parecidos, los que abriste por última vez van primero, marcados como \`${recentlyOpened}\`.`,
+        `**Abrir por nombre:** pulsa \`${binding}\` en cualquier parte del espacio de trabajo para buscar en toda la biblioteca por etiqueta, ruta de carpeta o nombre de archivo. Elige un resultado con las flechas y pulsa Enter para abrirlo. Los nombres que coinciden van antes que las rutas, los más parecidos primero y, entre los igual de parecidos, los libros que abriste por última vez van primero, marcados como \`${recentlyOpened}\`.`,
       commandPalette: (commandPrefix, binding) =>
         `**Ejecutar una acción:** escribe primero \`${commandPrefix}\` en la misma búsqueda, o pulsa \`${binding}\` para abrirla con \`${commandPrefix}\` ya escrito, y recorre las acciones del espacio de trabajo.`,
+      librarySearch: (
+        binding,
+        section,
+        searchButton,
+        runbooksButton,
+        matchCase,
+        wholeWord,
+        regex,
+      ) =>
+        `**Buscar dentro de los libros:** pulsa \`${binding}\`, o haz clic en **${searchButton}** en la parte superior de la sección **${section}** de la barra lateral, para convertir esa sección en una búsqueda que encuentra texto en todos los libros de la biblioteca, estén abiertos o no. Los resultados se agrupan por libro, una fila por cada línea con resultados y lo encontrado en negrita, y al hacer clic en una fila se abre su libro en ese bloque o variable. Los botones del cuadro activan **${matchCase}**, **${wholeWord}** y **${regex}**. **${runbooksButton}**, a su lado, vuelve a mostrar la lista.`,
       uniqueNames:
         "**Los nombres son únicos por carpeta:** dos libros pueden llamarse igual en carpetas distintas, pero no en la misma, porque un bloque de libro encuentra un libro por su nombre. Si renombras un libro con un nombre que su carpeta ya tiene, o lo mueves a una carpeta que ya tiene su nombre, se te propone un nombre numerado como `Deploy (1)`, que puedes aceptar o cancelar. Los libros nuevos, las copias y las etiquetas automáticas reciben el número por sí solos. Las carpetas siguen la misma regla entre las carpetas que tienen al lado.",
       labelDetails:
@@ -2005,7 +2057,7 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
       sizing:
         "Una imagen se muestra con su mismo tamaño, pero nunca por debajo de un mínimo legible ni más allá de lo que permite el bloque: una imagen diminuta se amplía, una enorme se reduce, y ninguna se deforma.",
       slideshow:
-        "Cuando un libro tiene más de una imagen, la pantalla completa se convierte en un pase de diapositivas: las flechas fijas en los bordes izquierdo y derecho de la pantalla, o las teclas `Izquierda` y `Derecha`, recorren todas las imágenes del libro en el orden en que aparecen, y el contador indica en cuál estás. La página acompaña el recorrido y deja cada imagen en la parte superior de la pantalla, para que así al cerrar la pantalla completa te quedes justo en la última que miraste.",
+        "Cuando un libro tiene más de una imagen, la pantalla completa se convierte en un pase de diapositivas: las flechas fijas en los bordes izquierdo y derecho de la pantalla, o las teclas `Izquierda` y `Derecha`, recorren todas las imágenes del libro en el orden en que aparecen, y el contador indica en cuál estás. La tira de miniaturas de la parte inferior las muestra todas a la vez: haz clic en una para saltar directamente a ella, y desplaza la tira con la rueda del ratón cuando no caben todas. La página acompaña el recorrido y deja cada imagen en la parte superior de la pantalla, para que así al cerrar la pantalla completa te quedes justo en la última que miraste.",
       demoHint: (viewFullscreen, download, replace, remove) =>
         `Pasa el cursor sobre una imagen para revelar sus controles: **${viewFullscreen}** la abre sobre la página atenuada, y su menú de acciones tiene **${download}**, que guarda la foto en tu computadora, **${replace}**, que cambia la foto sin tocar el bloque, y **${remove}**, que lo vacía y devuelve la zona para soltar.`,
     },
@@ -2018,7 +2070,7 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
       teaser: (embeddingSection, tabsSection) =>
         `Queda un bloque más: el bloque de runbook, que muestra otro runbook completo dentro de este. Está hecho de casi todo lo demás de CommandPad (variables, pestañas, tu biblioteca de runbooks), así que tiene su propia sección, **${embeddingSection}**, justo después de **${tabsSection}**. Sigue en orden. Cuando llegues habrás usado cada pieza de la que está hecho, y su demo se explicará sola.`,
       intro:
-        "Un bloque de runbook muestra otro runbook dentro de este. Escribe una sola vez un procedimiento que repites en varios sitios, como un despliegue o una copia de seguridad, e incrústalo donde haga falta. Para elegir el runbook, usa el cuadro de la cabecera del bloque: lista tu biblioteca carpeta por carpeta. Al elegir una carpeta se abre, `..` sube un nivel y al elegir un runbook se incrusta. También puedes escribir la etiqueta de un runbook, esté donde esté.",
+        "Un bloque de runbook muestra otro runbook dentro de este. Escribe una sola vez un procedimiento que repites en varios sitios, como un despliegue o una copia de seguridad, e incrústalo donde haga falta. Para elegir el runbook, usa el cuadro de la cabecera del bloque: lista tu biblioteca carpeta por carpeta. Al elegir una carpeta se abre, `..` sube un nivel y al elegir un runbook se incrusta y se escribe su ruta que sigue al runbook cuando lo renombras o lo mueves. También puedes escribir o pegar una ruta, o solo la etiqueta de un runbook, esté donde esté.",
       demoHint: (showVariables) =>
         `La primera pestaña es un runbook de versión que incrusta el runbook de despliegue de la segunda. Pulsa **${showVariables}** en la cabecera del bloque, cambia \`ENV\` de \`prod\` a \`dev\` y vuelve: los comandos incrustados lo siguen. Después edita un comando en la pestaña de despliegue y regresa a la primera. El cambio ya está ahí.`,
       overrides:
@@ -2111,8 +2163,8 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         "Un archivo o carpeta eliminado no se pierde para siempre: los proveedores de nube lo mueven primero a una _Papelera de reciclaje_.",
     },
     aiAgent: {
-      intro: (copyLabel) =>
-        `Un runbook no es más que JSON, así que puedes pedirle uno a un asistente de IA. Pulsa **${copyLabel}** en el prompt de abajo y dáselo a tu asistente como instrucción permanente. A partir de ahí solo describes la tarea y pegas el JSON que te devuelva.`,
+      intro:
+        "Un runbook no es más que JSON, así que puedes pedirle uno a un asistente de IA. Copia el prompt de abajo y dáselo a tu asistente como instrucción permanente. A partir de ahí solo describes la tarea y pegas el JSON que te devuelva.",
       promptLanguage:
         "El prompt es una especificación, por eso se queda en inglés. Tú puedes hablarle al asistente, y pedirle el runbook, en el idioma que prefieras.",
       updates:

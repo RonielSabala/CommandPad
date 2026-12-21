@@ -14,6 +14,13 @@
   border-radius: 0;
 }
 
+body.read-mode .runbook-source-editor textarea {
+  pointer-events: auto;
+  visibility: visible;
+  user-select: text;
+  cursor: text;
+}
+
 .runbook-source-error {
   flex-shrink: 0;
   padding: var(--space-4) var(--space-8);

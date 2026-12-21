@@ -29,7 +29,7 @@ export function SectionFoldToggle({
         "section-fold-toggle",
         collapsed && CssClass.COLLAPSED,
         CssClass.BTN,
-        CssClass.BTN_FLAT_ICON,
+        CssClass.BTN_SOFT_ICON,
         CssClass.SELECT_KEY_INERT,
         className,
       )}

@@ -6,8 +6,9 @@ import {
 import { EventType } from "@/common/constants/events";
 import { PanelId } from "@/common/enums";
 import { PanelShell } from "@/components/common/panel/PanelShell";
+import { NoticeHostContext } from "@/components/workspace/noticeHost";
 import { useTranslation } from "@/i18n";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { DocsHeader } from "./DocsHeader";
 import "./DocsPage.css";
@@ -25,6 +26,7 @@ export function DocsPage() {
   const t = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const collapse = useDocsCollapse();
+  const [pageBar, setPageBar] = useState<HTMLDivElement | null>(null);
 
   const { entry, previousId, nextId, position, total, goTo } =
     useDocsPagination(scrollRef);
@@ -56,14 +58,16 @@ export function DocsPage() {
           <article id="docs-article">
             {previousId && <DocsPageBack id={previousId} onNavigate={goTo} />}
 
-            <DocsSection
-              id={id}
-              level={level}
-              number={SECTION_NUMBERS[id]}
-              title={t.docs.toc[id]}
-            >
-              <Content />
-            </DocsSection>
+            <NoticeHostContext.Provider value={pageBar}>
+              <DocsSection
+                id={id}
+                level={level}
+                number={SECTION_NUMBERS[id]}
+                title={t.docs.toc[id]}
+              >
+                <Content />
+              </DocsSection>
+            </NoticeHostContext.Provider>
           </article>
         </div>
 
@@ -73,6 +77,7 @@ export function DocsPage() {
           position={position}
           total={total}
           onNavigate={goTo}
+          barRef={setPageBar}
         />
       </main>
     </PanelShell>

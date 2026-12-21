@@ -62,15 +62,15 @@ export function createLibraryRunbooksSlice(
   kit: StoreKit,
   services: StoreServices,
 ): LibraryActions {
-  const { set, get, contentDb, saveTabs, saveLibrary } = kit;
+  const { set, get, contentDb, flushSaveState, saveTabs, saveLibrary } = kit;
   const {
-    forgetSyncState,
     trackCloudChanges,
     flagUnsavedCloudChanges,
     markRunbookSynced,
     refreshVaultStatus,
     setVaultRecord,
     writeRunbookContent,
+    deleteRunbookContent,
     readRunbookContent,
     writeRunbookCopy,
     encryptStoredRunbook,
@@ -177,7 +177,6 @@ export function createLibraryRunbooksSlice(
         },
         ...zip.subfolders,
       ],
-      runbookSearchQuery: "",
     }));
 
     const decrypt = decryptImportedBatch(parsed.map(({ content }) => content));
@@ -231,6 +230,7 @@ export function createLibraryRunbooksSlice(
         ...contentFields(content),
       };
 
+      flushSaveState();
       set((s) => ({
         tabs: [...s.tabs, tab],
         activeTabId: tab.id,
@@ -278,8 +278,7 @@ export function createLibraryRunbooksSlice(
         }
       }
 
-      await contentDb.delete(id);
-      forgetSyncState(id);
+      await deleteRunbookContent(id);
 
       set((s) => withoutRunbooks(s, new Set([id])));
       saveTabs();
@@ -407,7 +406,7 @@ export function createLibraryRunbooksSlice(
       const shown = displayLabel(label, t);
       const existing = state.libraryRunbooks.find(
         (r) =>
-          r.filename === filename ||
+          (filename !== "" && r.filename === filename) ||
           (!r.folderId && displayLabel(r.label, t) === shown),
       );
 
@@ -548,7 +547,7 @@ export function createLibraryRunbooksSlice(
 
       return await get().addLibraryRunbook(
         decrypted.content,
-        generateId(),
+        "",
         getMessages(get().language).dialogs.pastedRunbook,
         undefined,
         undefined,
@@ -618,8 +617,6 @@ export function createLibraryRunbooksSlice(
       const visible = visibleRunbooks(
         state.libraryFolders,
         state.libraryRunbooks,
-        state.runbookSearchQuery,
-        getMessages(state.language),
       );
       if (visible.length === 0) {
         return;

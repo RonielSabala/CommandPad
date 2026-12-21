@@ -13,7 +13,7 @@ import { DragHandle } from "@/components/common/DragHandle";
 import { DragImage } from "@/components/common/DragImage";
 import { InfoMenuItem } from "@/components/common/info/InfoMenuItem";
 import { useInfoTooltip } from "@/components/common/info/useInfoTooltip";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import {
   getTabByRunbookId,
@@ -37,6 +37,7 @@ import {
 import { RunbookSecretBadge } from "../badges/RunbookSecretBadge";
 import { RunbookSyncBadge } from "../badges/RunbookSyncBadge";
 import { LibraryContextMenu } from "../menu/LibraryContextMenu";
+import { LibraryCopyPathItem } from "../menu/LibraryCopyPathItem";
 import { RunbookProperties } from "../menu/LibraryProperties";
 
 import { libraryDepthStyle } from "./libraryDepth";
@@ -51,14 +52,12 @@ interface Props {
   runbook: LibraryRunbook;
   marksOpenTabs?: boolean;
   depth?: number;
-  path?: string;
 }
 
 export const LibraryRunbookRow = memo(function LibraryRunbookRow({
   runbook,
   marksOpenTabs = true,
   depth = 0,
-  path,
 }: Props) {
   const t = useTranslation();
   const store = useStoreApi();
@@ -135,10 +134,11 @@ export const LibraryRunbookRow = memo(function LibraryRunbookRow({
     </>
   );
 
-  const startRenamingOnBlank = renameOnBlank(readMode, () => setRenaming(true));
-
   const readActions = (
-    <InfoMenuItem label={t.info.properties} onSelect={info.open} />
+    <>
+      <LibraryCopyPathItem runbook={runbook} />
+      <InfoMenuItem label={t.info.properties} onSelect={info.open} />
+    </>
   );
 
   const endActions = (
@@ -171,36 +171,30 @@ export const LibraryRunbookRow = memo(function LibraryRunbookRow({
 
       <div
         className={CssClass.LIBRARY_ROW_MAIN}
-        onDoubleClick={startRenamingOnBlank}
+        onDoubleClick={renameOnBlank(readMode, () => setRenaming(true))}
       >
-        <div
-          className="library-runbook-row-content"
-          onDoubleClick={startRenamingOnBlank}
-        >
-          <LibraryRowLabel
-            leading={
-              <FileEarmark
-                className={classNames(
-                  CssClass.ICON_MD,
-                  CssClass.LIBRARY_ROW_ICON,
-                )}
-              />
-            }
-            name={runbookLabel}
-            renaming={renaming}
-            maxLength={RunbookConfig.LABEL_MAX_LENGTH}
-            onRename={(name) => renameLibraryRunbook(runbookId, name)}
-            onRenameEnd={() => setRenaming(false)}
-            onClick={() => {
-              setRunbookFocus(null);
-              void loadLibraryRunbook(runbookId);
-            }}
-            onDoubleClick={() => setRenaming(!readMode)}
-            {...tooltip(runbookLabel)}
-          />
-
-          {path && <span className="library-runbook-row-path">{path}</span>}
-        </div>
+        <LibraryRowLabel
+          className="library-runbook-btn"
+          leading={
+            <FileEarmark
+              className={classNames(
+                CssClass.ICON_MD,
+                CssClass.LIBRARY_ROW_ICON,
+              )}
+            />
+          }
+          name={runbookLabel}
+          renaming={renaming}
+          maxLength={RunbookConfig.LABEL_MAX_LENGTH}
+          onRename={(name) => renameLibraryRunbook(runbookId, name)}
+          onRenameEnd={() => setRenaming(false)}
+          onClick={() => {
+            setRunbookFocus(null);
+            void loadLibraryRunbook(runbookId);
+          }}
+          onDoubleClick={() => setRenaming(!readMode)}
+          {...clippedTooltip(runbookLabel)}
+        />
 
         {runbook.secured && <RunbookSecretBadge runbookId={runbookId} />}
 

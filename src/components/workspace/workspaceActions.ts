@@ -204,6 +204,9 @@ const WORKSPACE_ACTIONS: Partial<Record<KeyBinding, WorkspaceAction>> = {
   [KeyBinding.COMMAND_PALETTE]: {
     run: (state) => state.openQuickOpenModal(QuickOpenConfig.COMMAND_PREFIX),
   },
+  [KeyBinding.SEARCH_LIBRARY]: {
+    run: (state) => state.focusLibrarySearch(),
+  },
   [KeyBinding.OPEN_SETTINGS]: {
     run: (state) => state.openSettingsModal(),
   },

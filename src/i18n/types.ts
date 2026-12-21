@@ -3,6 +3,7 @@ import type {
   AppMenu,
   AppMode,
   BlockType,
+  CopiedContent,
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
@@ -90,6 +91,7 @@ export interface Messages {
     title: string;
     menus: Record<AppMenu, string>;
     openRunbook: string;
+    searchRunbooks: string;
     openRecent: string;
     import: string;
     pasteRunbook: string;
@@ -132,6 +134,7 @@ export interface Messages {
   };
   runbooks: {
     title: string;
+    show: string;
     searchPlaceholder: string;
     recentlyOpened: string;
     empty: string;
@@ -148,6 +151,7 @@ export interface Messages {
     stopSyncing: string;
     rename: string;
     resetName: string;
+    copyPath: string;
     newFolder: string;
     newRunbook: string;
     new: string;
@@ -165,8 +169,22 @@ export interface Messages {
       RunbookSyncStatus,
       (provider: string, shortcut: string) => string
     >;
-    saveNotice: Record<SaveOutcome, (provider: string) => string>;
     secretStatus: Record<VaultStatus, string>;
+  };
+  librarySearch: {
+    title: string;
+    show: string;
+    placeholder: string;
+    emptyTitle: string;
+    emptyHint: string;
+    matchCase: string;
+    wholeWord: string;
+    regex: string;
+    invalidRegex: string;
+    summary: (matches: number, runbooks: number) => string;
+    noResults: string;
+    truncated: (limit: number) => string;
+    matchCount: (count: number) => string;
   };
   variables: {
     title: string;
@@ -425,7 +443,6 @@ export interface Messages {
     hideEditor: string;
     showMoreLines: string;
     showFewerLines: string;
-    copy: string;
     copiedUnresolved: (parts: number) => string;
     showUnresolved: string;
     copiedEncrypted: (values: number) => string;
@@ -465,6 +482,7 @@ export interface Messages {
     previous: string;
     next: string;
     position: (index: number, total: number) => string;
+    showImage: (index: number, total: number) => string;
     actions: string;
     replace: string;
     remove: string;
@@ -657,6 +675,12 @@ export interface Messages {
     inlineReferencesConfirm: string;
     inlineReferencesMessage: (key: string) => string;
     inlineManyReferencesMessage: (keys: string[]) => string;
+  };
+  notices: {
+    save: Record<SaveOutcome, (provider: string) => string>;
+    copied: Record<CopiedContent, string>;
+    copyFailed: string;
+    blocksCopied: (count: number, tabLabel: string) => string;
   };
   quickOpen: {
     placeholder: (commandPrefix: string) => string;
@@ -885,11 +909,13 @@ export interface Messages {
         runbookActionsLabel: string,
         newLabel: string,
         pasteLabel: string,
+        importOptionsLabel: string,
         clearLibraryLabel: string,
       ) => string;
       autoLabel: string;
       manualName: (renameLabel: string, resetNameLabel: string) => string;
       properties: (propertiesLabel: string) => string;
+      copyPath: (copyPathLabel: string) => string;
       folders: (
         newFolderLabel: string,
         newRunbookLabel: string,
@@ -904,9 +930,18 @@ export interface Messages {
       ) => string;
       moving: string;
       zipExport: (downloadZipLabel: string) => string;
-      zipImport: (importZipLabel: string) => string;
+      zipImport: (importZipLabel: string, importOptionsLabel: string) => string;
       quickOpen: (binding: string, recentlyOpened: string) => string;
       commandPalette: (commandPrefix: string, binding: string) => string;
+      librarySearch: (
+        binding: string,
+        section: string,
+        searchButton: string,
+        runbooksButton: string,
+        matchCase: string,
+        wholeWord: string,
+        regex: string,
+      ) => string;
       uniqueNames: string;
       labelDetails: string;
       autoSave: string;
@@ -1234,7 +1269,7 @@ export interface Messages {
       recycleBin: string;
     };
     aiAgent: {
-      intro: (copyLabel: string) => string;
+      intro: string;
       promptLanguage: string;
       updates: string;
     };

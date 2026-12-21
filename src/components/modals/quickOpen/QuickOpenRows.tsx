@@ -2,8 +2,10 @@ import { CssClass } from "@/common/constants/css";
 import { AriaRole } from "@/common/constants/dom";
 import type { PaletteCommand } from "@/common/enums";
 import { Kbd } from "@/components/common/Kbd";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { MatchedText } from "@/components/common/MatchedText";
+import { clippedTooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
+import type { TextRange } from "@/utils/fuzzy";
 import { libraryPath, type LibraryRunbookListing } from "@/utils/libraryTree";
 import { displayLabel } from "@/utils/runbook";
 import { classNames } from "@/utils/string";
@@ -28,11 +30,14 @@ interface OptionProps extends RowProps {
 
 interface RunbookRowProps extends RowProps {
   listing: LibraryRunbookListing;
+  nameRanges: readonly TextRange[];
+  pathRanges: readonly TextRange[];
   recent: boolean;
 }
 
 interface CommandRowProps extends RowProps {
   command: PaletteCommand;
+  ranges: readonly TextRange[];
 }
 
 // Rows
@@ -56,7 +61,7 @@ function QuickOpenOption({
         tabIndex={-1}
         onClick={() => onActivate(index)}
         onPointerMove={() => onHighlight(index)}
-        {...tooltip(tip)}
+        {...clippedTooltip(tip)}
       >
         {children}
       </button>
@@ -66,6 +71,8 @@ function QuickOpenOption({
 
 export const QuickOpenRunbookRow = memo(function QuickOpenRunbookRow({
   listing: { runbook, path },
+  nameRanges,
+  pathRanges,
   recent,
   ...row
 }: RunbookRowProps) {
@@ -76,8 +83,14 @@ export const QuickOpenRunbookRow = memo(function QuickOpenRunbookRow({
   return (
     <QuickOpenOption {...row} tip={libraryPath([...path, label])}>
       <Icon className={CssClass.ICON_MD} />
-      <span className="quick-open-row-label">{label}</span>
-      <span className="quick-open-row-path">{libraryPath(path)}</span>
+
+      <span className="quick-open-row-label">
+        <MatchedText text={label} ranges={nameRanges} />
+      </span>
+
+      <span className="quick-open-row-path">
+        <MatchedText text={libraryPath(path)} ranges={pathRanges} />
+      </span>
 
       {recent && (
         <span className="quick-open-row-tag">{t.runbooks.recentlyOpened}</span>
@@ -88,14 +101,16 @@ export const QuickOpenRunbookRow = memo(function QuickOpenRunbookRow({
 
 export const QuickOpenCommandRow = memo(function QuickOpenCommandRow({
   command,
+  ranges,
   ...row
 }: CommandRowProps) {
   const t = useTranslation();
+  const label = t.quickOpen.commands[command];
 
   return (
     <QuickOpenOption {...row}>
       <span className="quick-open-row-label">
-        {t.quickOpen.commands[command]}
+        <MatchedText text={label} ranges={ranges} />
       </span>
 
       <Kbd binding={PALETTE_COMMANDS[command]} />

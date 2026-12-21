@@ -131,7 +131,7 @@ export function createEmbedLoading(kit: StoreKit, deps: ContentService) {
   };
 
   const readEmbeddedForExport: EmbeddedReader = async (block) => {
-    const source = resolveEmbedSource(get().libraryRunbooks, block);
+    const source = resolveEmbedSource(get(), block);
     if (!source) {
       return null;
     }

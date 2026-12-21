@@ -64,6 +64,10 @@ export function FileMenu() {
         {t.menuBar.openRunbook}
       </MenuActionItem>
 
+      <MenuActionItem action={KeyBinding.SEARCH_LIBRARY}>
+        {t.menuBar.searchRunbooks}
+      </MenuActionItem>
+
       <RecentRunbooksSubmenu />
 
       <ContextMenuSeparator />

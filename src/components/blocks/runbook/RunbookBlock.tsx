@@ -1,4 +1,8 @@
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
+import {
+  CssClass,
+  STANDARD_ICON_CLASS,
+  TOOL_ICON_BUTTON_CLASS,
+} from "@/common/constants/css";
 import { ScrollIntoView } from "@/common/constants/dom";
 import { CodeModelScope, EditorLanguage } from "@/common/editorConfig";
 import {
@@ -32,7 +36,12 @@ import {
   useStoreApi,
 } from "@/store/store";
 import { isEmbedUnresolved } from "@/utils/embeddedRunbook";
-import { libraryPathTrail } from "@/utils/libraryTree";
+import {
+  isLibraryPath,
+  libraryRunbookPath,
+  readLibraryPath,
+  runbookAtPath,
+} from "@/utils/libraryTree";
 import { splitPath } from "@/utils/path";
 import { displayLabel } from "@/utils/runbook";
 import { classNames } from "@/utils/string";
@@ -95,28 +104,43 @@ export function RunbookBlock({
     consumeBlockFocus();
   }, [pendingFocus, consumeBlockFocus]);
 
-  // Once a label matches, remember the runbook
+  const folders = useStore((state) => state.libraryFolders);
+
+  // Once it matches, remember the runbook and follow its renames and moves
   useEffect(() => {
     if (isMirror || !local) {
       return;
     }
 
-    const relabeled = label.trim() !== local.label.trim();
-    if (!relabeled && runbookId === local.id) {
+    const text = label.trim();
+    const path = readLibraryPath(folders, text);
+    const isPath = isLibraryPath(path);
+    const stale = isPath
+      ? !runbookAtPath([local], path)
+      : text !== local.label.trim();
+
+    if (!stale && runbookId === local.id) {
       return;
     }
 
+    const followed = isPath
+      ? libraryRunbookPath(folders, local, t)
+      : local.label;
+
     updateBlock(blockId, BlockType.RUNBOOK, {
       runbookId: local.id,
-      ...(relabeled ? { label: local.label } : {}),
+      ...(stale ? { label: followed } : {}),
     });
-  }, [isMirror, local, runbookId, label, blockId, updateBlock]);
+  }, [isMirror, local, runbookId, label, folders, t, blockId, updateBlock]);
 
   const store = useStoreApi();
 
   const changeLabel = (text: string) => {
     setDraft(text);
-    if (libraryPathTrail(store.getState().libraryFolders, text, t).length > 0) {
+
+    // Browsing a folder stays a draft, any other text is what the block reads
+    const path = readLibraryPath(folders, text);
+    if (isLibraryPath(path) && !path.rest.trim()) {
       return;
     }
 
@@ -127,11 +151,20 @@ export function RunbookBlock({
   };
 
   const pickRunbook = useCallback(
-    ({ id, label }: LibraryRunbook) => {
-      setDraft(label);
-      updateBlock(blockId, BlockType.RUNBOOK, { label, runbookId: id });
+    (runbook: LibraryRunbook) => {
+      const path = libraryRunbookPath(
+        store.getState().libraryFolders,
+        runbook,
+        t,
+      );
+
+      setDraft(path);
+      updateBlock(blockId, BlockType.RUNBOOK, {
+        label: path,
+        runbookId: runbook.id,
+      });
     },
-    [blockId, updateBlock],
+    [store, t, blockId, updateBlock],
   );
 
   const pickCloudFile = useCallback(
@@ -261,7 +294,7 @@ export function RunbookBlock({
 
             {canSwitchView && (
               <button
-                className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+                className={TOOL_ICON_BUTTON_CLASS}
                 onClick={() => {
                   keepInViewOnSwitch();
                   setRunbookEmbedView(

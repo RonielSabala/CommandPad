@@ -72,6 +72,12 @@ export const runbookBlockDefinition: BlockDefinition<typeof BlockType.RUNBOOK> =
       return target ? MarkdownSyntax.RUNBOOK_REFERENCE(target) : null;
     },
 
+    searchTexts: (block) => [
+      block.label,
+      block.cloud?.path ?? "",
+      ...Object.values(block.overrides ?? {}),
+    ],
+
     commandTexts: {
       get: (block) => Object.values(block.overrides ?? {}),
       map: (block, transform) => {

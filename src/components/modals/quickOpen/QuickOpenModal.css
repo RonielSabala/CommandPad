@@ -76,6 +76,11 @@
   text-overflow: ellipsis;
 }
 
+/* What the query matched. */
+.quick-open-row strong {
+  color: var(--color-text-primary);
+}
+
 .quick-open-row-path,
 .quick-open-row-tag {
   font-size: var(--text-xs);

@@ -72,6 +72,7 @@ export const DataAttr = {
   TOOLTIP_VARIANT: "data-tooltip-variant",
   TOOLTIP_RICH: "data-tooltip-rich",
   TOOLTIP_SIDE: "data-tooltip-side",
+  TOOLTIP_IF_CLIPPED: "data-tooltip-if-clipped",
 
   // Command preview
   SOURCE_VIA: "data-source-via",
@@ -179,6 +180,10 @@ export const Cursor = {
 } as const;
 
 // Scrolling
+
+export const Overflow = {
+  VISIBLE: "visible",
+} as const;
 
 export const ScrollIntoView = {
   BLOCK_START: "start",

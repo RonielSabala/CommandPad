@@ -8,19 +8,22 @@ import type { LibraryFolder, LibraryRunbook } from "@/common/types";
 import { getMessages } from "@/i18n/messages";
 import { describe, expect, it } from "vitest";
 
+import type { TextRange } from "./fuzzy";
 import {
   collapsesSubtree,
   displayFolderName,
   folderLocation,
   folderSubtree,
-  foundRunbooks,
+  fuzzyFoundRunbooks,
   isLibraryLevelOutOfOrder,
   libraryDropZone,
   libraryFolderDropParent,
   libraryLevel,
-  libraryPathTrail,
+  libraryPath,
   libraryRows,
   libraryRunbookDropParent,
+  libraryRunbookPath,
+  readLibraryPath,
   repairLibrary,
   uniqueFolderName,
   uniqueRunbookLabel,
@@ -46,12 +49,8 @@ function runbook(id: string, folderId?: string): LibraryRunbook {
 }
 
 /** Each row as `depth:id`. */
-const describeRows = (
-  folders: LibraryFolder[],
-  runbooks: LibraryRunbook[],
-  query = "",
-) =>
-  libraryRows(folders, runbooks, query, en).map((row) =>
+const describeRows = (folders: LibraryFolder[], runbooks: LibraryRunbook[]) =>
+  libraryRows(folders, runbooks).map((row) =>
     row.kind === LibraryItemKind.FOLDER
       ? `${row.depth}:${row.folder.id}/`
       : `${row.depth}:${row.runbook.id}`,
@@ -154,81 +153,67 @@ describe("withLibraryLevelSorted", () => {
   });
 });
 
-describe("foundRunbooks", () => {
-  const folders = [folder("ops", null, true), folder("db", "ops")];
-  const runbooks = [runbook("backup", "db"), runbook("readme")];
-
-  const found = (query: string) =>
-    foundRunbooks(folders, runbooks, query, en).map(({ runbook, path }) => [
-      runbook.id,
-      path,
-    ]);
-
-  it("lists every runbook with its path, even with no query", () => {
-    expect(found("")).toEqual([
-      ["backup", ["ops", "db"]],
-      ["readme", []],
-    ]);
-  });
-
-  it("leaves out what the query doesn't match", () => {
-    expect(found("read")).toEqual([["readme", []]]);
-    expect(found("missing")).toEqual([]);
-  });
-});
-
-describe("foundRunbooks ranking", () => {
+describe("fuzzyFoundRunbooks", () => {
   const named = (id: string, label: string, folderId?: string) => ({
     ...runbook(id, folderId),
     label,
-    filename: "",
   });
 
-  const folders = [folder("Apps")];
+  const folders = [folder("ops"), folder("db", "ops")];
   const runbooks = [
-    named("inside", "Backup"),
-    named("word", "Run a check"),
-    named("elsewhere", "Deploy", "Apps"),
-    named("prefix", "Api keys"),
-    named("exact", "A"),
-    named("prefix2", "Alerts"),
+    named("scattered", "Database push"),
+    named("words", "Deep pull", "db"),
+    named("run", "Deploy"),
+    named("path", "Backup", "db"),
+    named("file", "Notes"),
   ];
 
-  const ranked = (query: string, recentIds?: string[]) =>
-    foundRunbooks(folders, runbooks, query, en, recentIds).map(
-      ({ runbook }) => runbook.id,
+  /** The matched parts of `text`. */
+  const parts = (text: string, ranges: readonly TextRange[]) =>
+    ranges.map(({ start, end }) => text.slice(start, end));
+
+  /** Each runbook found, with its matched path parts, then name parts. */
+  const found = (query: string, recentIds?: string[]) =>
+    fuzzyFoundRunbooks(folders, runbooks, query, en, recentIds).map(
+      ({ listing, nameRanges, pathRanges }) => [
+        listing.runbook.id,
+        [
+          ...parts(libraryPath(listing.path), pathRanges),
+          ...parts(listing.runbook.label, nameRanges),
+        ],
+      ],
     );
 
-  it("puts the closest name first, then library order", () => {
-    expect(ranked("a")).toEqual([
-      "exact",
-      "prefix",
-      "prefix2",
-      "word",
-      "inside",
-      "elsewhere",
+  it("finds names first, the closest first, then paths, then filenames", () => {
+    expect(found("dep")).toEqual([
+      ["run", ["Dep"]],
+      ["words", ["De", "p"]],
+      ["scattered", ["D", "e", "p"]],
     ]);
+    expect(found("dbb")).toEqual([["path", ["db", "B"]]]);
+    expect(found("file.json")).toEqual([["file", []]]);
   });
 
-  it("breaks ties by recency, most recent first", () => {
-    expect(ranked("a", ["inside", "prefix2"])).toEqual([
-      "exact",
-      "prefix2",
-      "prefix",
-      "word",
-      "inside",
-      "elsewhere",
-    ]);
+  it("finds a runbook by its path, root included", () => {
+    const ids = (query: string) => found(query).map(([id]) => id);
+
+    expect(ids("OPS/db")).toEqual(["words", "path"]);
+    expect(ids("s/db/back")).toEqual(["path"]);
+    expect(ids("~/not")).toEqual(["file"]);
+    expect(ids("db/ops")).toEqual([]);
+  });
+
+  it("highlights a match that runs from a folder into the name", () => {
+    expect(found("db/back")).toEqual([["path", ["db", "Back"]]]);
   });
 
   it("lists recent runbooks first with no query", () => {
-    expect(ranked("", ["word", "gone", "exact"])).toEqual([
-      "word",
-      "exact",
-      "elsewhere",
-      "inside",
-      "prefix",
-      "prefix2",
+    expect(found("", ["path"]).map(([id]) => id)).toEqual([
+      "path",
+      "words",
+      "scattered",
+      "run",
+      "file",
     ]);
   });
 });
@@ -259,30 +244,6 @@ describe("libraryRows", () => {
     expect(describeRows(collapsed, runbooks)).toEqual(["0:ops/", "0:readme"]);
   });
 
-  it("lists matching runbooks flat with their path, ignoring folding", () => {
-    const collapsed = [folder("ops", null, true), folder("db", "ops")];
-    const rows = libraryRows(collapsed, runbooks, "back", en);
-
-    expect(rows).toEqual([
-      {
-        kind: LibraryItemKind.RUNBOOK,
-        runbook: runbooks[1],
-        depth: 0,
-        path: ["ops", "db"],
-      },
-    ]);
-  });
-
-  it("gives a path only to search results", () => {
-    const pathOf = (query: string) =>
-      libraryRows([], [runbook("top")], query, en).map((row) =>
-        row.kind === LibraryItemKind.RUNBOOK ? row.path : null,
-      );
-
-    expect(pathOf("")).toEqual([undefined]);
-    expect(pathOf("top")).toEqual([[]]);
-  });
-
   it("flags a folder holding neither a folder nor a runbook", () => {
     const emptyFolders = libraryRows(
       [
@@ -291,34 +252,11 @@ describe("libraryRows", () => {
         folder("filled", null, true),
       ],
       [runbook("inside", "filled")],
-      "",
-      en,
     ).flatMap((row) =>
       row.kind === LibraryItemKind.FOLDER && row.empty ? [row.folder.id] : [],
     );
 
     expect(emptyFolders).toEqual(["child"]);
-  });
-
-  it("matches a runbook by the folders holding it", () => {
-    expect(describeRows(folders, runbooks, "db")).toEqual([
-      "0:backup",
-      "0:restore",
-    ]);
-  });
-
-  it("matches a runbook by its path", () => {
-    expect(describeRows(folders, runbooks, "OPS/db")).toEqual([
-      "0:backup",
-      "0:restore",
-    ]);
-    expect(describeRows(folders, runbooks, "s/db/back")).toEqual(["0:backup"]);
-    expect(describeRows(folders, runbooks, "~/ops/db")).toEqual([
-      "0:backup",
-      "0:restore",
-    ]);
-    expect(describeRows(folders, runbooks, "~/re")).toEqual(["0:readme"]);
-    expect(describeRows(folders, runbooks, "db/ops")).toEqual([]);
   });
 });
 
@@ -372,10 +310,10 @@ describe("libraryLevel", () => {
   });
 });
 
-describe("libraryPathTrail", () => {
+describe("readLibraryPath", () => {
   const folders = [folder("ops"), folder("deploys", "ops"), folder("a/b")];
   const trailIds = (text: string) =>
-    libraryPathTrail(folders, text, en).map((f) => f.id);
+    readLibraryPath(folders, text).trail.map((f) => f.id);
 
   it("stops at the last folder fully spelled", () => {
     expect(trailIds("")).toEqual([]);
@@ -391,6 +329,43 @@ describe("libraryPathTrail", () => {
 
   it("reads a separator inside a folder's name", () => {
     expect(trailIds("a/b/x")).toEqual(["a/b"]);
+  });
+
+  it("reads the top of the library, and what follows the last folder", () => {
+    expect(readLibraryPath(folders, "~/ops/deploys/rollback")).toEqual({
+      rooted: true,
+      trail: [folders[0], folders[1]],
+      rest: "rollback",
+    });
+    expect(readLibraryPath(folders, "ops").rooted).toBe(false);
+  });
+
+  it("reads the default folder name in any language", () => {
+    const named = [
+      { ...folder("new"), name: LibraryFolderConfig.DEFAULT_NAME },
+    ];
+    const trail = (text: string) =>
+      readLibraryPath(named, text).trail.map((f) => f.id);
+
+    expect(trail("~/New folder/x")).toEqual(["new"]);
+    expect(trail("~/Nueva carpeta/x")).toEqual(["new"]);
+  });
+});
+
+describe("libraryRunbookPath", () => {
+  it("spells a runbook from the top, as the language shows it", () => {
+    const folders = [
+      { ...folder("ops"), name: "Ops" },
+      { ...folder("new", "ops"), name: LibraryFolderConfig.DEFAULT_NAME },
+    ];
+
+    expect(libraryRunbookPath(folders, runbook("deploy", "new"), en)).toBe(
+      "~/Ops/New folder/deploy",
+    );
+    expect(libraryRunbookPath(folders, runbook("deploy", "new"), es)).toBe(
+      "~/Ops/Nueva carpeta/deploy",
+    );
+    expect(libraryRunbookPath(folders, runbook("deploy"), en)).toBe("~/deploy");
   });
 });
 

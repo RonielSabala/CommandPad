@@ -76,6 +76,7 @@
   --white-a10: rgba(255, 255, 255, 0.1);
   --black-a40: rgba(0, 0, 0, 0.4);
   --shadow-color-float: rgba(0, 0, 0, 0.55);
+  --scroll-shadow-color: #000;
 
   /* --- SCALES --- */
 
@@ -153,6 +154,12 @@
   --image-lightbox-nav-padding-y: var(--space-14);
   --image-lightbox-nav-gap: var(--space-4);
   --image-lightbox-nav-edge-min: var(--space-4);
+  --image-lightbox-thumb-width: 6rem;
+  --image-lightbox-thumb-height: 4rem;
+  --image-lightbox-thumb-outline: var(--space-1);
+  --image-lightbox-thumb-dim: 0.55;
+  --image-lightbox-strip-padding: var(--space-3);
+  --image-lightbox-strip-inset: var(--space-8);
 
   --variable-split-width: 0.5rem;
 
@@ -308,4 +315,5 @@
 
   /* Misc & utilities */
   --shadow-color-float: rgba(22, 26, 34, 0.12);
+  --scroll-shadow-color: rgba(22, 26, 34, 0.3);
 }

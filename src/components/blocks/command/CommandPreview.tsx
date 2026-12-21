@@ -6,7 +6,11 @@ import {
   NON_BREAKING_SPACE,
   PREVIEW_SECRET_MASK,
 } from "@/common/config";
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
+import {
+  CssClass,
+  STANDARD_ICON_CLASS,
+  TOOL_ICON_BUTTON_CLASS,
+} from "@/common/constants/css";
 import { AriaRole, ButtonType, DataAttr } from "@/common/constants/dom";
 import {
   ClampSurface,
@@ -384,6 +388,7 @@ export const CommandPreview = memo(function CommandPreview({
   renderUnresolved,
 }: Props) {
   const t = useTranslation();
+  const { copyToClipboard } = useStoreActions();
   const [copied, setCopied] = useState(false);
   const [warnings, setWarnings] = useState(NO_WARNINGS);
   const copiedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -449,7 +454,11 @@ export const CommandPreview = memo(function CommandPreview({
       encrypted: countEncryptedValues(segments, variableMap),
     };
 
-    void navigator.clipboard.writeText(resolved).then(() => {
+    void copyToClipboard(resolved, null).then((written) => {
+      if (!written) {
+        return;
+      }
+
       clearTimeout(copiedTimer.current);
       setCopied(true);
       setWarnings(next);
@@ -511,11 +520,9 @@ export const CommandPreview = memo(function CommandPreview({
         )}
 
         <button
-          className={CssClass.BTN}
+          className={TOOL_ICON_BUTTON_CLASS}
           onClick={copy}
           disabled={!text}
-          aria-label={t.command.copy}
-          {...tooltip(t.command.copy)}
         >
           {copied ? (
             <CheckIcon

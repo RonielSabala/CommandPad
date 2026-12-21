@@ -1,5 +1,9 @@
 import { isSectionFolded } from "@/blocks";
-import { CssClass, SEMIBOLD_ICON_CLASS } from "@/common/constants/css";
+import {
+  CssClass,
+  SEMIBOLD_ICON_CLASS,
+  TOOL_ICON_BUTTON_CLASS,
+} from "@/common/constants/css";
 import { AppMode, BlockType, EmbeddedRunbookStatus } from "@/common/enums";
 import type { Block, BlockOfType, RunbookBlock } from "@/common/types";
 import "@/components/blocks/BlocksList.css";
@@ -76,11 +80,7 @@ export function EmbedUnlock({ embed }: { embed: EmbeddedRunbookState }) {
 
   return (
     <button
-      className={classNames(
-        "runbook-embed-unlock",
-        CssClass.BTN,
-        CssClass.BTN_FLAT_ICON,
-      )}
+      className={classNames("runbook-embed-unlock", TOOL_ICON_BUTTON_CLASS)}
       onClick={() => void unlockEmbeddedRunbook(source)}
       aria-label={t.runbookBlock.unlock}
       {...tooltip(t.runbookBlock.unlock)}
@@ -105,7 +105,7 @@ export function EmbedActions({ embed }: { embed: EmbeddedRunbookState }) {
     <>
       {canOpen && (
         <button
-          className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+          className={TOOL_ICON_BUTTON_CLASS}
           onClick={() => void openEmbeddedRunbook(source)}
           aria-label={t.runbookBlock.open}
           {...tooltip(t.runbookBlock.open)}
@@ -116,7 +116,7 @@ export function EmbedActions({ embed }: { embed: EmbeddedRunbookState }) {
 
       {!readMode && !embed.isOpen && !embed.circular && !embed.tooDeep && (
         <button
-          className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+          className={TOOL_ICON_BUTTON_CLASS}
           onClick={() => void refreshEmbeddedRunbook(source)}
           disabled={embed.refreshing}
           aria-label={t.runbookBlock.refresh}

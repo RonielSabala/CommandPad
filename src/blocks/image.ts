@@ -1,7 +1,7 @@
 import { BlockJsonField, JsonSchemaType } from "@/common/editorConfig";
 import { BlockType } from "@/common/enums";
 import { MarkdownSyntax } from "@/common/markdownSyntax";
-import { normalizeImageSrc } from "@/utils/image";
+import { isAttachedImage, normalizeImageSrc } from "@/utils/image";
 import { isString } from "@/utils/typeGuards";
 import type { BlockDefinition } from "./types";
 
@@ -25,4 +25,9 @@ export const imageBlockDefinition: BlockDefinition<typeof BlockType.IMAGE> = {
 
   toMarkdown: (block) =>
     block.src ? MarkdownSyntax.IMAGE(block.alt ?? "", block.src) : null,
+
+  searchTexts: (block) => [
+    block.alt ?? "",
+    isAttachedImage(block.src) ? "" : block.src,
+  ],
 };

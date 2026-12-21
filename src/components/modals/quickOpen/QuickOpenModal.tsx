@@ -5,7 +5,7 @@ import { SearchInput } from "@/components/common/SearchInput";
 import { runWorkspaceAction } from "@/components/workspace/workspaceActions";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions, useStoreApi } from "@/store/store";
-import { foundRunbooks } from "@/utils/libraryTree";
+import { fuzzyFoundRunbooks } from "@/utils/libraryTree";
 import {
   useCallback,
   useMemo,
@@ -54,7 +54,13 @@ function QuickOpenSearch({ initialQuery }: { initialQuery: string }) {
     }
 
     const { libraryFolders, libraryRunbooks } = store.getState();
-    return foundRunbooks(libraryFolders, libraryRunbooks, query, t, recentIds);
+    return fuzzyFoundRunbooks(
+      libraryFolders,
+      libraryRunbooks,
+      query,
+      t,
+      recentIds,
+    );
   }, [store, search, query, t, recentIds]);
 
   const matchedCommands = useMemo(
@@ -79,12 +85,15 @@ function QuickOpenSearch({ initialQuery }: { initialQuery: string }) {
       state.closeQuickOpenModal();
 
       if (search !== null) {
-        runWorkspaceAction(state, PALETTE_COMMANDS[matchedCommands[index]]);
+        runWorkspaceAction(
+          state,
+          PALETTE_COMMANDS[matchedCommands[index].command],
+        );
         return;
       }
 
       state.setRunbookFocus(null);
-      void state.loadLibraryRunbook(listings[index].runbook.id);
+      void state.loadLibraryRunbook(listings[index].listing.runbook.id);
     },
     [store, search, listings, matchedCommands],
   );
@@ -126,10 +135,12 @@ function QuickOpenSearch({ initialQuery }: { initialQuery: string }) {
       ) : (
         <ul ref={listRef} className="quick-open-list" role={AriaRole.LISTBOX}>
           {search === null
-            ? listings.map((listing, index) => (
+            ? listings.map(({ listing, nameRanges, pathRanges }, index) => (
                 <QuickOpenRunbookRow
                   key={listing.runbook.id}
                   listing={listing}
+                  nameRanges={nameRanges}
+                  pathRanges={pathRanges}
                   recent={recentIds.includes(listing.runbook.id)}
                   index={index}
                   selected={index === highlighted}
@@ -137,10 +148,11 @@ function QuickOpenSearch({ initialQuery }: { initialQuery: string }) {
                   onHighlight={setHighlighted}
                 />
               ))
-            : matchedCommands.map((command, index) => (
+            : matchedCommands.map(({ command, ranges }, index) => (
                 <QuickOpenCommandRow
                   key={command}
                   command={command}
+                  ranges={ranges}
                   index={index}
                   selected={index === highlighted}
                   onActivate={activate}

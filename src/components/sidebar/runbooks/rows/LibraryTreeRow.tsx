@@ -1,5 +1,5 @@
 import { LibraryItemKind } from "@/common/enums";
-import { libraryPath, type LibraryRow } from "@/utils/libraryTree";
+import type { LibraryRow } from "@/utils/libraryTree";
 
 import { LibraryFolderRow } from "./LibraryFolderRow";
 import { LibraryRunbookRow } from "./LibraryRunbookRow";
@@ -18,7 +18,6 @@ export function LibraryTreeRow({ row, marksOpenTabs }: Props) {
       runbook={row.runbook}
       marksOpenTabs={marksOpenTabs}
       depth={row.depth}
-      path={row.path && libraryPath(row.path)}
     />
   );
 }

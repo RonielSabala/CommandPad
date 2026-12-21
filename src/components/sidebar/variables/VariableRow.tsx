@@ -12,7 +12,7 @@ import {
 import type { Variable } from "@/common/types";
 import { DragHandle } from "@/components/common/DragHandle";
 import { DragImage } from "@/components/common/DragImage";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { EnumIcon, EyeIcon, VariableIcon } from "@/components/icons";
 import { VariableActionsMenu } from "@/components/variables/VariableActionsMenu";
 import { VariableKeyInput } from "@/components/variables/VariableKeyInput";
@@ -165,7 +165,10 @@ export const VariableRow = memo(function VariableRow({
 
                 handleValuePairWrap(event);
               }}
-              {...tooltip(isSecret ? "" : variableValue, TooltipVariant.CODE)}
+              {...clippedTooltip(
+                isSecret ? "" : variableValue,
+                TooltipVariant.CODE,
+              )}
             />
 
             {isSecret && variableValue && (

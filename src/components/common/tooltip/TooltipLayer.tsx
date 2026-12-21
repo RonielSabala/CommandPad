@@ -12,7 +12,7 @@ import {
   PASSIVE,
   PASSIVE_CAPTURE,
 } from "@/common/constants/events";
-import type { TooltipVariant } from "@/common/enums";
+import type { TooltipSide, TooltipVariant } from "@/common/enums";
 import { toPx } from "@/utils/dom";
 import { visibleClientRect } from "@/utils/scrollParent";
 import { classNames } from "@/utils/string";
@@ -31,7 +31,7 @@ import {
   publishRichTooltipSlot,
   subscribeRichTooltipRequests,
 } from "./richTooltip";
-import { tooltipTarget } from "./tooltip";
+import { tooltipAddsText, tooltipTarget } from "./tooltip";
 import { placeTooltip, type TooltipPlacement } from "./tooltipPlacement";
 
 interface ActiveTooltip {
@@ -131,6 +131,12 @@ export function TooltipLayer() {
       element: HTMLElement,
       richId = element.getAttribute(DataAttr.TOOLTIP_RICH),
     ) => {
+      // Measured once the delay is over, never on every pointerover
+      if (!richId && !tooltipAddsText(element)) {
+        hide();
+        return;
+      }
+
       const next: ActiveTooltip = {
         element,
         text: element.getAttribute(DataAttr.TOOLTIP) ?? "",
@@ -147,7 +153,7 @@ export function TooltipLayer() {
       setActive(next);
       setPinned(false);
     },
-    [],
+    [hide],
   );
 
   /** The content is being edited. */
@@ -417,6 +423,9 @@ export function TooltipLayer() {
       return;
     }
 
+    // Where the bubble first went
+    let side: TooltipSide | undefined;
+
     const place = () => {
       if (!active.element.isConnected) {
         return;
@@ -427,8 +436,10 @@ export function TooltipLayer() {
         visibleClientRect(active.element),
         bubble.getBoundingClientRect(),
         { width: window.innerWidth, height: window.innerHeight },
+        side,
       );
 
+      side = next.side;
       lastPlacementRef.current = next;
       setPlacement(next);
     };

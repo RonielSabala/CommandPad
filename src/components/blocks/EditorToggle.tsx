@@ -1,4 +1,7 @@
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
+import {
+  STANDARD_ICON_CLASS,
+  TOOL_ICON_BUTTON_CLASS,
+} from "@/common/constants/css";
 import { tooltip } from "@/components/common/tooltip/tooltip";
 import { EditorToggleChevronIcon } from "@/components/icons";
 import { classNames } from "@/utils/string";
@@ -16,9 +19,9 @@ export function EditorToggle({ collapsed, label, onToggle }: Props) {
   return (
     <button
       className={classNames(
-        CssClass.BTN,
         "toggle-editor-btn",
         collapsed && "editor-collapsed",
+        TOOL_ICON_BUTTON_CLASS,
       )}
       onClick={onToggle}
       aria-label={label}

@@ -22,7 +22,7 @@ import { Sidebar } from "../sidebar/Sidebar";
 import { VariablesViewContext } from "../variables/variablesViewContext";
 
 import { MainPanel } from "./MainPanel";
-import { SaveNotice } from "./SaveNotice";
+import { Notice } from "./Notice";
 import { SelectionCount } from "./SelectionCount";
 import { useDocumentInteractions } from "./useDocumentInteractions";
 import { useKeybindings } from "./useKeybindings";
@@ -58,7 +58,7 @@ export function WorkspacePage() {
       <VaultModal />
       <ConfirmModal />
       <AlertModal />
-      <SaveNotice />
+      <Notice />
     </>
   );
 }

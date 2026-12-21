@@ -11,6 +11,7 @@ import type { CloudFileLocation } from "@/services/cloud";
 import { holdsSecrets } from "@/services/vault";
 import { localSourceKey } from "@/utils/embeddedRunbook";
 import { generateId } from "@/utils/id";
+import type { SearchField } from "@/utils/librarySearch";
 import { buildDuplicateName } from "@/utils/string";
 
 import type { StoreKit } from "@/store/kit";
@@ -25,21 +26,41 @@ export function createContentService(
   deps: SyncService & EmbedState & VaultRecords,
 ) {
   const { get, contentDb } = kit;
-  const { trackCloudChanges, invalidateEmbed, markRunbookSecured } = deps;
+  const {
+    forgetSyncState,
+    trackCloudChanges,
+    invalidateEmbed,
+    markRunbookSecured,
+  } = deps;
 
   const tabStats = new WeakMap<Tab, RunbookStats>();
   const storedStats = new Map<string, Promise<RunbookStats | null>>();
   const storedRunbookBlocks = new Map<string, Promise<Block[] | null>>();
+  const storedSearchFields = new Map<string, Promise<SearchField[] | null>>();
+
+  const storedCaches = [storedStats, storedRunbookBlocks, storedSearchFields];
+
+  const forgetStored = (runbookId: string) =>
+    storedCaches.forEach((cache) => cache.delete(runbookId));
+
+  const forgetAllStored = () => storedCaches.forEach((cache) => cache.clear());
 
   const writeRunbookContent = async (
     runbookId: string,
     content: RunbookContent,
   ) => {
     await contentDb.put(runbookId, content);
+
     markRunbookSecured(runbookId, holdsSecrets(content));
-    storedStats.delete(runbookId);
-    storedRunbookBlocks.delete(runbookId);
+    forgetStored(runbookId);
     invalidateEmbed(localSourceKey(runbookId));
+  };
+
+  const deleteRunbookContent = async (runbookId: string) => {
+    await contentDb.delete(runbookId);
+
+    forgetStored(runbookId);
+    forgetSyncState(runbookId);
   };
 
   const cloudFileSync = (
@@ -54,6 +75,31 @@ export function createContentService(
         item.sync.filename === link.filename &&
         item.sync.folderId === link.folderId,
     )?.id;
+
+  /** Derives from a closed runbook's stored content, once per write. */
+  const readStored = <T>(
+    cache: Map<string, Promise<T | null>>,
+    runbookId: string,
+    derive: (content: RunbookContent) => T,
+  ): Promise<T | null> => {
+    let derived = cache.get(runbookId);
+    if (derived) {
+      return derived;
+    }
+
+    derived = contentDb
+      .get(runbookId)
+      .then((content) => (content ? derive(content) : null))
+      .catch((error) => {
+        cache.delete(runbookId);
+        console.warn("Failed to read runbook:", runbookId, error);
+
+        return null;
+      });
+
+    cache.set(runbookId, derived);
+    return derived;
+  };
 
   /** The runbook's content as the tab holds it, else as the DB holds it. */
   const readRunbookContent = async (runbookId: string) => {
@@ -103,8 +149,12 @@ export function createContentService(
   return {
     storedStats,
     storedRunbookBlocks,
+    storedSearchFields,
     tabStats,
+    readStored,
+    forgetAllStored,
     writeRunbookContent,
+    deleteRunbookContent,
     persistTabContent,
     cloudFileSync,
     runbookLinkedTo,

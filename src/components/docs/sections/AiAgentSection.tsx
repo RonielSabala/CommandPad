@@ -17,7 +17,7 @@ export function AiAgentDocs() {
 
   return (
     <>
-      <Prose text={t.docs.aiAgent.intro(t.command.copy)} />
+      <Prose text={t.docs.aiAgent.intro} />
       <DemoWorkspace tabs={[{ blocks: [PROMPT_BLOCK] }]}>
         <BlocksList />
       </DemoWorkspace>

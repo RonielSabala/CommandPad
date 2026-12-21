@@ -7,6 +7,15 @@
   max-height: max-content;
 }
 
+.sidebar-section-fills:not(.collapsed) {
+  max-height: none;
+}
+
+/* Its body takes the whole share. */
+.sidebar-section-fills .sidebar-section-body-wrapper {
+  flex: 1 1 auto;
+}
+
 .sidebar-section-drop-overlay {
   position: absolute;
   inset: 0;
@@ -60,6 +69,10 @@
   stroke: var(--color-text-secondary);
 }
 
+.sidebar-section.collapsed .sidebar-section-header {
+  border-bottom-color: transparent;
+}
+
 .sidebar-section.collapsed .sidebar-section-chevron {
   transform: rotate(-90deg);
 }
@@ -92,6 +105,8 @@
 }
 
 .sidebar-section-scroll {
+  --sidebar-section-gap: var(--space-3);
+
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -99,7 +114,7 @@
   padding: var(--space-4) 0 var(--space-2) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--sidebar-section-gap);
 }
 
 .sidebar-section-scroll > .search-input-wrapper {

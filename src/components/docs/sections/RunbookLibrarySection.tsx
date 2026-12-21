@@ -12,6 +12,7 @@ export function RunbookLibraryDocs() {
   const t = useTranslation();
   const quickOpenKey = useShortcutLabel(KeyBinding.QUICK_OPEN);
   const paletteKey = useShortcutLabel(KeyBinding.COMMAND_PALETTE);
+  const searchKey = useShortcutLabel(KeyBinding.SEARCH_LIBRARY);
 
   const { runbookSamples, folderSamples } = t.docs.demo;
   const samplePaths = [
@@ -29,6 +30,7 @@ export function RunbookLibraryDocs() {
           t.runbooks.actions,
           t.runbooks.new,
           t.runbooks.pasteTitle,
+          t.runbooks.importOptions,
           t.runbooks.clearLibraryTitle,
         )}
       />
@@ -42,8 +44,8 @@ export function RunbookLibraryDocs() {
       </DemoWorkspace>
       <Prose
         text={t.docs.runbookLibrary.folders(
-          t.runbooks.newFolderItem,
-          t.runbooks.newRunbookItem,
+          t.runbooks.newFolder,
+          t.runbooks.newRunbook,
           t.runbooks.folderActions,
           t.runbooks.new,
           t.runbooks.collapseAll,
@@ -58,7 +60,12 @@ export function RunbookLibraryDocs() {
       />
       <Prose text={t.docs.runbookLibrary.moving} />
       <Prose text={t.docs.runbookLibrary.zipExport(t.runbooks.downloadZip)} />
-      <Prose text={t.docs.runbookLibrary.zipImport(t.runbooks.importZip)} />
+      <Prose
+        text={t.docs.runbookLibrary.zipImport(
+          t.runbooks.importZip,
+          t.runbooks.importOptions,
+        )}
+      />
       <Prose
         text={t.docs.runbookLibrary.quickOpen(
           quickOpenKey,
@@ -71,6 +78,17 @@ export function RunbookLibraryDocs() {
           paletteKey,
         )}
       />
+      <Prose
+        text={t.docs.runbookLibrary.librarySearch(
+          searchKey,
+          t.runbooks.title,
+          t.librarySearch.show,
+          t.runbooks.show,
+          t.librarySearch.matchCase,
+          t.librarySearch.wholeWord,
+          t.librarySearch.regex,
+        )}
+      />
       <Prose text={t.docs.runbookLibrary.autoLabel} />
       <Prose
         text={t.docs.runbookLibrary.manualName(
@@ -79,6 +97,7 @@ export function RunbookLibraryDocs() {
         )}
       />
       <Prose text={t.docs.runbookLibrary.properties(t.info.properties)} />
+      <Prose text={t.docs.runbookLibrary.copyPath(t.runbooks.copyPath)} />
       <Prose text={t.docs.runbookLibrary.uniqueNames} />
       <Prose text={t.docs.runbookLibrary.labelDetails} />
       <Prose text={t.docs.runbookLibrary.autoSave} />

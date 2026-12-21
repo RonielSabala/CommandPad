@@ -25,23 +25,11 @@
   color: var(--accent-text);
 }
 
-.library-runbook-row-content {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+/* Badges never squeeze it past its icon. */
+.library-runbook-btn {
   min-width: calc(
     var(--library-btn-icon-end) + var(--library-btn-inset-inline)
   );
-}
-
-.library-runbook-row-path {
-  padding-left: calc(var(--library-btn-icon-end) + var(--library-btn-gap));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
 }
 
 /* Status badges */

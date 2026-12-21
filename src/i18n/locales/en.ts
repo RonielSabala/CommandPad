@@ -5,6 +5,7 @@ import {
   AppMenu,
   AppMode,
   BlockType,
+  CopiedContent,
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
@@ -77,6 +78,7 @@ export const en: Messages = {
       [AppMenu.HELP]: "Help",
     },
     openRunbook: `Open runbook${ELLIPSIS}`,
+    searchRunbooks: `Search in runbooks${ELLIPSIS}`,
     openRecent: "Open recent",
     import: `Import${ELLIPSIS}`,
     pasteRunbook: `Paste runbook JSON${ELLIPSIS}`,
@@ -126,6 +128,7 @@ export const en: Messages = {
   },
   runbooks: {
     title: "RUNBOOKS",
+    show: "Runbooks",
     searchPlaceholder: `Search runbooks${ELLIPSIS}`,
     recentlyOpened: "recently opened",
     empty: "No runbooks imported.",
@@ -142,6 +145,7 @@ export const en: Messages = {
     stopSyncing: "Stop syncing",
     rename: "Rename",
     resetName: "Reset name",
+    copyPath: "Copy path",
     newFolder: "New folder",
     newRunbook: "New runbook",
     new: "New",
@@ -171,15 +175,6 @@ export const en: Messages = {
       [RunbookSyncStatus.ERROR]: (provider) =>
         `Could not save to ${provider} ${MIDDLE_DOT} click to retry`,
     },
-    saveNotice: {
-      [SaveOutcome.LOCAL]: () => "CommandPad saves as you go.",
-      [SaveOutcome.SAVING]: (provider) => `Saving to ${provider}${ELLIPSIS}`,
-      [SaveOutcome.SAVED]: (provider) => `Saved to ${provider}`,
-      [SaveOutcome.UP_TO_DATE]: () => "Already up to date",
-      [SaveOutcome.UPDATED]: (provider) => `Updated from ${provider}`,
-      [SaveOutcome.SIGNED_OUT]: (provider) => `Signed out of ${provider}`,
-      [SaveOutcome.FAILED]: (provider) => `Couldn't save to ${provider}`,
-    },
     secretStatus: {
       [VaultStatus.UNLOCKED]: `Secrets are encrypted ${MIDDLE_DOT} click to change the passphrase`,
       [VaultStatus.LOCKED]: `Secrets are locked ${MIDDLE_DOT} click to unlock them`,
@@ -187,6 +182,25 @@ export const en: Messages = {
       [VaultStatus.UNSUPPORTED]:
         "This browser cannot encrypt secrets, so they are stored as written",
     },
+  },
+  librarySearch: {
+    title: "SEARCH",
+    show: "Search in runbooks",
+    placeholder: `Search in runbooks${ELLIPSIS}`,
+    emptyTitle: "Search every runbook.",
+    emptyHint: "Type above to find text in commands, notes and variables.",
+    matchCase: "Match case",
+    wholeWord: "Match whole word",
+    regex: "Use regular expression",
+    invalidRegex: "This is not a valid regular expression.",
+    summary: (matches, runbooks) =>
+      `${matches} ${matches === 1 ? "result" : "results"} in ${runbooks} ${
+        runbooks === 1 ? "runbook" : "runbooks"
+      }`,
+    noResults: "No results found.",
+    truncated: (limit) =>
+      `Showing the first ${limit} results. Narrow the search to see the rest.`,
+    matchCount: (count) => (count === 1 ? "1 match" : `${count} matches`),
   },
   variables: {
     title: "VARIABLES",
@@ -485,11 +499,11 @@ export const en: Messages = {
   },
   runbookBlock: {
     changeSource: "Where the runbook lives",
-    labelPlaceholder: "Runbook label",
+    labelPlaceholder: "Runbook label or path",
     pathPlaceholder: "folder/runbook.json",
     parentFolder: "Back to the previous folder",
-    unresolvedLabel: `No runbook in your library is labeled ${MessageSlot.LABEL}.`,
-    emptyLabel: "Type the label of a runbook in your library.",
+    unresolvedLabel: `No runbook in your library matches ${MessageSlot.LABEL}.`,
+    emptyLabel: "Type the label or path of a runbook in your library.",
     emptyPath: "Type the path of a runbook in the cloud.",
     choiceStats: (size, blocks, variables) =>
       [
@@ -526,7 +540,6 @@ export const en: Messages = {
     hideEditor: "Hide editor",
     showMoreLines: "Show more lines",
     showFewerLines: "Show less",
-    copy: "Copy command",
     copiedUnresolved: (parts) =>
       `Copied with ${parts} unresolved ${parts === 1 ? "part" : "parts"}`,
     showUnresolved: "Show what is unresolved",
@@ -588,6 +601,7 @@ export const en: Messages = {
     previous: "Previous image",
     next: "Next image",
     position: (index, total) => `${index} / ${total}`,
+    showImage: (index, total) => `Show image ${index} of ${total}`,
     actions: "Image actions",
     replace: "Replace image",
     remove: "Remove image",
@@ -857,6 +871,28 @@ export const en: Messages = {
     inlineManyReferencesMessage: (keys) =>
       `Write the content of these ${keys.length} variables in place of every reference to them, in commands and in other variables' values?\n${codeBulletList(keys, andMore)}\n\n**This cannot be undone.**`,
   },
+  notices: {
+    save: {
+      [SaveOutcome.LOCAL]: () => "CommandPad saves as you go.",
+      [SaveOutcome.SAVING]: (provider) => `Saving to ${provider}${ELLIPSIS}`,
+      [SaveOutcome.SAVED]: (provider) => `Saved to ${provider}`,
+      [SaveOutcome.UP_TO_DATE]: () => "Already up to date",
+      [SaveOutcome.UPDATED]: (provider) => `Updated from ${provider}`,
+      [SaveOutcome.SIGNED_OUT]: (provider) => `Signed out of ${provider}`,
+      [SaveOutcome.FAILED]: (provider) => `Couldn't save to ${provider}`,
+    },
+    copied: {
+      [CopiedContent.PATH]: "Path copied to the clipboard",
+      [CopiedContent.MARKDOWN]: "Runbook copied as Markdown",
+      [CopiedContent.NOTE]: "Note copied to the clipboard",
+      [CopiedContent.OPTION]: "Option copied to the clipboard",
+    },
+    copyFailed: "Couldn't copy to the clipboard",
+    blocksCopied: (count, tabLabel) =>
+      count === 1
+        ? `Copied 1 block to ${tabLabel}`
+        : `Copied ${count} blocks to ${tabLabel}`,
+  },
   quickOpen: {
     placeholder: (commandPrefix) =>
       `Search runbooks, or type ${commandPrefix} for actions`,
@@ -865,6 +901,7 @@ export const en: Messages = {
       [PaletteCommand.NEW_FOLDER]: "New folder",
       [PaletteCommand.IMPORT_RUNBOOKS]: "Import runbooks",
       [PaletteCommand.PASTE_RUNBOOK]: "Paste runbook JSON",
+      [PaletteCommand.SEARCH_LIBRARY]: "Search in runbooks",
       [PaletteCommand.TOGGLE_MODE]: "Toggle read mode",
       [PaletteCommand.TOGGLE_FOLDING]: "Fold or unfold all",
       [PaletteCommand.TOGGLE_VARIABLES_VIEW]: "Toggle variables editor",
@@ -889,6 +926,7 @@ export const en: Messages = {
     [KeyBinding.QUICK_OPEN]:
       "Search the library and open a runbook, or run an action",
     [KeyBinding.COMMAND_PALETTE]: "Open quick open ready to run an action",
+    [KeyBinding.SEARCH_LIBRARY]: "Search the text of every runbook",
     [KeyBinding.FOCUS_RUNBOOK]: "Select active runbook",
     [KeyBinding.NAVIGATE_RUNBOOKS]:
       "Navigate runbooks with the active runbook selected",
@@ -1448,21 +1486,23 @@ If something goes wrong, undo it in this order:
         runbookActionsLabel,
         newLabel,
         pasteLabel,
+        importOptionsLabel,
         clearLibraryLabel,
-      ) => `* Click **${importLabel}** beside the search bar to load one or more \`.json\` files at once, or open the arrow beside it for **${pasteLabel}**.
+      ) => `* Click **${importLabel}** at the bottom of the section to load one or more \`.json\` files at once, or open the **${importOptionsLabel}** menu (the three dots at the top of the section) for **${pasteLabel}**.
 * You can also **drag files** from your file explorer and drop them onto the section to import them.
 * Click any runbook to open it. If it's already open in a tab, that tab becomes active.
 * A small ring beside a runbook means it's open in a tab you aren't viewing. Click the ring to close that tab.
 * Open the **${runbookActionsLabel}** menu shown on row hover to duplicate a runbook or delete it from the library.
 * Right-click anywhere in the library for **${newLabel}** (a folder or a runbook). On a row, the menu also holds that row's actions. On an empty area, it also offers **${clearLibraryLabel}**.
-* Drag the handle on the left of a runbook or folder to move it.
-* Use the **search bar** to filter runbooks by label, filename, folder or path.`,
+* Drag the handle on the left of a runbook or folder to move it.`,
       autoLabel:
         "**Auto-labelling:** if a runbook's first block is a note, its text is used as the library label. Otherwise the imported filename is used as the fallback.",
       manualName: (renameLabel, resetNameLabel) =>
         `**Naming it yourself:** double-click the empty space beside a runbook's name in the list above, or its tab, or pick **${renameLabel}** from either menu, then press Enter or Escape to keep the name. A name you choose stays put while you edit the runbook; **${resetNameLabel}** goes back to auto-labelling.`,
       properties: (propertiesLabel) =>
         `**${propertiesLabel}**, in a folder's or runbook's menu, shows where it lives and how big it is, and a runbook's also lists the runbooks it embeds and the ones embedding it; right-click empty space in the list for the same about the whole library.`,
+      copyPath: (copyPathLabel) =>
+        `**${copyPathLabel}**, in a folder's or runbook's menu, puts its place in the library on your clipboard, written from the top of the library.`,
       folders: (
         newFolderLabel,
         newRunbookLabel,
@@ -1471,19 +1511,29 @@ If something goes wrong, undo it in this order:
         collapseAllLabel,
         expandAllLabel,
       ) =>
-        `**Folders:** the **${newFolderLabel}** and **${newRunbookLabel}** buttons at the bottom of the section create a top-level folder or an empty runbook. A folder's **${folderActionsLabel}** menu creates either one inside it through its **${newLabel}** submenu, renames the folder, duplicates it, or deletes it, either one with everything it holds. Double-clicking the empty space beside a folder's name renames it too. The library's right-click menu has the same **${newLabel}** submenu. Folders nest as deep as you like: click one to fold or unfold it. **${collapseAllLabel}** and **${expandAllLabel}**, in a folder's menu or the library's right-click menu, fold or unfold that folder and every folder inside it at any depth. An empty folder shows no arrow. While you search, the matching runbooks are listed flat, each with its path from the top of the library.`,
+        `**Folders:** the **${newFolderLabel}** and **${newRunbookLabel}** buttons at the top of the section create a top-level folder or an empty runbook. A folder's **${folderActionsLabel}** menu creates either one inside it through its **${newLabel}** submenu, renames the folder, duplicates it, or deletes it, either one with everything it holds. Double-clicking the empty space beside a folder's name renames it too. The library's right-click menu has the same **${newLabel}** submenu. Folders nest as deep as you like: click one to fold or unfold it. **${collapseAllLabel}** and **${expandAllLabel}**, in a folder's menu or the library's right-click menu, fold or unfold that folder and every folder inside it at any depth. An empty folder shows no arrow.`,
       sorting: (sortAscendingLabel, sortDescendingLabel) =>
         `**Sorting:** **${sortAscendingLabel}** and **${sortDescendingLabel}** order what sits directly in a folder. Folders inside it are sorted among themselves and stay above its runbooks, and what's inside each subfolder keeps its order.`,
       moving:
         "**Moving things:** a line shows where a dragged runbook or folder will land, so you can put it between two runbooks or between two folders, even in another folder. Drop anything on a folder to move it inside; hold it there for a moment and a folded folder opens.",
       zipExport: (downloadZipLabel) =>
         `**Taking it with you:** **${downloadZipLabel}**, in a folder's menu, downloads that folder. Folders stay folders, even empty ones, and each runbook becomes a \`.json\` file.`,
-      zipImport: (importZipLabel) =>
-        `**Bringing it back:** drop a \`.zip\` on the library, or pick **${importZipLabel}** from the arrow beside the import button. It lands in a new folder named after the zip, with its folders and runbooks inside.`,
+      zipImport: (importZipLabel, importOptionsLabel) =>
+        `**Bringing it back:** drop a \`.zip\` on the library, or pick **${importZipLabel}** from the **${importOptionsLabel}** menu. It lands in a new folder named after the zip, with its folders and runbooks inside.`,
       quickOpen: (binding, recentlyOpened) =>
-        `**Opening by name:** press \`${binding}\` anywhere in the workspace to search the whole library by label, filename, folder or path. Pick a result with the arrow keys and press Enter to open it. Results are ordered like the library search, and among equally close names the ones you opened last come first, tagged \`${recentlyOpened}\`.`,
+        `**Opening by name:** press \`${binding}\` anywhere in the workspace to search the whole library by label, folder path or filename. Pick a result with the arrow keys and press Enter to open it. Names that match come before paths, the closest first, and among equally close ones the runbooks you opened last come first, tagged \`${recentlyOpened}\`.`,
       commandPalette: (commandPrefix, binding) =>
         `**Running an action:** type \`${commandPrefix}\` first in the same search, or press \`${binding}\` to open it with \`${commandPrefix}\` already typed, to look through the workspace actions instead.`,
+      librarySearch: (
+        binding,
+        section,
+        searchButton,
+        runbooksButton,
+        matchCase,
+        wholeWord,
+        regex,
+      ) =>
+        `**Searching inside runbooks:** press \`${binding}\`, or click **${searchButton}** at the top of the sidebar's **${section}** section, to turn that section into a search that finds text in every runbook of the library, open or not. Results are grouped by runbook, one row per matching line with the match in bold, and clicking a row opens its runbook at that block or variable. The buttons in the box turn on **${matchCase}**, **${wholeWord}** and **${regex}**. **${runbooksButton}**, beside it, brings the list back.`,
       uniqueNames:
         "**Names are unique per folder:** two runbooks can share a name in different folders, but not in the same one, because a runbook block finds a runbook by its name. Renaming a runbook to a name its folder already has, or moving it into a folder that has its name, offers a numbered name like `Deploy (1)`, which you can take or cancel. New runbooks, copies and automatic labels get the number on their own. Folders follow the same rule among the folders beside them.",
       labelDetails:
@@ -1972,7 +2022,7 @@ Each step below shows one piece with a small example of its own. Hover the highl
       sizing:
         "A picture is shown at its own size, but never below a readable minimum and never beyond what the block allows: a tiny image is scaled up, a huge one is scaled down, and neither is ever stretched out of shape.",
       slideshow:
-        "When a runbook holds more than one image, full screen becomes a slideshow: the arrows parked at the left and right edges of the screen, or the `Left` and `Right` arrow keys, move you through every image in the runbook in the order they appear, and the counter tells you where you are. The page follows along, parking each image at the top of the screen, so closing full screen leaves you right on the last one you looked at.",
+        "When a runbook holds more than one image, full screen becomes a slideshow: the arrows parked at the left and right edges of the screen, or the `Left` and `Right` arrow keys, move you through every image in the runbook in the order they appear, and the counter tells you where you are. The strip of thumbnails along the bottom shows them all at once: click one to jump straight to it, and scroll the strip with the mouse wheel when it holds more than fit. The page follows along, parking each image at the top of the screen, so closing full screen leaves you right on the last one you looked at.",
       demoHint: (viewFullscreen, download, replace, remove) =>
         `Hover over an image to reveal its controls: **${viewFullscreen}** opens it over a dimmed page, and its actions menu holds **${download}**, which saves the picture to your computer, **${replace}**, which swaps the picture without touching the block, and **${remove}**, which empties it back to the drop area.`,
     },
@@ -1985,7 +2035,7 @@ Each step below shows one piece with a small example of its own. Hover the highl
       teaser: (embeddingSection, tabsSection) =>
         `There is one more block: the runbook block, which shows a whole other runbook inside this one. It's made of nearly everything else in CommandPad (variables, tabs, your runbook library), so it gets its own section, **${embeddingSection}**, right after **${tabsSection}**. Keep going in order. By the time you get there you'll have used every piece it's built from, and its demo will explain itself.`,
       intro:
-        "A runbook block shows another runbook inside this one. Write a procedure you repeat in several places once, such as a deploy or a backup, and embed it wherever it's needed. To pick the runbook, use the box in the block's header: it lists your library one folder at a time. Picking a folder opens it, `..` goes back up a level, and picking a runbook embeds it. You can also type a runbook's label, wherever it lives.",
+        "A runbook block shows another runbook inside this one. Write a procedure you repeat in several places once, such as a deploy or a backup, and embed it wherever it's needed. To pick the runbook, use the box in the block's header: it lists your library one folder at a time. Picking a folder opens it, `..` goes back up a level, and picking a runbook embeds it and writes its path which follows the runbook when you rename or move it. You can also type or paste a path, or just a runbook's label, wherever it lives.",
       demoHint: (showVariables) =>
         `The first tab is a release runbook that embeds the deploy runbook from the second tab. Press **${showVariables}** in the block's header, change \`ENV\` from \`prod\` to \`dev\` and switch back: the embedded commands follow. Then edit a command in the deploy tab and come back to the first one. The change is already there.`,
       overrides:
@@ -2078,8 +2128,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "A deleted file or folder isn't gone for good: cloud providers move it to a _Recycle Bin_ first.",
     },
     aiAgent: {
-      intro: (copyLabel) =>
-        `A runbook is plain JSON, so an AI assistant can write one for you. Click **${copyLabel}** on the prompt below and give it to your assistant as a standing instruction. From then on you describe the task and paste the JSON it answers with.`,
+      intro:
+        "A runbook is plain JSON, so an AI assistant can write one for you. Copy the prompt below and give it to your assistant as a standing instruction. From then on you describe the task and paste the JSON it answers with.",
       promptLanguage:
         "The prompt is a specification, so it stays in English. You can still talk to your assistant, and have it write the runbook itself, in whatever language you prefer.",
       updates:

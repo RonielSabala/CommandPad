@@ -13,7 +13,8 @@
   border: var(--border-standard);
   border-radius: var(--radius-pill);
   color: var(--color-text-primary);
-  padding: var(--space-4) var(--space-14);
+  padding: var(--space-4) var(--search-input-end-inset, var(--space-14))
+    var(--space-4) var(--space-14);
   outline: none;
   transition:
     border-color var(--transition-fast),
@@ -22,6 +23,10 @@
 
 .search-input:focus {
   border-color: var(--color-border-focus);
+}
+
+.search-input[aria-invalid="true"] {
+  border-color: var(--danger);
 }
 
 .search-input::placeholder {
@@ -34,9 +39,15 @@
   stroke: var(--color-text-muted);
 }
 
-.search-input-clear-btn {
+.search-input-end {
   position: absolute;
   right: var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.search-input-clear-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -46,7 +46,7 @@ export const IndexedDbTransactionMode = {
 export const DRAG_TIMEOUT_MS = 50;
 export const DEBOUNCE_SAVE_MS = 150;
 export const SCROLL_IDLE_MS = 150;
-export const SAVE_NOTICE_TIMEOUT_MS = 3000;
+export const NOTICE_TIMEOUT_MS = 3000;
 export const COPY_FEEDBACK_TIMEOUT_MS = 1000;
 export const COPY_WARNING_TIMEOUT_MS = 2000;
 export const EXPORT_SUCCESS_TIMEOUT_MS = 1000;
@@ -212,6 +212,27 @@ export const LibraryFolderConfig = {
 
 export const QuickOpenConfig = {
   COMMAND_PREFIX: ">",
+} as const;
+
+export const LibrarySearchConfig = {
+  DEBOUNCE_MS: 150,
+  MAX_MATCHES: 2000,
+  /** How much of a line a match shows before it. */
+  SNIPPET_LEAD: 24,
+  /** How much of a line a match shows at most. */
+  SNIPPET_MAX: 240,
+} as const;
+
+/** What each matched character of a fuzzy search is worth. */
+export const FuzzyScore = {
+  MATCH: 1,
+  SAME_CASE: 1,
+  CONSECUTIVE: 5,
+  START: 8,
+  WORD_START: 5,
+  CAMEL_CASE: 2,
+  GAP: 1,
+  WHOLE: 10,
 } as const;
 
 // Copies made by a "Duplicate" action

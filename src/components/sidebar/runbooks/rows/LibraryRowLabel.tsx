@@ -57,7 +57,6 @@ export function LibraryRowLabel({
       {...buttonProps}
     >
       {leading}
-
       <span className={CssClass.LIBRARY_ROW_NAME}>{name}</span>
     </button>
   );

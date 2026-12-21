@@ -1,7 +1,7 @@
-.save-notice {
-  --save-notice-min-width: 14rem;
-  --save-notice-progress-height: var(--space-1);
-  --save-notice-progress-inset: var(--space-2);
+.notice {
+  --notice-min-width: 14rem;
+  --notice-progress-height: var(--space-1);
+  --notice-progress-inset: var(--space-2);
 
   position: fixed;
   bottom: var(--space-16);
@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  min-width: min(var(--save-notice-min-width), 100vw - var(--space-16));
+  min-width: min(var(--notice-min-width), 100vw - var(--space-16));
   max-width: calc(100vw - var(--space-16));
   padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
   overflow: hidden;
@@ -31,43 +31,49 @@
     transform var(--transition-base);
 }
 
-.save-notice.is-visible {
+/* Above its host instead of the window's bottom edge. */
+.notice.is-hosted {
+  position: absolute;
+  bottom: calc(100% + var(--space-6));
+}
+
+.notice.is-visible {
   pointer-events: auto;
   opacity: 1;
   transform: translate(-50%, 0);
 }
 
-.save-notice.is-instant {
+.notice.is-instant {
   transition: none;
 }
 
-.save-notice.is-saving {
+.notice.is-busy {
   padding-bottom: calc(
-    var(--space-4) + var(--save-notice-progress-height) +
-      var(--save-notice-progress-inset)
+    var(--space-4) + var(--notice-progress-height) +
+      var(--notice-progress-inset)
   );
 }
 
-.save-notice-progress {
+.notice-progress {
   position: absolute;
-  right: var(--save-notice-progress-inset);
-  bottom: var(--save-notice-progress-inset);
-  left: var(--save-notice-progress-inset);
-  height: var(--save-notice-progress-height);
+  right: var(--notice-progress-inset);
+  bottom: var(--notice-progress-inset);
+  left: var(--notice-progress-inset);
+  height: var(--notice-progress-height);
   overflow: hidden;
   background: var(--accent-dim);
 }
 
-.save-notice-progress::before {
+.notice-progress::before {
   content: "";
   position: absolute;
   inset: 0;
   width: 50%;
   background: var(--color-text-primary);
-  animation: save-notice-progress 1.5s ease-in-out infinite;
+  animation: notice-progress 1.5s ease-in-out infinite;
 }
 
-@keyframes save-notice-progress {
+@keyframes notice-progress {
   from {
     transform: translateX(-100%);
   }
@@ -76,27 +82,27 @@
   }
 }
 
-.save-notice-icon {
+.notice-icon {
   flex-shrink: 0;
   color: var(--success);
 }
 
-.save-notice-icon.spinner {
+.notice-icon.spinner {
   border-top-color: var(--color-text-primary);
 }
 
-.save-notice.is-warning .save-notice-icon {
+.notice.is-warning .notice-icon {
   color: var(--warning);
 }
 
-.save-notice-text {
+.notice-text {
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.save-notice-close {
+.notice-close {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -112,7 +118,7 @@
     background-color var(--transition-fast);
 }
 
-.save-notice-close:hover {
+.notice-close:hover {
   color: var(--color-text-primary);
   background: var(--color-surface-hover-bg);
 }

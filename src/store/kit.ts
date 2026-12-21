@@ -72,6 +72,7 @@ export interface StoreKit {
   persist: PersistenceWrites;
   contentDb: ContentDb;
   debouncedSaveState: () => void;
+  flushSaveState: () => void;
   saveTabs: () => void;
   saveLibrary: () => void;
   saveUi: () => void;

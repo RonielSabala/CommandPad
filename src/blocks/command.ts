@@ -50,6 +50,8 @@ export const commandBlockDefinition: BlockDefinition<typeof BlockType.COMMAND> =
           ])
         : null,
 
+    searchTexts: (block) => [block.text],
+
     commandTexts: {
       get: (block) => [block.text],
       map: (block, transform) => {

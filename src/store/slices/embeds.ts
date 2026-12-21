@@ -4,12 +4,7 @@ import {
   VaultField,
   VaultPrompt,
 } from "@/common/enums";
-import type {
-  Block,
-  EmbeddedRunbook,
-  RunbookContent,
-  Tab,
-} from "@/common/types";
+import type { Block, EmbeddedRunbook, Tab } from "@/common/types";
 import {
   clearCachedCloudEntries,
   getCloudClient,
@@ -50,7 +45,7 @@ export function createEmbedsSlice(
   kit: StoreKit,
   services: StoreServices,
 ): EmbedsActions {
-  const { set, get, contentDb, saveTabs } = kit;
+  const { set, get, saveTabs } = kit;
   const {
     embedRequests,
     nextEmbedRequestId,
@@ -60,6 +55,7 @@ export function createEmbedsSlice(
     storedStats,
     storedRunbookBlocks,
     tabStats,
+    readStored,
     cloudFileSync,
     runbookLinkedTo,
     promptVault,
@@ -73,30 +69,6 @@ export function createEmbedsSlice(
     fetchCloudEmbed,
     ensureSignedIn,
   } = services;
-
-  /** Derives from a closed runbook's stored content, once per write. */
-  const readStored = <T>(
-    cache: Map<string, Promise<T | null>>,
-    runbookId: string,
-    derive: (content: RunbookContent) => T,
-  ): Promise<T | null> => {
-    let derived = cache.get(runbookId);
-    if (derived) {
-      return derived;
-    }
-
-    derived = contentDb
-      .get(runbookId)
-      .then((content) => (content ? derive(content) : null))
-      .catch((error) => {
-        cache.delete(runbookId);
-        console.warn("Failed to read runbook:", runbookId, error);
-        return null;
-      });
-
-    cache.set(runbookId, derived);
-    return derived;
-  };
 
   /** A runbook's blocks, holding at least its runbook blocks. */
   const readEmbedBlocks = (
@@ -126,7 +98,7 @@ export function createEmbedsSlice(
 
     /** The library runbooks `runbookId` embeds, and the ones embedding it. */
     readRunbookLinks: async (runbookId) => {
-      const { libraryRunbooks, tabs } = get();
+      const { libraryFolders, libraryRunbooks, tabs } = get();
       const embedBlocks = await Promise.all(
         libraryRunbooks.map(({ id }) => readEmbedBlocks(tabs, id)),
       );
@@ -134,7 +106,11 @@ export function createEmbedsSlice(
       // Read after the wait, so a cloud embed loaded meanwhile counts
       const { embeddedRunbooks } = get();
       const embeddedId = (block: Block) =>
-        embeddedRunbookId(block, libraryRunbooks, embeddedRunbooks);
+        embeddedRunbookId(
+          block,
+          { libraryFolders, libraryRunbooks },
+          embeddedRunbooks,
+        );
 
       const own = libraryRunbooks.findIndex(({ id }) => id === runbookId);
       const usedIds = new Set(embedBlocks[own]?.map(embeddedId));

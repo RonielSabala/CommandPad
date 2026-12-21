@@ -1,17 +1,29 @@
-import { DuplicateNameConfig, LibraryFolderConfig } from "@/common/config";
 import {
+  DuplicateNameConfig,
+  LibraryFolderConfig,
+  PATH_SEPARATOR,
+} from "@/common/config";
+import {
+  FuzzyTier,
   LibraryDropZone,
   LibraryItemKind,
-  type QueryMatch,
   type SortDirection,
 } from "@/common/enums";
 import type { LibraryFolder, LibraryRunbook } from "@/common/types";
-import type { Messages } from "@/i18n/types";
+import { getMessages } from "@/i18n/messages";
+import { LANGUAGE_ORDER, type Messages } from "@/i18n/types";
 
+import {
+  EMPTY_RANGES,
+  fuzzyMatcher,
+  rangesWithin,
+  type FuzzyMatch,
+  type TextRange,
+} from "./fuzzy";
 import { folderPath, joinPath } from "./path";
 import { displayLabel } from "./runbook";
 import { isOutOfOrder, sortedByName } from "./sort";
-import { buildDuplicateName, matchesQuery, queryMatch } from "./string";
+import { buildDuplicateName } from "./string";
 
 // Types
 
@@ -26,14 +38,19 @@ export type LibraryRow =
       kind: typeof LibraryItemKind.RUNBOOK;
       runbook: LibraryRunbook;
       depth: number;
-      /** The names of the folders holding it. */
-      path?: readonly string[];
     };
 
-export type LibraryRunbookListing = Extract<
-  LibraryRow,
-  { kind: typeof LibraryItemKind.RUNBOOK }
-> & { path: readonly string[] };
+export interface LibraryRunbookListing {
+  runbook: LibraryRunbook;
+  path: readonly string[];
+}
+
+/** A runbook a fuzzy search found. */
+export interface FoundRunbook {
+  listing: LibraryRunbookListing;
+  nameRanges: readonly TextRange[];
+  pathRanges: readonly TextRange[];
+}
 
 interface LibraryItems {
   folders: LibraryFolder[];
@@ -107,13 +124,7 @@ export function libraryChildren(
 export function libraryRows(
   folders: readonly LibraryFolder[],
   runbooks: readonly LibraryRunbook[],
-  query: string,
-  t: Messages,
 ): LibraryRow[] {
-  if (query) {
-    return foundRunbooks(folders, runbooks, query, t);
-  }
-
   const { subfolders, contents } = libraryChildren(folders, runbooks);
   const rows: LibraryRow[] = [];
 
@@ -141,24 +152,16 @@ export function libraryRows(
   return rows;
 }
 
-/** Every runbook `query` finds, closest name first. */
-export function foundRunbooks(
+/** Every runbook, with its folders as shown. */
+export function runbookListings(
   folders: readonly LibraryFolder[],
   runbooks: readonly LibraryRunbook[],
-  query: string,
   t: Messages,
-  recentIds: readonly string[] = [],
 ): LibraryRunbookListing[] {
   const { subfolders, contents } = libraryChildren(folders, runbooks);
-  const recency = new Map(recentIds.map((id, index) => [id, index]));
-  const found: {
-    listing: LibraryRunbookListing;
-    match: QueryMatch;
-    recency: number;
-  }[] = [];
 
+  const listings: LibraryRunbookListing[] = [];
   const nameFolder = folderName(t);
-  const nameRunbook = runbookName(t);
 
   const visit = (parentId: string | null, path: readonly string[]) => {
     for (const folder of subfolders.get(parentId) ?? []) {
@@ -166,33 +169,111 @@ export function foundRunbooks(
     }
 
     for (const runbook of contents.get(parentId) ?? []) {
-      const name = nameRunbook(runbook);
-
-      if (matchesQuery(query, libraryPath([...path, name]), runbook.filename)) {
-        found.push({
-          listing: { kind: LibraryItemKind.RUNBOOK, runbook, depth: 0, path },
-          match: queryMatch(query, name),
-          recency: recency.get(runbook.id) ?? recentIds.length,
-        });
-      }
+      listings.push({ runbook, path });
     }
   };
 
   visit(null, EMPTY_PATH);
+  return listings;
+}
+
+interface FuzzyRank {
+  tier: FuzzyTier;
+  score: number;
+  recency: number;
+}
+
+/** What `match` found in a runbook shown as `name`. */
+function fuzzyRunbookMatch(
+  match: (text: string) => FuzzyMatch | null,
+  listing: LibraryRunbookListing,
+  name: string,
+): (FoundRunbook & Omit<FuzzyRank, "recency">) | null {
+  const byName = match(name);
+  if (byName) {
+    return {
+      listing,
+      tier: FuzzyTier.NAME,
+      score: byName.score,
+      nameRanges: byName.ranges,
+      pathRanges: EMPTY_RANGES,
+    };
+  }
+
+  const pathText = libraryPath(listing.path);
+  const fullPath = libraryPath([...listing.path, name]);
+  const byPath = match(fullPath);
+
+  if (byPath) {
+    return {
+      listing,
+      tier: FuzzyTier.PATH,
+      score: byPath.score,
+      nameRanges: rangesWithin(
+        byPath.ranges,
+        fullPath.length - name.length,
+        fullPath.length,
+      ),
+      pathRanges: rangesWithin(byPath.ranges, 0, pathText.length),
+    };
+  }
+
+  const byFilename = match(listing.runbook.filename);
+  return (
+    byFilename && {
+      listing,
+      tier: FuzzyTier.FILENAME,
+      score: byFilename.score,
+      nameRanges: EMPTY_RANGES,
+      pathRanges: EMPTY_RANGES,
+    }
+  );
+}
+
+/** Every runbook `query` finds fuzzily: names, then paths, then filenames. */
+export function fuzzyFoundRunbooks(
+  folders: readonly LibraryFolder[],
+  runbooks: readonly LibraryRunbook[],
+  query: string,
+  t: Messages,
+  recentIds: readonly string[] = [],
+): FoundRunbook[] {
+  const recency = new Map(recentIds.map((id, index) => [id, index]));
+  const match = fuzzyMatcher(query);
+  const nameRunbook = runbookName(t);
+  const found: (FoundRunbook & FuzzyRank)[] = [];
+
+  for (const listing of runbookListings(folders, runbooks, t)) {
+    const matched = fuzzyRunbookMatch(
+      match,
+      listing,
+      nameRunbook(listing.runbook),
+    );
+    if (matched) {
+      found.push({
+        ...matched,
+        recency: recency.get(listing.runbook.id) ?? recentIds.length,
+      });
+    }
+  }
 
   return found
-    .sort((a, b) => a.match - b.match || a.recency - b.recency)
-    .map(({ listing }) => listing);
+    .sort(
+      (a, b) => a.tier - b.tier || b.score - a.score || a.recency - b.recency,
+    )
+    .map(({ listing, nameRanges, pathRanges }) => ({
+      listing,
+      nameRanges,
+      pathRanges,
+    }));
 }
 
 /** The runbooks the library list shows. */
 export function visibleRunbooks(
   folders: readonly LibraryFolder[],
   runbooks: readonly LibraryRunbook[],
-  query: string,
-  t: Messages,
 ): LibraryRunbook[] {
-  return libraryRows(folders, runbooks, query, t).flatMap((row) =>
+  return libraryRows(folders, runbooks).flatMap((row) =>
     row.kind === LibraryItemKind.RUNBOOK ? [row.runbook] : [],
   );
 }
@@ -262,16 +343,25 @@ function folderTrail(
   return trail;
 }
 
+/** The shown names of the folders from the top level down to `folderId`. */
+export function folderNames(
+  folders: readonly LibraryFolder[],
+  folderId: string | null | undefined,
+  t: Messages,
+): string[] {
+  return [...folderTrail(folders, folderId)].reverse().map(folderName(t));
+}
+
 /** Where a folder's contents live. */
 export function folderLocation(
   folders: readonly LibraryFolder[],
   folderId: string | null,
   t: Messages,
 ): string {
-  const nameFolder = folderName(t);
-  const names = [...folderTrail(folders, folderId)].reverse().map(nameFolder);
-
-  return LibraryFolderConfig.ROOT_PATH + folderPath(names);
+  return (
+    LibraryFolderConfig.ROOT_PATH +
+    folderPath(folderNames(folders, folderId, t))
+  );
 }
 
 /** What sits directly inside a folder. */
@@ -347,32 +437,103 @@ export function withLibraryLevelSorted(
   };
 }
 
-/** The folders a typed path has fully spelled. */
-export function libraryPathTrail(
+const CATALOGS = LANGUAGE_ORDER.map(getMessages);
+
+/** The texts that name an item, as stored and as each language shows it. */
+function writtenNames(
+  stored: string,
+  show: (stored: string, t: Messages) => string,
+): string[] {
+  return [stored, ...CATALOGS.map((t) => show(stored, t))];
+}
+
+export interface LibraryPath {
+  /** Whether it starts at the top of the library. */
+  rooted: boolean;
+  /** The folders it fully spells. */
+  trail: LibraryFolder[];
+  /** What follows the last folder. */
+  rest: string;
+}
+
+/** The folder in `parentId` that `text` starts with. */
+function spelledFolder(
   folders: readonly LibraryFolder[],
+  parentId: string | null,
   text: string,
-  t: Messages,
-): LibraryFolder[] {
-  const nameFolder = folderName(t);
-  const trail: LibraryFolder[] = [];
-  let rest = text;
+): { folder: LibraryFolder; step: string } | undefined {
+  if (!text.includes(PATH_SEPARATOR)) {
+    return undefined;
+  }
 
-  for (;;) {
-    const parentId = trail.at(-1)?.id ?? null;
-    const prefix = rest;
-    const next = folders.find(
-      (f) =>
-        f.parentId === parentId &&
-        prefix.startsWith(folderPath([nameFolder(f)])),
-    );
-
-    if (!next) {
-      return trail;
+  for (const folder of folders) {
+    if (folder.parentId !== parentId) {
+      continue;
     }
 
-    trail.push(next);
-    rest = rest.slice(folderPath([nameFolder(next)]).length);
+    const step = writtenNames(folder.name, displayFolderName)
+      .map((name) => folderPath([name]))
+      .find((prefix) => text.startsWith(prefix));
+
+    if (step) {
+      return { folder, step };
+    }
   }
+
+  return undefined;
+}
+
+export function readLibraryPath(
+  folders: readonly LibraryFolder[],
+  text: string,
+): LibraryPath {
+  const { ROOT_PATH } = LibraryFolderConfig;
+  const rooted = text.startsWith(ROOT_PATH);
+
+  const trail: LibraryFolder[] = [];
+  let rest = rooted ? text.slice(ROOT_PATH.length) : text;
+
+  for (
+    let next = spelledFolder(folders, null, rest);
+    next;
+    next = spelledFolder(folders, next.folder.id, rest)
+  ) {
+    trail.push(next.folder);
+    rest = rest.slice(next.step.length);
+  }
+
+  return { rooted, trail, rest };
+}
+
+export const isLibraryPath = ({ rooted, trail }: LibraryPath) =>
+  rooted || trail.length > 0;
+
+/** The runbook a path names inside the last folder it spells. */
+export function runbookAtPath(
+  runbooks: readonly LibraryRunbook[],
+  { trail, rest }: LibraryPath,
+): LibraryRunbook | undefined {
+  const folderId = trail.at(-1)?.id ?? null;
+  const name = rest.trim();
+
+  return name
+    ? runbooks.find(
+        (runbook) =>
+          runbookParent(runbook) === folderId &&
+          writtenNames(runbook.label.trim(), displayLabel).includes(name),
+      )
+    : undefined;
+}
+
+export function libraryRunbookPath(
+  folders: readonly LibraryFolder[],
+  runbook: LibraryRunbook,
+  t: Messages,
+): string {
+  return libraryPath([
+    ...folderNames(folders, runbook.folderId, t),
+    displayLabel(runbook.label, t),
+  ]);
 }
 
 /** `name` numbered past what its siblings show, each name shown by `show`. */

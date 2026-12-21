@@ -2,7 +2,7 @@ import { CssClass } from "@/common/constants/css";
 import type { DocsSectionId } from "@/common/constants/docs";
 import { AriaRole } from "@/common/constants/dom";
 import { useTranslation } from "@/i18n";
-import type { CSSProperties } from "react";
+import type { CSSProperties, Ref } from "react";
 
 import { DocsFooter } from "./DocsFooter";
 import { DocsPageLink } from "./DocsPageLink";
@@ -14,6 +14,7 @@ interface Props {
   position: number;
   total: number;
   onNavigate: (id: DocsSectionId) => void;
+  barRef: Ref<HTMLDivElement>;
 }
 
 export function DocsPageNav({
@@ -22,12 +23,13 @@ export function DocsPageNav({
   position,
   total,
   onNavigate,
+  barRef,
 }: Props) {
   const t = useTranslation();
   const progress = `${(position / total) * 100}%`;
 
   return (
-    <div id="docs-page-bar" className={CssClass.NO_USER_SELECT}>
+    <div ref={barRef} id="docs-page-bar" className={CssClass.NO_USER_SELECT}>
       <div
         className="docs-page-progress"
         style={{ "--docs-page-progress": progress } as CSSProperties}

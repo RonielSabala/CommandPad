@@ -11,6 +11,7 @@ import {
   CloudProvider,
   CodeLanguage,
   ExportFormat,
+  LibraryView,
   PanelId,
   PanelSide,
   RunbookEmbedView,
@@ -448,6 +449,7 @@ export function clearStoredRunbooks(): void {
 export interface PersistedSections {
   runbookSectionCollapsed: boolean;
   variablesSectionCollapsed: boolean;
+  libraryView: LibraryView;
 }
 
 export function saveSidebarSections(sections: PersistedSections): void {
@@ -461,6 +463,7 @@ export function saveSidebarSections(sections: PersistedSections): void {
         variables: sections.variablesSectionCollapsed
           ? SectionState.COLLAPSED
           : SectionState.EXPANDED,
+        library: sections.libraryView,
       }),
     );
   } catch (error) {
@@ -478,6 +481,9 @@ export function loadSidebarSections(): PersistedSections | null {
     return {
       runbookSectionCollapsed: saved.runbooks === SectionState.COLLAPSED,
       variablesSectionCollapsed: saved.variables === SectionState.COLLAPSED,
+      libraryView: isEnumValue(LibraryView, saved.library)
+        ? saved.library
+        : LibraryView.RUNBOOKS,
     };
   } catch (error) {
     console.warn("Failed to load sidebar section state:", error);

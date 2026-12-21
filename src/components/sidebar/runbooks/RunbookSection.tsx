@@ -1,53 +1,36 @@
-import { CssClass } from "@/common/constants/css";
-import { DataAttr, ScrollIntoView } from "@/common/constants/dom";
-import { AppMode } from "@/common/enums";
+import { AppMode, LibraryView } from "@/common/enums";
 import { DeleteMenuItem } from "@/components/common/contextMenu/DeleteMenuItem";
 import { InfoMenuItem } from "@/components/common/info/InfoMenuItem";
 import { useInfoTooltip } from "@/components/common/info/useInfoTooltip";
-import { SearchInput } from "@/components/common/SearchInput";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { useWorkspaceContextMenu } from "@/hooks/useWorkspaceContextMenu";
 import { useTranslation } from "@/i18n";
-import { useStore, useStoreActions, useStoreApi } from "@/store/store";
-import { scrollRowIntoView } from "@/utils/dom";
-import {
-  libraryRowKey,
-  libraryRows,
-  type LibraryRow,
-} from "@/utils/libraryTree";
-import { useEffect, useMemo, useRef } from "react";
-import { FileEarmark, Folder } from "react-bootstrap-icons";
+import { useStore, useStoreActions } from "@/store/store";
+import { useRef } from "react";
 
+import { LibrarySearch } from "../search/LibrarySearch";
 import { SidebarSection } from "../shared/SidebarSection";
-import { SidebarSectionFooter } from "../shared/SidebarSectionFooter";
-import { SidebarSectionList } from "../shared/SidebarSectionList";
 
-import { LibraryImportButton } from "./import/LibraryImportButton";
 import { LibraryContextMenu } from "./menu/LibraryContextMenu";
 import { LibraryDownloadItem } from "./menu/LibraryDownloadItem";
 import { FolderProperties } from "./menu/LibraryProperties";
-import { LibraryTopLevelDrop } from "./rows/LibraryTopLevelDrop";
-import { LibraryTreeRow } from "./rows/LibraryTreeRow";
-import "./RunbookSection.css";
-
-const renderRow = (row: LibraryRow) => <LibraryTreeRow row={row} />;
+import { RunbookTree } from "./RunbookTree";
+import { LibraryToolbar } from "./toolbar/LibraryToolbar";
 
 export function RunbookSection() {
   const t = useTranslation();
-  const store = useStoreApi();
-  const folders = useStore((state) => state.libraryFolders);
-  const runbooks = useStore((state) => state.libraryRunbooks);
+  const isEmpty = useStore(
+    (state) =>
+      state.libraryFolders.length === 0 && state.libraryRunbooks.length === 0,
+  );
   const isReadMode = useStore((state) => state.mode === AppMode.READ);
   const isCollapsed = useStore((state) => state.runbookSectionCollapsed);
-  const activeRunbookId = useStore((state) => state.activeRunbookId);
-  const focusedRunbookId = useStore((state) => state.focusedRunbookId);
-  const searchQuery = useStore((state) => state.runbookSearchQuery);
+  const searching = useStore(
+    (state) => state.libraryView === LibraryView.SEARCH,
+  );
   const {
-    setRunbookSearchQuery: setQuery,
     toggleRunbookSection: onToggle,
     importRunbooks,
-    createNewTab,
-    createLibraryFolder,
     clearRunbookLibrary,
   } = useStoreActions();
 
@@ -58,81 +41,21 @@ export function RunbookSection() {
 
   const { menuAnchor, onContextMenu, closeMenu } = useWorkspaceContextMenu();
   const info = useInfoTooltip();
-
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const rows = useMemo(
-    () => libraryRows(folders, runbooks, searchQuery, t),
-    [folders, runbooks, searchQuery, t],
-  );
-
-  const isEmpty = folders.length === 0 && runbooks.length === 0;
-
-  useEffect(() => {
-    scrollRowIntoView(
-      listRef.current,
-      DataAttr.RUNBOOK_ID,
-      focusedRunbookId,
-      ScrollIntoView.BLOCK_CENTER,
-    );
-  }, [focusedRunbookId]);
-
-  // Keyboard navigation already scrolls to the row it focuses
-  useEffect(() => {
-    if (store.getState().focusedRunbookId !== activeRunbookId) {
-      scrollRowIntoView(
-        listRef.current,
-        DataAttr.RUNBOOK_ID,
-        activeRunbookId,
-        ScrollIntoView.BLOCK_NEAREST,
-      );
-    }
-  }, [store, activeRunbookId]);
 
   return (
     <SidebarSection
       id="runbook-section"
-      title={t.runbooks.title}
+      title={searching ? t.librarySearch.title : t.runbooks.title}
       collapsed={isCollapsed}
       onToggle={onToggle}
+      fills={searching}
       dropZone={{ ...fileDrop, hint: t.runbooks.dropToImport }}
-      onContextMenu={onContextMenu}
+      onContextMenu={searching ? undefined : onContextMenu}
     >
-      <div className="runbook-section-toolbar" ref={toolbarRef}>
-        <SearchInput
-          value={searchQuery}
-          placeholder={t.runbooks.searchPlaceholder}
-          onChange={setQuery}
-        />
+      <LibraryToolbar ref={toolbarRef} />
 
-        {!isReadMode && <LibraryImportButton />}
-      </div>
-
-      <SidebarSectionList
-        isEmpty={isEmpty}
-        visibleItems={rows}
-        emptyMessage={t.runbooks.empty}
-        getKey={libraryRowKey}
-        renderItem={renderRow}
-        listRef={listRef}
-      />
-
-      <div className="runbook-section-footer">
-        <SidebarSectionFooter
-          onClick={() => createLibraryFolder(null)}
-          title={t.runbooks.newFolder}
-          label={t.runbooks.newFolderItem}
-          icon={<Folder className={CssClass.ICON_MD} />}
-          secondaryAction={{
-            onClick: () => void createNewTab(),
-            title: t.runbooks.newRunbook,
-            label: t.runbooks.newRunbookItem,
-            icon: <FileEarmark className={CssClass.ICON_MD} />,
-          }}
-        />
-
-        <LibraryTopLevelDrop />
-      </div>
+      {searching ? <LibrarySearch /> : <RunbookTree />}
 
       {menuAnchor && (
         <LibraryContextMenu
