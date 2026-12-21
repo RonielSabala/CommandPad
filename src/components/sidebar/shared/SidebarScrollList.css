@@ -4,11 +4,12 @@
   scrollbar-gutter: stable;
   flex: 1;
   min-height: 0;
-  padding: var(--space-2) 0;
+  padding: var(--space-1) 0 var(--space-2);
 }
 
 .sidebar-section-list-frame {
   position: relative;
+  margin-top: calc(var(--space-2) - var(--sidebar-section-gap));
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -33,14 +34,4 @@
 
 .sidebar-section-list.is-scrolled + .sidebar-section-list-shadow {
   opacity: 1;
-}
-
-.library-toolbar + .sidebar-section-list-frame,
-.search-input-wrapper + .sidebar-kept-lists {
-  margin-top: calc(var(--space-2) - var(--sidebar-section-gap));
-}
-
-.library-toolbar + .sidebar-section-list-frame > .sidebar-section-list,
-.search-input-wrapper + .sidebar-kept-lists .sidebar-section-list {
-  padding-top: var(--space-1);
 }
