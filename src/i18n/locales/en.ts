@@ -540,7 +540,6 @@ export const en: Messages = {
     hideEditor: "Hide editor",
     showMoreLines: "Show more lines",
     showFewerLines: "Show less",
-    copy: "Copy command",
     copiedUnresolved: (parts) =>
       `Copied with ${parts} unresolved ${parts === 1 ? "part" : "parts"}`,
     showUnresolved: "Show what is unresolved",
@@ -2129,8 +2128,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "A deleted file or folder isn't gone for good: cloud providers move it to a _Recycle Bin_ first.",
     },
     aiAgent: {
-      intro: (copyLabel) =>
-        `A runbook is plain JSON, so an AI assistant can write one for you. Click **${copyLabel}** on the prompt below and give it to your assistant as a standing instruction. From then on you describe the task and paste the JSON it answers with.`,
+      intro:
+        "A runbook is plain JSON, so an AI assistant can write one for you. Copy the prompt below and give it to your assistant as a standing instruction. From then on you describe the task and paste the JSON it answers with.",
       promptLanguage:
         "The prompt is a specification, so it stays in English. You can still talk to your assistant, and have it write the runbook itself, in whatever language you prefer.",
       updates:

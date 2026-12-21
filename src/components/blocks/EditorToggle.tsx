@@ -17,6 +17,8 @@ export function EditorToggle({ collapsed, label, onToggle }: Props) {
     <button
       className={classNames(
         CssClass.BTN,
+        CssClass.BTN_ICON,
+        CssClass.BTN_SOFT_ICON,
         "toggle-editor-btn",
         collapsed && "editor-collapsed",
       )}

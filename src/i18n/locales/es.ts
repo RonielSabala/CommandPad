@@ -556,7 +556,6 @@ export const es: Messages = {
     hideEditor: "Ocultar editor",
     showMoreLines: "Mostrar más líneas",
     showFewerLines: "Mostrar menos",
-    copy: "Copiar comando",
     copiedUnresolved: (parts) =>
       `Copiado con ${parts} ${parts === 1 ? "parte sin resolver" : "partes sin resolver"}`,
     showUnresolved: "Mostrar lo que no se resolvió",
@@ -2164,8 +2163,8 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
         "Un archivo o carpeta eliminado no se pierde para siempre: los proveedores de nube lo mueven primero a una _Papelera de reciclaje_.",
     },
     aiAgent: {
-      intro: (copyLabel) =>
-        `Un runbook no es más que JSON, así que puedes pedirle uno a un asistente de IA. Pulsa **${copyLabel}** en el prompt de abajo y dáselo a tu asistente como instrucción permanente. A partir de ahí solo describes la tarea y pegas el JSON que te devuelva.`,
+      intro:
+        "Un runbook no es más que JSON, así que puedes pedirle uno a un asistente de IA. Copia el prompt de abajo y dáselo a tu asistente como instrucción permanente. A partir de ahí solo describes la tarea y pegas el JSON que te devuelva.",
       promptLanguage:
         "El prompt es una especificación, por eso se queda en inglés. Tú puedes hablarle al asistente, y pedirle el runbook, en el idioma que prefieras.",
       updates:

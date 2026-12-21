@@ -516,11 +516,14 @@ export const CommandPreview = memo(function CommandPreview({
         )}
 
         <button
-          className={CssClass.BTN}
+          className={classNames(
+            CssClass.BTN,
+            CssClass.BTN_ICON,
+            CssClass.BTN_SOFT_ICON,
+            "command-copy-button",
+          )}
           onClick={copy}
           disabled={!text}
-          aria-label={t.command.copy}
-          {...tooltip(t.command.copy)}
         >
           {copied ? (
             <CheckIcon

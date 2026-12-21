@@ -443,7 +443,6 @@ export interface Messages {
     hideEditor: string;
     showMoreLines: string;
     showFewerLines: string;
-    copy: string;
     copiedUnresolved: (parts: number) => string;
     showUnresolved: string;
     copiedEncrypted: (values: number) => string;
@@ -1270,7 +1269,7 @@ export interface Messages {
       recycleBin: string;
     };
     aiAgent: {
-      intro: (copyLabel: string) => string;
+      intro: string;
       promptLanguage: string;
       updates: string;
     };
