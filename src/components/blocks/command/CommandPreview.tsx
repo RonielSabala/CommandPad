@@ -6,7 +6,11 @@ import {
   NON_BREAKING_SPACE,
   PREVIEW_SECRET_MASK,
 } from "@/common/config";
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
+import {
+  CssClass,
+  STANDARD_ICON_CLASS,
+  TOOL_ICON_BUTTON_CLASS,
+} from "@/common/constants/css";
 import { AriaRole, ButtonType, DataAttr } from "@/common/constants/dom";
 import {
   ClampSurface,
@@ -516,12 +520,7 @@ export const CommandPreview = memo(function CommandPreview({
         )}
 
         <button
-          className={classNames(
-            CssClass.BTN,
-            CssClass.BTN_ICON,
-            CssClass.BTN_SOFT_ICON,
-            "command-copy-button",
-          )}
+          className={TOOL_ICON_BUTTON_CLASS}
           onClick={copy}
           disabled={!text}
         >

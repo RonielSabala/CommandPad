@@ -1,14 +1,8 @@
-import { CssClass } from "@/common/constants/css";
+import { CssClass, TOOL_ICON_BUTTON_CLASS } from "@/common/constants/css";
 import { tooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
 import type { ReactNode } from "react";
-
-export const LIBRARY_TOOLBAR_BUTTON_CLASS = classNames(
-  CssClass.BTN,
-  CssClass.BTN_ICON,
-  CssClass.BTN_SOFT_ICON,
-);
 
 interface Props {
   label: string;
@@ -30,7 +24,7 @@ export function LibraryToolbarButton({
   return (
     <button
       className={classNames(
-        LIBRARY_TOOLBAR_BUTTON_CLASS,
+        TOOL_ICON_BUTTON_CLASS,
         pressed !== undefined && CssClass.TOGGLE_BUTTON,
       )}
       aria-label={label}

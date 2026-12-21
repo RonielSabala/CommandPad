@@ -1,4 +1,8 @@
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
+import {
+  CssClass,
+  STANDARD_ICON_CLASS,
+  TOOL_ICON_BUTTON_CLASS,
+} from "@/common/constants/css";
 import { ActionsMenu } from "@/components/common/contextMenu/ActionsMenu";
 import {
   ContextMenuAlign,
@@ -9,8 +13,6 @@ import { useTranslation } from "@/i18n";
 import { useStoreActions } from "@/store/store";
 import { FileEarmarkZip } from "react-bootstrap-icons";
 
-import { LIBRARY_TOOLBAR_BUTTON_CLASS } from "./LibraryToolbarButton";
-
 export function LibraryImportMenu() {
   const t = useTranslation();
   const { beginZipImport, openPasteRunbookModal } = useStoreActions();
@@ -19,7 +21,7 @@ export function LibraryImportMenu() {
     <ActionsMenu
       title={t.runbooks.importOptions}
       className="library-import-menu"
-      triggerClassName={LIBRARY_TOOLBAR_BUTTON_CLASS}
+      triggerClassName={TOOL_ICON_BUTTON_CLASS}
       align={ContextMenuAlign.END}
       horizontal
     >

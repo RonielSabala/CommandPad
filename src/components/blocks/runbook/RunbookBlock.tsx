@@ -1,4 +1,8 @@
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
+import {
+  CssClass,
+  STANDARD_ICON_CLASS,
+  TOOL_ICON_BUTTON_CLASS,
+} from "@/common/constants/css";
 import { ScrollIntoView } from "@/common/constants/dom";
 import { CodeModelScope, EditorLanguage } from "@/common/editorConfig";
 import {
@@ -290,7 +294,7 @@ export function RunbookBlock({
 
             {canSwitchView && (
               <button
-                className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+                className={TOOL_ICON_BUTTON_CLASS}
                 onClick={() => {
                   keepInViewOnSwitch();
                   setRunbookEmbedView(

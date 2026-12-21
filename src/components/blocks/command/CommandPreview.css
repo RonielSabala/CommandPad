@@ -81,18 +81,6 @@
   display: none;
 }
 
-/* Copy button */
-
-.command-copy-button {
-  border-radius: var(--radius-md);
-}
-
-.command-copy-button:disabled,
-.command-copy-button:disabled:hover {
-  background: transparent;
-  border-color: transparent;
-}
-
 .copy-check-icon {
   color: var(--success);
 }

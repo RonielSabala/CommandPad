@@ -17,7 +17,3 @@
 .library-import-menu {
   display: flex;
 }
-
-.library-toolbar .btn-soft-icon {
-  border-radius: var(--radius-md);
-}
