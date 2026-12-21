@@ -20,7 +20,7 @@ export function createTabsSlice(
   kit: StoreKit,
   services: StoreServices,
 ): TabsActions {
-  const { set, get, saveTabs, saveLibrary } = kit;
+  const { set, get, flushSaveState, saveTabs, saveLibrary } = kit;
   const {
     embedRequests,
     setEmbeddedRunbook,
@@ -47,6 +47,7 @@ export function createTabsSlice(
         folderId,
       };
 
+      flushSaveState();
       set((s) => ({
         tabs: [...s.tabs, tab],
         activeTabId: tab.id,
@@ -74,6 +75,7 @@ export function createTabsSlice(
         runbookId,
       );
 
+      flushSaveState();
       revealRunbook(runbookId);
       set({
         activeTabId: tabId,
@@ -100,6 +102,8 @@ export function createTabsSlice(
       if (closed.length === 0) {
         return;
       }
+
+      flushSaveState();
 
       const tabs = state.tabs.filter((t) => !closing.has(t.id));
       let activeTabId = state.activeTabId;

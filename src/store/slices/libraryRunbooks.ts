@@ -62,7 +62,7 @@ export function createLibraryRunbooksSlice(
   kit: StoreKit,
   services: StoreServices,
 ): LibraryActions {
-  const { set, get, contentDb, saveTabs, saveLibrary } = kit;
+  const { set, get, contentDb, flushSaveState, saveTabs, saveLibrary } = kit;
   const {
     trackCloudChanges,
     flagUnsavedCloudChanges,
@@ -230,6 +230,7 @@ export function createLibraryRunbooksSlice(
         ...contentFields(content),
       };
 
+      flushSaveState();
       set((s) => ({
         tabs: [...s.tabs, tab],
         activeTabId: tab.id,

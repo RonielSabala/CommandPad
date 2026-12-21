@@ -91,6 +91,7 @@ export function createAppStore(options: AppStoreOptions = {}): AppStoreApi {
       persist,
       contentDb,
       debouncedSaveState,
+      flushSaveState: debouncedSaveState.flush,
       saveTabs: () => persist.saveTabsMeta(get().tabs, get().activeTabId),
       saveLibrary: () =>
         persist.saveRunbookLibrary(
