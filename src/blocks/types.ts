@@ -21,6 +21,9 @@ export interface BlockDefinition<T extends BlockType = BlockType> {
     context: BlockMarkdownContext,
   ): string | null;
 
+  /** The text a library search reads, field by field. */
+  searchTexts(block: BlockOfType<T>): string[];
+
   commandTexts?: BlockCommandTexts<T>;
   folding?: BlockFolding<T>;
   outline?: BlockOutlineRole<T>;
@@ -69,6 +72,7 @@ export interface AnyBlockDefinition {
   create(id: string): Block;
   normalize(block: Block): Block | null;
   toMarkdown(block: Block, context: BlockMarkdownContext): string | null;
+  searchTexts(block: Block): string[];
   commandTexts?: {
     get(block: Block): string[];
     map(block: Block, transform: (text: string) => string): Block;

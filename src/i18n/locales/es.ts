@@ -78,6 +78,7 @@ export const es: Messages = {
       [AppMenu.HELP]: "Ayuda",
     },
     openRunbook: `Abrir libro${ELLIPSIS}`,
+    searchRunbooks: `Buscar en los libros${ELLIPSIS}`,
     openRecent: "Abrir reciente",
     import: `Importar${ELLIPSIS}`,
     pasteRunbook: `Pegar el JSON de un libro${ELLIPSIS}`,
@@ -127,6 +128,7 @@ export const es: Messages = {
   },
   runbooks: {
     title: "LIBROS",
+    show: "Libros",
     searchPlaceholder: `Buscar libros${ELLIPSIS}`,
     recentlyOpened: "abierto recientemente",
     empty: "No hay libros importados.",
@@ -180,6 +182,27 @@ export const es: Messages = {
       [VaultStatus.UNSUPPORTED]:
         "Este navegador no puede cifrar secretos, así que se guardan tal cual",
     },
+  },
+  librarySearch: {
+    title: "BUSCAR",
+    show: "Buscar en los libros",
+    placeholder: `Buscar en los libros${ELLIPSIS}`,
+    emptyTitle: "Busca en todos los libros.",
+    emptyHint:
+      "Escribe arriba para encontrar texto en comandos, notas y variables.",
+    matchCase: "Coincidir mayúsculas y minúsculas",
+    wholeWord: "Solo palabras completas",
+    regex: "Usar expresión regular",
+    invalidRegex: "No es una expresión regular válida.",
+    summary: (matches, runbooks) =>
+      `${matches} ${matches === 1 ? "resultado" : "resultados"} en ${runbooks} ${
+        runbooks === 1 ? "libro" : "libros"
+      }`,
+    noResults: "No se encontraron resultados.",
+    truncated: (limit) =>
+      `Se muestran los primeros ${limit} resultados. Acota la búsqueda para ver el resto.`,
+    matchCount: (count) =>
+      count === 1 ? "1 coincidencia" : `${count} coincidencias`,
   },
   variables: {
     title: "VARIABLES",
@@ -900,6 +923,7 @@ export const es: Messages = {
       [PaletteCommand.NEW_FOLDER]: "Nueva carpeta",
       [PaletteCommand.IMPORT_RUNBOOKS]: "Importar libros",
       [PaletteCommand.PASTE_RUNBOOK]: "Pegar el JSON de un libro",
+      [PaletteCommand.SEARCH_LIBRARY]: "Buscar en los libros",
       [PaletteCommand.TOGGLE_MODE]: "Alternar modo lectura",
       [PaletteCommand.TOGGLE_FOLDING]: "Plegar o desplegar todo",
       [PaletteCommand.TOGGLE_VARIABLES_VIEW]: "Alternar editor de variables",
@@ -925,6 +949,7 @@ export const es: Messages = {
       "Buscar en la biblioteca y abrir un libro, o ejecutar una acción",
     [KeyBinding.COMMAND_PALETTE]:
       "Abrir la búsqueda rápida lista para ejecutar una acción",
+    [KeyBinding.SEARCH_LIBRARY]: "Buscar en el texto de todos los libros",
     [KeyBinding.FOCUS_RUNBOOK]: "Seleccionar libro activo",
     [KeyBinding.NAVIGATE_RUNBOOKS]:
       "Navegar libros con el libro activo seleccionado",
@@ -1496,15 +1521,15 @@ Si algo sale mal, deshazlo en este orden:
         runbookActionsLabel,
         newLabel,
         pasteLabel,
+        importOptionsLabel,
         clearLibraryLabel,
-      ) => `* Haz clic en **${importLabel}**, junto a la barra de búsqueda, para cargar uno o varios archivos \`.json\` a la vez, o abre la flecha de su lado para **${pasteLabel}**.
+      ) => `* Haz clic en **${importLabel}**, al pie de la sección, para cargar uno o varios archivos \`.json\` a la vez, o abre el menú **${importOptionsLabel}** (los tres puntos de la parte superior de la sección) para **${pasteLabel}**.
 * También puedes **arrastrar archivos** desde tu explorador de archivos y soltarlos sobre la sección para importarlos.
 * Haz clic en cualquier libro para abrirlo. Si ya está abierto en una pestaña, esa pestaña pasará a estar activa.
 * Un pequeño círculo junto a un libro indica que está abierto en una pestaña que no estás viendo. Haz clic en el círculo para cerrar esa pestaña.
 * Abre el menú de **${runbookActionsLabel}** que aparece al pasar el cursor sobre la fila para duplicar un libro o eliminarlo de la biblioteca.
 * Haz clic derecho en cualquier parte de la biblioteca para ver **${newLabel}** (una carpeta o un libro). Sobre una fila, el menú también incluye las acciones de esa fila. En una zona vacía, también ofrece **${clearLibraryLabel}**.
-* Arrastra el control a la izquierda de un libro o una carpeta para moverlo.
-* Usa la **barra de búsqueda** para filtrar libros por su etiqueta, ruta de carpeta o nombre de archivo.`,
+* Arrastra el control a la izquierda de un libro o una carpeta para moverlo.`,
       autoLabel:
         "**Etiquetado automático:** si el primer bloque de un libro es una nota, su texto se usa como etiqueta en la biblioteca. En caso contrario se usa el nombre del archivo importado.",
       manualName: (renameLabel, resetNameLabel) =>
@@ -1521,19 +1546,29 @@ Si algo sale mal, deshazlo en este orden:
         collapseAllLabel,
         expandAllLabel,
       ) =>
-        `**Carpetas:** los botones **${newFolderLabel}** y **${newRunbookLabel}** al pie de la sección crean una carpeta en el nivel superior o un libro vacío. El menú de **${folderActionsLabel}** crea cualquiera de los dos dentro de ella con su submenú **${newLabel}**, la renombra, la duplica o la elimina, en ambos casos con todo lo que contiene. También puedes renombrarla con doble clic en el espacio vacío junto a su nombre. El menú del clic derecho de la biblioteca tiene el mismo submenú **${newLabel}**. Las carpetas se anidan tanto como quieras: haz clic en una para plegarla o desplegarla. **${collapseAllLabel}** y **${expandAllLabel}**, en el menú de una carpeta o en el del clic derecho de la biblioteca, pliegan o despliegan esa carpeta y todas las que contiene, a cualquier profundidad. Una carpeta vacía no muestra flecha. Mientras buscas, los libros que coinciden se listan sin anidar, cada uno con su ruta desde el nivel superior de la biblioteca.`,
+        `**Carpetas:** los botones **${newFolderLabel}** y **${newRunbookLabel}** de la parte superior de la sección crean una carpeta en el nivel superior o un libro vacío. El menú de **${folderActionsLabel}** crea cualquiera de los dos dentro de ella con su submenú **${newLabel}**, la renombra, la duplica o la elimina, en ambos casos con todo lo que contiene. También puedes renombrarla con doble clic en el espacio vacío junto a su nombre. El menú del clic derecho de la biblioteca tiene el mismo submenú **${newLabel}**. Las carpetas se anidan tanto como quieras: haz clic en una para plegarla o desplegarla. **${collapseAllLabel}** y **${expandAllLabel}**, en el menú de una carpeta o en el del clic derecho de la biblioteca, pliegan o despliegan esa carpeta y todas las que contiene, a cualquier profundidad. Una carpeta vacía no muestra flecha.`,
       sorting: (sortAscendingLabel, sortDescendingLabel) =>
         `**Ordenar:** **${sortAscendingLabel}** y **${sortDescendingLabel}** ordenan por nombre lo que está directamente en una carpeta. Las carpetas que contiene se ordenan entre sí y quedan encima de sus libros, y lo que hay dentro de cada subcarpeta conserva su orden.`,
       moving:
         "**Mover elementos:** una línea muestra dónde caerá el libro o la carpeta que arrastras, así que puedes dejarlo entre dos libros o entre dos carpetas, incluso en otra carpeta. Suéltalo sobre una carpeta para moverlo dentro; si lo mantienes ahí un momento, una carpeta plegada se abre.",
       zipExport: (downloadZipLabel) =>
         `**Llévatela contigo:** **${downloadZipLabel}**, en el menú de una carpeta, descarga esa carpeta. Las carpetas siguen siendo carpetas, incluso las vacías, y cada libro se convierte en un archivo \`.json\`.`,
-      zipImport: (importZipLabel) =>
-        `**Recupérala:** suelta un \`.zip\` en la biblioteca, o elige **${importZipLabel}** en la flecha junto al botón de importar. Llega en una carpeta nueva con el nombre del zip, con sus carpetas y libros dentro.`,
+      zipImport: (importZipLabel, importOptionsLabel) =>
+        `**Recupérala:** suelta un \`.zip\` en la biblioteca, o elige **${importZipLabel}** en el menú **${importOptionsLabel}**. Llega en una carpeta nueva con el nombre del zip, con sus carpetas y libros dentro.`,
       quickOpen: (binding, recentlyOpened) =>
         `**Abrir por nombre:** pulsa \`${binding}\` en cualquier parte del espacio de trabajo para buscar en toda la biblioteca por etiqueta, ruta de carpeta o nombre de archivo. Elige un resultado con las flechas y pulsa Enter para abrirlo. Los nombres que coinciden van antes que las rutas, los más parecidos primero y, entre los igual de parecidos, los libros que abriste por última vez van primero, marcados como \`${recentlyOpened}\`.`,
       commandPalette: (commandPrefix, binding) =>
         `**Ejecutar una acción:** escribe primero \`${commandPrefix}\` en la misma búsqueda, o pulsa \`${binding}\` para abrirla con \`${commandPrefix}\` ya escrito, y recorre las acciones del espacio de trabajo.`,
+      librarySearch: (
+        binding,
+        section,
+        searchButton,
+        runbooksButton,
+        matchCase,
+        wholeWord,
+        regex,
+      ) =>
+        `**Buscar dentro de los libros:** pulsa \`${binding}\`, o haz clic en **${searchButton}** en la parte superior de la sección **${section}** de la barra lateral, para convertir esa sección en una búsqueda que encuentra texto en todos los libros de la biblioteca, estén abiertos o no. Los resultados se agrupan por libro, una fila por cada línea con resultados y lo encontrado en negrita, y al hacer clic en una fila se abre su libro en ese bloque o variable. Los botones del cuadro activan **${matchCase}**, **${wholeWord}** y **${regex}**. **${runbooksButton}**, a su lado, vuelve a mostrar la lista.`,
       uniqueNames:
         "**Los nombres son únicos por carpeta:** dos libros pueden llamarse igual en carpetas distintas, pero no en la misma, porque un bloque de libro encuentra un libro por su nombre. Si renombras un libro con un nombre que su carpeta ya tiene, o lo mueves a una carpeta que ya tiene su nombre, se te propone un nombre numerado como `Deploy (1)`, que puedes aceptar o cancelar. Los libros nuevos, las copias y las etiquetas automáticas reciben el número por sí solos. Las carpetas siguen la misma regla entre las carpetas que tienen al lado.",
       labelDetails:

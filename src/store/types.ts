@@ -12,6 +12,7 @@ import {
   HistoryDirection,
   InsertPosition,
   LibraryDropZone,
+  LibraryView,
   MoveDirection,
   NoticeKind,
   PanelId,
@@ -57,6 +58,12 @@ import type {
   PlacedCloudEntry,
 } from "@/services/cloud";
 import type { EmbedSource } from "@/utils/embeddedRunbook";
+import type {
+  LibrarySearch,
+  LibrarySearchOutcome,
+  SearchPattern,
+  SearchTarget,
+} from "@/utils/librarySearch";
 import type { StoreApi } from "zustand";
 
 // --- Interaction state ---
@@ -181,10 +188,12 @@ export interface StoreState {
   quickOpenRecents: number;
   runbookSectionCollapsed: boolean;
   variablesSectionCollapsed: boolean;
+  libraryView: LibraryView;
 
   // Search
-  runbookSearchQuery: string;
   variableSearchQuery: string;
+  librarySearch: LibrarySearch;
+  pendingFocusLibrarySearch: boolean;
 
   // Data
   tabs: Tab[];
@@ -317,8 +326,13 @@ export interface StoreState {
   resetAllKeybindings: () => void;
 
   // Search
-  setRunbookSearchQuery: (query: string) => void;
   setVariableSearchQuery: (query: string) => void;
+  setLibrarySearch: (patch: Partial<LibrarySearch>) => void;
+  setLibraryView: (view: LibraryView) => void;
+  focusLibrarySearch: () => void;
+  consumeLibrarySearchFocus: () => void;
+  searchLibrary: (pattern: SearchPattern) => Promise<LibrarySearchOutcome>;
+  openSearchMatch: (runbookId: string, target: SearchTarget) => Promise<void>;
 
   // Tabs
   createNewTab: (folderId?: string) => Promise<void>;

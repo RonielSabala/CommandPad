@@ -17,11 +17,13 @@ import {
   CloudExportStatus,
   CloudProvider,
   ExportFormat,
+  LibraryView,
   RevealTone,
   SyncDestination,
 } from "@/common/enums";
 import { detectLanguage } from "@/i18n/messages";
 import { DEFAULT_CLOUD_SORT } from "@/services/cloud";
+import { EMPTY_LIBRARY_SEARCH } from "@/utils/librarySearch";
 import { readSystemTheme } from "@/utils/systemTheme";
 
 import { ROOT_CLOUD_PATH } from "./cloudPaths";
@@ -52,10 +54,12 @@ export function createInitialState(): StoreData {
     quickOpenRecents: QuickOpenRecents.DEFAULT,
     runbookSectionCollapsed: false,
     variablesSectionCollapsed: false,
+    libraryView: LibraryView.RUNBOOKS,
 
     // Search
-    runbookSearchQuery: "",
     variableSearchQuery: "",
+    librarySearch: EMPTY_LIBRARY_SEARCH,
+    pendingFocusLibrarySearch: false,
 
     // Data
     tabs: [],

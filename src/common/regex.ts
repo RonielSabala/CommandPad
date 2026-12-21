@@ -10,7 +10,7 @@ type StringKeys<T> = {
   [K in keyof T]: T[K] extends string ? K : never;
 }[keyof T];
 
-function escapeLiteral(literal: string): string {
+export function escapeLiteral(literal: string): string {
   return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
@@ -84,6 +84,8 @@ export const globalRegex = (source: string) => new RegExp(source, "g");
 export const unicodeRegex = (source: string) => new RegExp(source, "u");
 export const globalUnicodeRegex = (source: string) => new RegExp(source, "gu");
 export const dotAllRegex = (source: string) => new RegExp(source, "s");
+export const lineSearchRegex = (source: string, ignoreCase: boolean) =>
+  new RegExp(source, ignoreCase ? "gim" : "gm");
 
 // Escaping
 

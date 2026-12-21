@@ -63,6 +63,8 @@ export const noteBlockDefinition: BlockDefinition<typeof BlockType.NOTE> = {
   toMarkdown: (block) =>
     `${MARKDOWN_PREFIX[block.style ?? NoteStyle.BODY]}${block.text}`,
 
+  searchTexts: (block) => [block.text],
+
   outline: {
     level: outlineLevel,
     folding: {

@@ -64,13 +64,13 @@ export function createLibraryRunbooksSlice(
 ): LibraryActions {
   const { set, get, contentDb, saveTabs, saveLibrary } = kit;
   const {
-    forgetSyncState,
     trackCloudChanges,
     flagUnsavedCloudChanges,
     markRunbookSynced,
     refreshVaultStatus,
     setVaultRecord,
     writeRunbookContent,
+    deleteRunbookContent,
     readRunbookContent,
     writeRunbookCopy,
     encryptStoredRunbook,
@@ -177,7 +177,6 @@ export function createLibraryRunbooksSlice(
         },
         ...zip.subfolders,
       ],
-      runbookSearchQuery: "",
     }));
 
     const decrypt = decryptImportedBatch(parsed.map(({ content }) => content));
@@ -278,8 +277,7 @@ export function createLibraryRunbooksSlice(
         }
       }
 
-      await contentDb.delete(id);
-      forgetSyncState(id);
+      await deleteRunbookContent(id);
 
       set((s) => withoutRunbooks(s, new Set([id])));
       saveTabs();
@@ -618,8 +616,6 @@ export function createLibraryRunbooksSlice(
       const visible = visibleRunbooks(
         state.libraryFolders,
         state.libraryRunbooks,
-        state.runbookSearchQuery,
-        getMessages(state.language),
       );
       if (visible.length === 0) {
         return;

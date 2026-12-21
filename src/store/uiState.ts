@@ -80,5 +80,6 @@ export function sidebarSectionsSnapshot(state: StoreState) {
   return {
     runbookSectionCollapsed: state.runbookSectionCollapsed,
     variablesSectionCollapsed: state.variablesSectionCollapsed,
+    libraryView: state.libraryView,
   };
 }

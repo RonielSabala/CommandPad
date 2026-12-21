@@ -38,17 +38,12 @@ export type LibraryRow =
       kind: typeof LibraryItemKind.RUNBOOK;
       runbook: LibraryRunbook;
       depth: number;
-      /** The names of the folders holding it. */
-      path?: readonly string[];
-      /** What a search matched. */
-      nameRanges?: readonly TextRange[];
-      pathRanges?: readonly TextRange[];
     };
 
-export type LibraryRunbookListing = Extract<
-  LibraryRow,
-  { kind: typeof LibraryItemKind.RUNBOOK }
-> & { path: readonly string[] };
+export interface LibraryRunbookListing {
+  runbook: LibraryRunbook;
+  path: readonly string[];
+}
 
 /** A runbook a fuzzy search found. */
 export interface FoundRunbook {
@@ -129,19 +124,7 @@ export function libraryChildren(
 export function libraryRows(
   folders: readonly LibraryFolder[],
   runbooks: readonly LibraryRunbook[],
-  query: string,
-  t: Messages,
 ): LibraryRow[] {
-  if (query) {
-    return fuzzyFoundRunbooks(folders, runbooks, query, t).map(
-      ({ listing, nameRanges, pathRanges }) => ({
-        ...listing,
-        nameRanges,
-        pathRanges,
-      }),
-    );
-  }
-
   const { subfolders, contents } = libraryChildren(folders, runbooks);
   const rows: LibraryRow[] = [];
 
@@ -169,17 +152,16 @@ export function libraryRows(
   return rows;
 }
 
-/** Every runbook, with its name and folders as shown, in library order. */
-function namedRunbookListings(
+/** Every runbook, with its folders as shown. */
+export function runbookListings(
   folders: readonly LibraryFolder[],
   runbooks: readonly LibraryRunbook[],
   t: Messages,
-): { listing: LibraryRunbookListing; name: string }[] {
+): LibraryRunbookListing[] {
   const { subfolders, contents } = libraryChildren(folders, runbooks);
-  const listings: { listing: LibraryRunbookListing; name: string }[] = [];
 
+  const listings: LibraryRunbookListing[] = [];
   const nameFolder = folderName(t);
-  const nameRunbook = runbookName(t);
 
   const visit = (parentId: string | null, path: readonly string[]) => {
     for (const folder of subfolders.get(parentId) ?? []) {
@@ -187,10 +169,7 @@ function namedRunbookListings(
     }
 
     for (const runbook of contents.get(parentId) ?? []) {
-      listings.push({
-        listing: { kind: LibraryItemKind.RUNBOOK, runbook, depth: 0, path },
-        name: nameRunbook(runbook),
-      });
+      listings.push({ runbook, path });
     }
   };
 
@@ -261,10 +240,15 @@ export function fuzzyFoundRunbooks(
 ): FoundRunbook[] {
   const recency = new Map(recentIds.map((id, index) => [id, index]));
   const match = fuzzyMatcher(query);
+  const nameRunbook = runbookName(t);
   const found: (FoundRunbook & FuzzyRank)[] = [];
 
-  for (const { listing, name } of namedRunbookListings(folders, runbooks, t)) {
-    const matched = fuzzyRunbookMatch(match, listing, name);
+  for (const listing of runbookListings(folders, runbooks, t)) {
+    const matched = fuzzyRunbookMatch(
+      match,
+      listing,
+      nameRunbook(listing.runbook),
+    );
     if (matched) {
       found.push({
         ...matched,
@@ -288,10 +272,8 @@ export function fuzzyFoundRunbooks(
 export function visibleRunbooks(
   folders: readonly LibraryFolder[],
   runbooks: readonly LibraryRunbook[],
-  query: string,
-  t: Messages,
 ): LibraryRunbook[] {
-  return libraryRows(folders, runbooks, query, t).flatMap((row) =>
+  return libraryRows(folders, runbooks).flatMap((row) =>
     row.kind === LibraryItemKind.RUNBOOK ? [row.runbook] : [],
   );
 }

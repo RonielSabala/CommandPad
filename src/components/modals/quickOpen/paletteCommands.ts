@@ -18,6 +18,7 @@ export const PALETTE_COMMANDS: Record<PaletteCommand, KeyBinding> = {
   [PaletteCommand.NEW_FOLDER]: KeyBinding.NEW_FOLDER,
   [PaletteCommand.IMPORT_RUNBOOKS]: KeyBinding.IMPORT_RUNBOOK,
   [PaletteCommand.PASTE_RUNBOOK]: KeyBinding.PASTE_RUNBOOK,
+  [PaletteCommand.SEARCH_LIBRARY]: KeyBinding.SEARCH_LIBRARY,
   [PaletteCommand.TOGGLE_MODE]: KeyBinding.TOGGLE_MODE,
   [PaletteCommand.TOGGLE_FOLDING]: KeyBinding.TOGGLE_EDITORS,
   [PaletteCommand.TOGGLE_VARIABLES_VIEW]: KeyBinding.TOGGLE_VARIABLES_VIEW,

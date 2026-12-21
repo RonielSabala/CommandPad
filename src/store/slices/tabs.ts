@@ -55,7 +55,6 @@ export function createTabsSlice(
         activeRunbookId: runbookId,
         recentRunbookIds: withRecentRunbook(s.recentRunbookIds, runbookId),
         focusedRunbookId: null,
-        runbookSearchQuery: "",
       }));
 
       await writeRunbookContent(runbookId, tabContent(null));

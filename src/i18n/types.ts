@@ -91,6 +91,7 @@ export interface Messages {
     title: string;
     menus: Record<AppMenu, string>;
     openRunbook: string;
+    searchRunbooks: string;
     openRecent: string;
     import: string;
     pasteRunbook: string;
@@ -133,6 +134,7 @@ export interface Messages {
   };
   runbooks: {
     title: string;
+    show: string;
     searchPlaceholder: string;
     recentlyOpened: string;
     empty: string;
@@ -168,6 +170,21 @@ export interface Messages {
       (provider: string, shortcut: string) => string
     >;
     secretStatus: Record<VaultStatus, string>;
+  };
+  librarySearch: {
+    title: string;
+    show: string;
+    placeholder: string;
+    emptyTitle: string;
+    emptyHint: string;
+    matchCase: string;
+    wholeWord: string;
+    regex: string;
+    invalidRegex: string;
+    summary: (matches: number, runbooks: number) => string;
+    noResults: string;
+    truncated: (limit: number) => string;
+    matchCount: (count: number) => string;
   };
   variables: {
     title: string;
@@ -893,6 +910,7 @@ export interface Messages {
         runbookActionsLabel: string,
         newLabel: string,
         pasteLabel: string,
+        importOptionsLabel: string,
         clearLibraryLabel: string,
       ) => string;
       autoLabel: string;
@@ -913,9 +931,18 @@ export interface Messages {
       ) => string;
       moving: string;
       zipExport: (downloadZipLabel: string) => string;
-      zipImport: (importZipLabel: string) => string;
+      zipImport: (importZipLabel: string, importOptionsLabel: string) => string;
       quickOpen: (binding: string, recentlyOpened: string) => string;
       commandPalette: (commandPrefix: string, binding: string) => string;
+      librarySearch: (
+        binding: string,
+        section: string,
+        searchButton: string,
+        runbooksButton: string,
+        matchCase: string,
+        wholeWord: string,
+        regex: string,
+      ) => string;
       uniqueNames: string;
       labelDetails: string;
       autoSave: string;

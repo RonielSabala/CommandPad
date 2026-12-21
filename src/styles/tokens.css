@@ -76,6 +76,7 @@
   --white-a10: rgba(255, 255, 255, 0.1);
   --black-a40: rgba(0, 0, 0, 0.4);
   --shadow-color-float: rgba(0, 0, 0, 0.55);
+  --scroll-shadow-color: #000;
 
   /* --- SCALES --- */
 
@@ -314,4 +315,5 @@
 
   /* Misc & utilities */
   --shadow-color-float: rgba(22, 26, 34, 0.12);
+  --scroll-shadow-color: rgba(22, 26, 34, 0.3);
 }

@@ -58,7 +58,6 @@ type UiActions = Pick<
   | "toggleVariablesSection"
   | "openSettingsModal"
   | "closeSettingsModal"
-  | "setRunbookSearchQuery"
   | "setVariableSearchQuery"
 >;
 
@@ -248,7 +247,6 @@ export function createUiSlice(kit: StoreKit): UiActions {
     openSettingsModal: () => set({ settingsModalOpen: true }),
     closeSettingsModal: () => set({ settingsModalOpen: false }),
 
-    setRunbookSearchQuery: (query) => set({ runbookSearchQuery: query }),
     setVariableSearchQuery: (query) => set({ variableSearchQuery: query }),
   };
 }

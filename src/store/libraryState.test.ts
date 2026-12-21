@@ -28,18 +28,13 @@ const LIBRARY = [
   runbook("nested", OPEN.id),
 ];
 
-function focusAfterRemoving(
-  focusedRunbookId: string,
-  removed: string[],
-  runbookSearchQuery = "",
-) {
+function focusAfterRemoving(focusedRunbookId: string, removed: string[]) {
   const state = {
     tabs: [],
     activeTabId: null,
     libraryFolders: [OPEN, COLLAPSED],
     libraryRunbooks: LIBRARY,
     recentRunbookIds: [],
-    runbookSearchQuery,
     focusedRunbookId,
   } as unknown as StoreState;
 
@@ -57,12 +52,6 @@ describe("withoutRunbooks focus", () => {
 
   it("moves to the previous row when the last one goes", () => {
     expect(focusAfterRemoving("last", ["last"])).toBe("first");
-  });
-
-  it("stays among the rows a search leaves on screen", () => {
-    expect(focusAfterRemoving("first", ["first"], "nested")).toBeNull();
-    expect(focusAfterRemoving("nested", ["nested"], "first")).toBeNull();
-    expect(focusAfterRemoving("first", ["first"], "t")).toBe("last");
   });
 
   it("clears when the removed runbook was not on screen", () => {
@@ -88,7 +77,6 @@ describe("withoutRunbooks reveal", () => {
       libraryFolders: [OPEN, COLLAPSED],
       libraryRunbooks: LIBRARY,
       recentRunbookIds: [],
-      runbookSearchQuery: "",
       focusedRunbookId: null,
     } as unknown as StoreState;
 
@@ -135,7 +123,6 @@ describe("withRecentRunbook", () => {
       libraryFolders: [OPEN, COLLAPSED],
       libraryRunbooks: LIBRARY,
       recentRunbookIds: ["last", "first"],
-      runbookSearchQuery: "",
       focusedRunbookId: null,
     } as unknown as StoreState;
 

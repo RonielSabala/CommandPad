@@ -104,13 +104,7 @@ function focusAfterRemoval(
     return focused;
   }
 
-  const visible = visibleRunbooks(
-    state.libraryFolders,
-    state.libraryRunbooks,
-    state.runbookSearchQuery,
-    getMessages(state.language),
-  );
-
+  const visible = visibleRunbooks(state.libraryFolders, state.libraryRunbooks);
   if (!visible.some((runbook) => runbook.id === focused)) {
     return null;
   }

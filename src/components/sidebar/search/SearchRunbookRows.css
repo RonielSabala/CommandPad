@@ -1,0 +1,118 @@
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--search-row-gap);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--search-row-padding-inline);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: normal;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.search-row:hover,
+.search-row:focus-visible {
+  outline: none;
+  background: var(--color-surface-hover-bg);
+  color: var(--color-text-primary);
+}
+
+.search-row.is-selected {
+  background: var(--accent-dim);
+  color: var(--color-text-primary);
+}
+
+.search-row-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+/* Search line row */
+
+.search-line-row {
+  position: relative;
+  padding-left: var(--search-line-indent);
+}
+
+.search-line-row::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: var(--search-guide-left);
+  width: var(--search-guide-width);
+  background: var(--search-guide-color);
+  pointer-events: none;
+}
+
+.search-line-label,
+.search-line-text,
+.search-runbook-name,
+.search-runbook-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-line-label,
+.search-runbook-path {
+  color: var(--color-text-muted);
+}
+
+.search-line-label {
+  flex-shrink: 0;
+  max-width: 40%;
+}
+
+/* What the search matched. */
+.search-line-text strong {
+  color: var(--color-text-primary);
+}
+
+/* Search runbook */
+
+.search-runbook {
+  --search-guide-color: var(--color-border);
+}
+
+.search-runbook:hover,
+.search-runbook:has(.search-row:focus-visible) {
+  --search-guide-color: var(--color-border-strong);
+}
+
+.search-runbook-chevron {
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+  transition: transform var(--transition-base);
+}
+
+.search-runbook-row[aria-expanded="false"] .search-runbook-chevron {
+  transform: rotate(-90deg);
+}
+
+.search-runbook-name {
+  flex: 0 1 auto;
+  color: var(--color-text-primary);
+}
+
+.search-runbook-path {
+  flex: 1 1 0;
+}
+
+.search-runbook-count {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-alt);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}

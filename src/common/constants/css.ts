@@ -62,6 +62,7 @@ export const CssClass = {
   BTN_PRIMARY: "btn-primary",
   BTN_DANGER: "btn-danger",
   BTN_ACCENT: "btn-accent",
+  TOGGLE_BUTTON: "toggle-button",
 
   // Icons
   ICON: "icon",

@@ -257,6 +257,16 @@ export function SectionIcon(props: IconProps) {
   );
 }
 
+export function MatchCaseIcon(props: IconProps) {
+  return (
+    <svg aria-hidden={true} viewBox="0 0 16 16" {...props}>
+      <path d="M1 13 4.5 3 8 13M2.3 9.5h4.4" />
+      <circle cx="11.6" cy="10.5" r="2.4" />
+      <path d="M14 8v5" />
+    </svg>
+  );
+}
+
 export function EditorToggleChevronIcon(props: IconProps) {
   return (
     <svg aria-hidden={true} viewBox="0 0 12 12" {...props}>

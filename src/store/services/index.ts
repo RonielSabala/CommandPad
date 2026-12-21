@@ -1,5 +1,6 @@
 import type { StoreKit } from "@/store/kit";
 import { getLibraryRunbook } from "@/store/selectors";
+import { EMPTY_LIBRARY_SEARCH } from "@/utils/librarySearch";
 import { withFolderExpanded } from "@/utils/libraryTree";
 import { createCloudBrowse } from "./cloudBrowse";
 import { createCloudSave } from "./cloudSave";
@@ -39,6 +40,7 @@ export function createStoreServices(kit: StoreKit) {
   const { set, get, saveLibrary } = kit;
   const { syncedContent } = sync;
   const { embedRequests } = embedState;
+  const { forgetAllStored } = content;
   const { declinedVaultSetup } = vaultFlows;
 
   /** Empties the workspace, after its stored runbooks are gone. */
@@ -46,6 +48,7 @@ export function createStoreServices(kit: StoreKit) {
     syncedContent.clear();
     declinedVaultSetup.clear();
     embedRequests.clear();
+    forgetAllStored();
 
     set({
       tabs: [],
@@ -57,8 +60,8 @@ export function createStoreServices(kit: StoreKit) {
       runbookSyncStatus: {},
       embeddedRunbooks: {},
       embeddedSectionFolds: {},
-      runbookSearchQuery: "",
       variableSearchQuery: "",
+      librarySearch: EMPTY_LIBRARY_SEARCH,
       selectedBlockIds: new Set(),
       selectedVariableIds: new Set(),
       focusedRunbookId: null,

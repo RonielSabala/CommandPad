@@ -214,6 +214,15 @@ export const QuickOpenConfig = {
   COMMAND_PREFIX: ">",
 } as const;
 
+export const LibrarySearchConfig = {
+  DEBOUNCE_MS: 150,
+  MAX_MATCHES: 2000,
+  /** How much of a line a match shows before it. */
+  SNIPPET_LEAD: 24,
+  /** How much of a line a match shows at most. */
+  SNIPPET_MAX: 240,
+} as const;
+
 /** What each matched character of a fuzzy search is worth. */
 export const FuzzyScore = {
   MATCH: 1,

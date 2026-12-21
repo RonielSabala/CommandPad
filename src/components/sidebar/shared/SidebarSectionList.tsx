@@ -3,6 +3,7 @@ import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
 import React from "react";
 
+import { SidebarScrollList } from "./SidebarScrollList";
 import "./SidebarSectionList.css";
 
 interface Props<T> {
@@ -27,13 +28,9 @@ export function SidebarSectionList<T>({
   const t = useTranslation();
 
   return (
-    <div
-      className={classNames(
-        "sidebar-section-list",
-        CssClass.REORDER_LIST,
-        className,
-      )}
-      ref={listRef}
+    <SidebarScrollList
+      className={classNames(CssClass.REORDER_LIST, className)}
+      listRef={listRef}
     >
       {isEmpty ? (
         <p className="sidebar-section-empty-msg">{emptyMessage}</p>
@@ -44,6 +41,6 @@ export function SidebarSectionList<T>({
           <React.Fragment key={getKey(item)}>{renderItem(item)}</React.Fragment>
         ))
       )}
-    </div>
+    </SidebarScrollList>
   );
 }

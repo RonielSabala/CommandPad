@@ -78,6 +78,7 @@ export const en: Messages = {
       [AppMenu.HELP]: "Help",
     },
     openRunbook: `Open runbook${ELLIPSIS}`,
+    searchRunbooks: `Search in runbooks${ELLIPSIS}`,
     openRecent: "Open recent",
     import: `Import${ELLIPSIS}`,
     pasteRunbook: `Paste runbook JSON${ELLIPSIS}`,
@@ -127,6 +128,7 @@ export const en: Messages = {
   },
   runbooks: {
     title: "RUNBOOKS",
+    show: "Runbooks",
     searchPlaceholder: `Search runbooks${ELLIPSIS}`,
     recentlyOpened: "recently opened",
     empty: "No runbooks imported.",
@@ -180,6 +182,25 @@ export const en: Messages = {
       [VaultStatus.UNSUPPORTED]:
         "This browser cannot encrypt secrets, so they are stored as written",
     },
+  },
+  librarySearch: {
+    title: "SEARCH",
+    show: "Search in runbooks",
+    placeholder: `Search in runbooks${ELLIPSIS}`,
+    emptyTitle: "Search every runbook.",
+    emptyHint: "Type above to find text in commands, notes and variables.",
+    matchCase: "Match case",
+    wholeWord: "Match whole word",
+    regex: "Use regular expression",
+    invalidRegex: "This is not a valid regular expression.",
+    summary: (matches, runbooks) =>
+      `${matches} ${matches === 1 ? "result" : "results"} in ${runbooks} ${
+        runbooks === 1 ? "runbook" : "runbooks"
+      }`,
+    noResults: "No results found.",
+    truncated: (limit) =>
+      `Showing the first ${limit} results. Narrow the search to see the rest.`,
+    matchCount: (count) => (count === 1 ? "1 match" : `${count} matches`),
   },
   variables: {
     title: "VARIABLES",
@@ -881,6 +902,7 @@ export const en: Messages = {
       [PaletteCommand.NEW_FOLDER]: "New folder",
       [PaletteCommand.IMPORT_RUNBOOKS]: "Import runbooks",
       [PaletteCommand.PASTE_RUNBOOK]: "Paste runbook JSON",
+      [PaletteCommand.SEARCH_LIBRARY]: "Search in runbooks",
       [PaletteCommand.TOGGLE_MODE]: "Toggle read mode",
       [PaletteCommand.TOGGLE_FOLDING]: "Fold or unfold all",
       [PaletteCommand.TOGGLE_VARIABLES_VIEW]: "Toggle variables editor",
@@ -905,6 +927,7 @@ export const en: Messages = {
     [KeyBinding.QUICK_OPEN]:
       "Search the library and open a runbook, or run an action",
     [KeyBinding.COMMAND_PALETTE]: "Open quick open ready to run an action",
+    [KeyBinding.SEARCH_LIBRARY]: "Search the text of every runbook",
     [KeyBinding.FOCUS_RUNBOOK]: "Select active runbook",
     [KeyBinding.NAVIGATE_RUNBOOKS]:
       "Navigate runbooks with the active runbook selected",
@@ -1464,15 +1487,15 @@ If something goes wrong, undo it in this order:
         runbookActionsLabel,
         newLabel,
         pasteLabel,
+        importOptionsLabel,
         clearLibraryLabel,
-      ) => `* Click **${importLabel}** beside the search bar to load one or more \`.json\` files at once, or open the arrow beside it for **${pasteLabel}**.
+      ) => `* Click **${importLabel}** at the bottom of the section to load one or more \`.json\` files at once, or open the **${importOptionsLabel}** menu (the three dots at the top of the section) for **${pasteLabel}**.
 * You can also **drag files** from your file explorer and drop them onto the section to import them.
 * Click any runbook to open it. If it's already open in a tab, that tab becomes active.
 * A small ring beside a runbook means it's open in a tab you aren't viewing. Click the ring to close that tab.
 * Open the **${runbookActionsLabel}** menu shown on row hover to duplicate a runbook or delete it from the library.
 * Right-click anywhere in the library for **${newLabel}** (a folder or a runbook). On a row, the menu also holds that row's actions. On an empty area, it also offers **${clearLibraryLabel}**.
-* Drag the handle on the left of a runbook or folder to move it.
-* Use the **search bar** to filter runbooks by label, folder path or filename.`,
+* Drag the handle on the left of a runbook or folder to move it.`,
       autoLabel:
         "**Auto-labelling:** if a runbook's first block is a note, its text is used as the library label. Otherwise the imported filename is used as the fallback.",
       manualName: (renameLabel, resetNameLabel) =>
@@ -1489,19 +1512,29 @@ If something goes wrong, undo it in this order:
         collapseAllLabel,
         expandAllLabel,
       ) =>
-        `**Folders:** the **${newFolderLabel}** and **${newRunbookLabel}** buttons at the bottom of the section create a top-level folder or an empty runbook. A folder's **${folderActionsLabel}** menu creates either one inside it through its **${newLabel}** submenu, renames the folder, duplicates it, or deletes it, either one with everything it holds. Double-clicking the empty space beside a folder's name renames it too. The library's right-click menu has the same **${newLabel}** submenu. Folders nest as deep as you like: click one to fold or unfold it. **${collapseAllLabel}** and **${expandAllLabel}**, in a folder's menu or the library's right-click menu, fold or unfold that folder and every folder inside it at any depth. An empty folder shows no arrow. While you search, the matching runbooks are listed flat, each with its path from the top of the library.`,
+        `**Folders:** the **${newFolderLabel}** and **${newRunbookLabel}** buttons at the top of the section create a top-level folder or an empty runbook. A folder's **${folderActionsLabel}** menu creates either one inside it through its **${newLabel}** submenu, renames the folder, duplicates it, or deletes it, either one with everything it holds. Double-clicking the empty space beside a folder's name renames it too. The library's right-click menu has the same **${newLabel}** submenu. Folders nest as deep as you like: click one to fold or unfold it. **${collapseAllLabel}** and **${expandAllLabel}**, in a folder's menu or the library's right-click menu, fold or unfold that folder and every folder inside it at any depth. An empty folder shows no arrow.`,
       sorting: (sortAscendingLabel, sortDescendingLabel) =>
         `**Sorting:** **${sortAscendingLabel}** and **${sortDescendingLabel}** order what sits directly in a folder. Folders inside it are sorted among themselves and stay above its runbooks, and what's inside each subfolder keeps its order.`,
       moving:
         "**Moving things:** a line shows where a dragged runbook or folder will land, so you can put it between two runbooks or between two folders, even in another folder. Drop anything on a folder to move it inside; hold it there for a moment and a folded folder opens.",
       zipExport: (downloadZipLabel) =>
         `**Taking it with you:** **${downloadZipLabel}**, in a folder's menu, downloads that folder. Folders stay folders, even empty ones, and each runbook becomes a \`.json\` file.`,
-      zipImport: (importZipLabel) =>
-        `**Bringing it back:** drop a \`.zip\` on the library, or pick **${importZipLabel}** from the arrow beside the import button. It lands in a new folder named after the zip, with its folders and runbooks inside.`,
+      zipImport: (importZipLabel, importOptionsLabel) =>
+        `**Bringing it back:** drop a \`.zip\` on the library, or pick **${importZipLabel}** from the **${importOptionsLabel}** menu. It lands in a new folder named after the zip, with its folders and runbooks inside.`,
       quickOpen: (binding, recentlyOpened) =>
         `**Opening by name:** press \`${binding}\` anywhere in the workspace to search the whole library by label, folder path or filename. Pick a result with the arrow keys and press Enter to open it. Names that match come before paths, the closest first, and among equally close ones the runbooks you opened last come first, tagged \`${recentlyOpened}\`.`,
       commandPalette: (commandPrefix, binding) =>
         `**Running an action:** type \`${commandPrefix}\` first in the same search, or press \`${binding}\` to open it with \`${commandPrefix}\` already typed, to look through the workspace actions instead.`,
+      librarySearch: (
+        binding,
+        section,
+        searchButton,
+        runbooksButton,
+        matchCase,
+        wholeWord,
+        regex,
+      ) =>
+        `**Searching inside runbooks:** press \`${binding}\`, or click **${searchButton}** at the top of the sidebar's **${section}** section, to turn that section into a search that finds text in every runbook of the library, open or not. Results are grouped by runbook, one row per matching line with the match in bold, and clicking a row opens its runbook at that block or variable. The buttons in the box turn on **${matchCase}**, **${wholeWord}** and **${regex}**. **${runbooksButton}**, beside it, brings the list back.`,
       uniqueNames:
         "**Names are unique per folder:** two runbooks can share a name in different folders, but not in the same one, because a runbook block finds a runbook by its name. Renaming a runbook to a name its folder already has, or moving it into a folder that has its name, offers a numbered name like `Deploy (1)`, which you can take or cancel. New runbooks, copies and automatic labels get the number on their own. Folders follow the same rule among the folders beside them.",
       labelDetails:

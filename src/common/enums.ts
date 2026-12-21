@@ -41,6 +41,7 @@ export const PaletteCommand = {
   NEW_FOLDER: "newFolder",
   IMPORT_RUNBOOKS: "importRunbooks",
   PASTE_RUNBOOK: "pasteRunbook",
+  SEARCH_LIBRARY: "searchLibrary",
   TOGGLE_MODE: "toggleMode",
   TOGGLE_FOLDING: "toggleFolding",
   TOGGLE_VARIABLES_VIEW: "toggleVariablesView",
@@ -99,6 +100,12 @@ export const SectionState = {
   COLLAPSED: "collapsed",
 } as const;
 export type SectionState = (typeof SectionState)[keyof typeof SectionState];
+
+export const LibraryView = {
+  RUNBOOKS: "runbooks",
+  SEARCH: "search",
+} as const;
+export type LibraryView = (typeof LibraryView)[keyof typeof LibraryView];
 
 export const TooltipVariant = {
   TEXT: "text",
@@ -184,6 +191,15 @@ export const LibraryItemKind = {
 } as const;
 export type LibraryItemKind =
   (typeof LibraryItemKind)[keyof typeof LibraryItemKind];
+
+/** What a library search found text in. */
+export const SearchTargetKind = {
+  BLOCK: "block",
+  VARIABLE: "variable",
+  SECTION: "section",
+} as const;
+export type SearchTargetKind =
+  (typeof SearchTargetKind)[keyof typeof SearchTargetKind];
 
 export const LibraryDropZone = {
   BEFORE: "before",

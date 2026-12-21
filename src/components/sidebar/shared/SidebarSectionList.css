@@ -1,13 +1,4 @@
-.sidebar-section-list {
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-gutter: stable;
-  flex: 1;
-  min-height: 0;
-  padding: var(--space-2) 0;
-}
-
-/* A hidden kept list keeps its display, since changing that rebuilds the list on every switch. */
+/* A hidden kept list keeps its display. */
 .sidebar-kept-lists,
 .sidebar-kept-lists > * {
   display: flex;

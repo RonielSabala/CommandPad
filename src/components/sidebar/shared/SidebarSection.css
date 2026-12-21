@@ -7,6 +7,15 @@
   max-height: max-content;
 }
 
+.sidebar-section-fills:not(.collapsed) {
+  max-height: none;
+}
+
+/* Its body takes the whole share. */
+.sidebar-section-fills .sidebar-section-body-wrapper {
+  flex: 1 1 auto;
+}
+
 .sidebar-section-drop-overlay {
   position: absolute;
   inset: 0;

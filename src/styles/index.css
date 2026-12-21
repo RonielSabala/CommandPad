@@ -184,6 +184,13 @@ body {
   border-color: transparent;
 }
 
+/* A button that stays pressed while what it turns on is on. */
+.toggle-button[aria-pressed="true"],
+.toggle-button[aria-pressed="true"]:hover {
+  background: var(--accent-dim);
+  color: var(--accent-text);
+}
+
 .btn-primary {
   background: var(--accent-dim);
   border-color: var(--accent);

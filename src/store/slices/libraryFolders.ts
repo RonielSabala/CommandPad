@@ -40,8 +40,9 @@ export function createLibraryFoldersSlice(
   kit: StoreKit,
   services: StoreServices,
 ): LibraryFoldersActions {
-  const { set, get, contentDb, saveTabs, saveLibrary } = kit;
-  const { forgetSyncState, readRunbookContent, writeRunbookCopy } = services;
+  const { set, get, saveTabs, saveLibrary } = kit;
+  const { readRunbookContent, writeRunbookCopy, deleteRunbookContent } =
+    services;
 
   return {
     createLibraryFolder: (parentId) => {
@@ -67,7 +68,6 @@ export function createLibraryFoldersSlice(
           folder,
         ],
         pendingLibraryFolderRenameId: folder.id,
-        runbookSearchQuery: "",
       }));
 
       saveLibrary();
@@ -107,8 +107,7 @@ export function createLibraryFoldersSlice(
         }
       }
 
-      await Promise.all([...runbookIds].map((rid) => contentDb.delete(rid)));
-      runbookIds.forEach(forgetSyncState);
+      await Promise.all([...runbookIds].map(deleteRunbookContent));
 
       set((s) => {
         const remaining = withoutRunbooks(s, runbookIds);

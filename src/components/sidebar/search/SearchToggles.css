@@ -1,0 +1,23 @@
+.search-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--search-toggle-size);
+  height: var(--search-toggle-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.search-toggle:hover,
+.search-toggle:focus-visible {
+  outline: none;
+  background: var(--color-surface-hover-bg);
+  color: var(--color-text-primary);
+}
