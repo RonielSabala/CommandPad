@@ -14,6 +14,10 @@
   gap: var(--space-1);
 }
 
+.library-import-menu {
+  display: flex;
+}
+
 .library-toolbar .btn-soft-icon {
   border-radius: var(--radius-md);
 }

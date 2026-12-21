@@ -18,6 +18,7 @@ export function LibraryImportMenu() {
   return (
     <ActionsMenu
       title={t.runbooks.importOptions}
+      className="library-import-menu"
       triggerClassName={LIBRARY_TOOLBAR_BUTTON_CLASS}
       align={ContextMenuAlign.END}
       horizontal
