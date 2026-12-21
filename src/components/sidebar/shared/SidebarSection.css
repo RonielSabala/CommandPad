@@ -69,6 +69,10 @@
   stroke: var(--color-text-secondary);
 }
 
+.sidebar-section.collapsed .sidebar-section-header {
+  border-bottom-color: transparent;
+}
+
 .sidebar-section.collapsed .sidebar-section-chevron {
   transform: rotate(-90deg);
 }
