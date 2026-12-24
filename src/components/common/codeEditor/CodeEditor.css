@@ -335,6 +335,23 @@
   border-color: var(--danger);
 }
 
+/* Minimap slider shows and fades. */
+
+.code-editor-bounded .minimap-slider {
+  opacity: max(var(--slider-hover), var(--slider-scroll));
+  transition: var(--minimap-slider-transition);
+}
+
+.code-editor-bounded .minimap:hover .minimap-slider,
+.code-editor-bounded .minimap-slider.active {
+  --slider-hover: 1;
+}
+
+.code-editor-bounded [data-scrolling] .minimap-slider {
+  --slider-scroll: 1;
+  transition-duration: var(--transition-fast);
+}
+
 /* --- Static rendering --- */
 
 .code-editor-static .code-editor-surface {

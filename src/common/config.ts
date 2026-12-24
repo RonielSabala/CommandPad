@@ -375,6 +375,8 @@ export const StickyScrollbarConfig = {
 export const MinimapConfig = {
   SCALE: 0.12,
   OVERSCROLL_PROPERTY: "--minimap-overscroll",
+  /** How long the slider stays once scrolling stops. */
+  SLIDER_LINGER_MS: 500,
 } as const;
 
 /** How many recently shown tabs keep their lists mounted. */

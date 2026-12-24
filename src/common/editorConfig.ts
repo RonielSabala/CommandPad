@@ -205,7 +205,7 @@ export const MonacoLayout = {
 export const LAZY_MOUNTS_PER_FRAME = 3;
 
 export const MonacoMinimap = {
-  showSlider: "mouseover",
+  showSlider: "always",
   renderCharacters: true,
 } as const;
 

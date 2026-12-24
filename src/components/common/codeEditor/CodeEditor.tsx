@@ -37,6 +37,7 @@ import { modelPath } from "@/monaco/modelPath";
 import { boundedEditorOptions, flowingEditorOptions } from "@/monaco/options";
 import { bindPopupPlacement } from "@/monaco/popupPlacement";
 import { bindRevealScrolling, revealCaret } from "@/monaco/revealScroll";
+import { bindScrollingMark } from "@/monaco/scrollingMark";
 import { bindStickyWidgets } from "@/monaco/stickyWidgets";
 import { hasFocusedSuggestion, triggerSuggest } from "@/monaco/suggest";
 import { ensureMonacoTheme, monacoThemeName } from "@/monaco/theme";
@@ -483,7 +484,6 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         instance.onDidLayoutChange(applyHeight);
         setScrollTarget(monacoScrollTarget(instance));
 
-        // Bindings
         if (!singleLine) {
           bindDragScrolling(instance);
           bindRevealScrolling(instance);
@@ -493,6 +493,8 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         instance.onDidScrollChange((event) =>
           callbacks.current.onScrollChange?.(event.scrollTop),
         );
+
+        bindScrollingMark(instance);
       }
 
       instance.onKeyDown((event) => {

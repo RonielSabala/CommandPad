@@ -62,18 +62,23 @@
   right: 0;
   will-change: transform;
   background: var(--minimap-slider);
-  opacity: 0;
-  transition: opacity var(--transition-fast);
+  opacity: max(var(--slider-hover), var(--slider-scroll));
+  transition: var(--minimap-slider-transition);
+}
+
+.minimap[data-scrolling] .minimap-viewport {
+  --slider-scroll: 0.1;
+  transition-duration: var(--transition-fast);
 }
 
 .minimap:hover .minimap-viewport {
-  opacity: 0.1;
+  --slider-hover: 0.1;
 }
 
 .minimap:hover .minimap-viewport:hover {
-  opacity: 0.15;
+  --slider-hover: 0.15;
 }
 
 .minimap:hover .minimap-viewport:active {
-  opacity: 0.22;
+  --slider-hover: 0.22;
 }

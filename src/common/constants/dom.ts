@@ -61,6 +61,7 @@ export const DataAttr = {
   NOTE_OFFSET: "data-note-offset",
   NOTE_ALIGN: "data-note-align",
   DRAG_IMAGE: "data-drag-image",
+  SCROLLING: "data-scrolling",
 
   // Panels and views
   RUNBOOK_VIEW: "data-runbook-view",

@@ -216,6 +216,10 @@
 
   --transition-fast: 0.15s;
   --transition-base: 0.2s;
+  --minimap-slider-fade: 0.5s;
+  --minimap-slider-transition:
+    --slider-hover var(--transition-fast),
+    --slider-scroll var(--minimap-slider-fade);
 
   --code-line-height-base: calc(
     var(--text-base) * var(--code-line-height-ratio)
@@ -316,4 +320,17 @@
   /* Misc & utilities */
   --shadow-color-float: rgba(22, 26, 34, 0.12);
   --scroll-shadow-color: rgba(22, 26, 34, 0.3);
+}
+
+/* How strongly pointing and scrolling each show a minimap's slider. */
+@property --slider-hover {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --slider-scroll {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
