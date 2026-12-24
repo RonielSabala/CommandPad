@@ -32,6 +32,7 @@ import {
 import { bindDragScrolling } from "@/monaco/dragScroll";
 import { getFindController, isFindRevealed } from "@/monaco/findWidget";
 import { bindHintScrolling } from "@/monaco/followScroll";
+import { bindHintChord } from "@/monaco/hintChord";
 import { getCodeMetrics, lineNumberChars } from "@/monaco/metrics";
 import { modelPath } from "@/monaco/modelPath";
 import { boundedEditorOptions, flowingEditorOptions } from "@/monaco/options";
@@ -507,6 +508,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
       });
 
       bindContextMenuChord(instance);
+      bindHintChord(instance);
 
       instance.onMouseDown((event) => {
         openingContextMenuRef.current = event.event.rightButton;

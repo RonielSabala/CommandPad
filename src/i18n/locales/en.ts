@@ -1667,7 +1667,7 @@ If something goes wrong, undo it in this order:
       chaining:
         "A reference can carry several operations, one `|` each, and they run left to right. An operation only runs on a value that fully resolved: if the value still holds an unfilled blank or a reference that did not resolve, no operation runs: the reference shows the value as far as it resolved, followed by its operations as written, and is marked in red. When one operation fails after others applied, the reference shows what those produced and stays red from the one that failed. Hover over a result to see the variable it came from followed by the operations that produced it, as you wrote them. That is the whole idea; the sections that follow take the operations one by one.",
       signatures:
-        "The suggestions show the kind of value every operation takes and the kind it gives back, such as `text -> number`, and the selected one adds its arguments. A `?` marks an argument you can leave out, and `…` means you can add more of the same. `Ctrl+Shift+Space` brings the hint back if you closed it.",
+        "The suggestions show the kind of value every operation takes and the kind it gives back, such as `text -> number`, and the selected one adds its arguments. A `?` marks an argument you can leave out, and `…` means you can add more of the same. `Ctrl+Space` brings the hint back if you closed it.",
     },
     variableSlicing: {
       intro:

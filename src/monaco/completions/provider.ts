@@ -103,6 +103,22 @@ function provideCompletionItems(
   };
 }
 
+/** Whether `position` is in a call's arguments, with no name to complete. */
+export function isWritingArgument(
+  model: editor.ITextModel,
+  position: Position,
+): boolean {
+  if (!modelCompletions.has(model.uri.toString())) {
+    return false;
+  }
+
+  const { text, index, lineStart } = textAround(model, position);
+  return (
+    !readCompletionContext(text, index, lineStart) &&
+    openCallAt(text, index) !== null
+  );
+}
+
 /** The call being written at the caret, on the argument it has reached. */
 function provideSignatureHelp(
   model: editor.ITextModel,

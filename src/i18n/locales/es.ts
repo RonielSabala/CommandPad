@@ -1701,7 +1701,7 @@ Si algo sale mal, deshazlo en este orden:
       chaining:
         "Una referencia puede llevar varias operaciones, con un `|` cada una, y se aplican de izquierda a derecha. Una operación solo se aplica a un valor que se resolvió por completo: si el valor todavía tiene un hueco sin rellenar o una referencia que no se resolvió, no se aplica ninguna operación: la referencia muestra el valor hasta donde se resolvió, seguido de sus operaciones tal como las escribiste, y se marca en rojo. Cuando una operación falla después de que otras se aplicaron, la referencia muestra lo que estas produjeron y sigue en rojo desde la que falló. Pasa el cursor sobre un resultado para ver la variable de la que salió seguida de las operaciones que lo produjeron, tal como las escribiste. Esa es toda la idea; las secciones que siguen ven las operaciones una por una.",
       signatures:
-        "Las sugerencias muestran qué tipo de valor toma cada operación y qué tipo devuelve, por ejemplo `texto -> número`, y la seleccionada añade sus argumentos. Un `?` marca un argumento que puedes omitir, y `…` indica que puedes añadir más del mismo tipo. `Ctrl+Shift+Space` recupera la ayuda si la cerraste.",
+        "Las sugerencias muestran qué tipo de valor toma cada operación y qué tipo devuelve, por ejemplo `texto -> número`, y la seleccionada añade sus argumentos. Un `?` marca un argumento que puedes omitir, y `…` indica que puedes añadir más del mismo tipo. `Ctrl+Space` recupera la ayuda si la cerraste.",
     },
     variableSlicing: {
       intro:

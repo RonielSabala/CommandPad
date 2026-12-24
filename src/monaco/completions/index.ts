@@ -1,6 +1,6 @@
 export { modelChoices, registerChoiceCompletions } from "./choices";
 export type { ChoiceSource, EditorChoice } from "./choices";
-export { registerVariableCompletions } from "./provider";
+export { isWritingArgument, registerVariableCompletions } from "./provider";
 export {
   completionModelKey,
   modelCompletions,
