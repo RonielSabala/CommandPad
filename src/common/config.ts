@@ -331,6 +331,7 @@ export const DEFAULT_CONFIRM_LABEL = "Confirm";
 export const SelectConfig = {
   MAX_VISIBLE_OPTIONS: 6,
   MAX_OPTION_CHARS: 40,
+  VIEWPORT_MARGIN: 8,
 } as const;
 
 export const TooltipConfig = {

@@ -66,6 +66,8 @@ interface SelectProps<T extends string> {
   footer?: ReactNode;
 }
 
+const PORTAL_MAX_WIDTH = `calc(100vw - ${toPx(2 * SelectConfig.VIEWPORT_MARGIN)})`;
+
 export function Select<T extends string>({
   value,
   options,
@@ -245,6 +247,14 @@ export function Select<T extends string>({
     setOpensAbove(opensAbove);
 
     if (portal) {
+      const width = Math.max(
+        menu.offsetWidth,
+        matchTriggerWidth ? rect.width : 0,
+      );
+
+      // Shift a menu that would run past the far edge of the window
+      const maxInset = window.innerWidth - SelectConfig.VIEWPORT_MARGIN - width;
+
       setMenuStyle({
         ...(opensAbove
           ? { bottom: window.innerHeight - rect.top }
@@ -253,11 +263,11 @@ export function Select<T extends string>({
           ? `max(var(--select-menu-min-width), ${toPx(rect.width)})`
           : undefined,
         ...(align === SelectAlign.END
-          ? { right: window.innerWidth - rect.right }
-          : { left: rect.left }),
+          ? { right: Math.min(window.innerWidth - rect.right, maxInset) }
+          : { left: Math.min(rect.left, maxInset) }),
       });
     }
-  }, [open, portal, align, matchTriggerWidth]);
+  }, [open, portal, align, matchTriggerWidth, options]);
 
   const select = (next: T) => {
     onChange(next);
@@ -271,9 +281,9 @@ export function Select<T extends string>({
         CssClass.SELECT_MENU,
         opensAbove && CssClass.SELECT_MENU_ABOVE,
         portal ? CssClass.SELECT_MENU_PORTAL : `align-${align}`,
-        matchTriggerWidth && "match-trigger-width",
+        !portal && matchTriggerWidth && "match-trigger-width",
       )}
-      style={portal ? menuStyle : undefined}
+      style={portal ? { maxWidth: PORTAL_MAX_WIDTH, ...menuStyle } : undefined}
     >
       {searchable && (
         <div
