@@ -108,7 +108,6 @@ export const AriaCurrent = {
 // Selectors
 
 export const MonacoSelector = {
-  VISIBLE_HINT: compoundSelector("parameter-hints-widget", "visible"),
   SIGNATURE: `.parameter-hints-widget .code,
     .suggest-widget .monaco-list-row:has(.codicon-symbol-function)
       :is(.signature-label, .details-label)`,

@@ -31,11 +31,11 @@ import {
 } from "@/monaco/contextMenu";
 import { bindDragScrolling } from "@/monaco/dragScroll";
 import { getFindController, isFindRevealed } from "@/monaco/findWidget";
-import { bindHintScrolling } from "@/monaco/followScroll";
 import { bindHintChord } from "@/monaco/hintChord";
 import { getCodeMetrics, lineNumberChars } from "@/monaco/metrics";
 import { modelPath } from "@/monaco/modelPath";
 import { boundedEditorOptions, flowingEditorOptions } from "@/monaco/options";
+import { bindPopupPlacement } from "@/monaco/popupPlacement";
 import { bindRevealScrolling, revealCaret } from "@/monaco/revealScroll";
 import { bindStickyWidgets } from "@/monaco/stickyWidgets";
 import { hasFocusedSuggestion, triggerSuggest } from "@/monaco/suggest";
@@ -474,7 +474,6 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         if (!singleLine) {
           bindDragScrolling(instance);
           bindRevealScrolling(instance);
-          bindHintScrolling(instance);
           bindStickyWidgets(instance);
         }
       } else {
@@ -509,6 +508,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
 
       bindContextMenuChord(instance);
       bindHintChord(instance);
+      bindPopupPlacement(instance);
 
       instance.onMouseDown((event) => {
         openingContextMenuRef.current = event.event.rightButton;

@@ -259,11 +259,13 @@ export const XmlValidation = {
 // Completions and choices
 
 export const MonacoSuggest = {
+  HIDDEN_STATE: 0,
   CONTROLLER_ID: "editor.contrib.suggestController",
   TRIGGER_ACTION_ID: "editor.action.triggerSuggest",
 } as const;
 
 export const MonacoParameterHints = {
+  CONTROLLER_ID: "editor.controller.parameterHints",
   TRIGGER_ACTION_ID: "editor.action.triggerParameterHints",
 } as const;
 
