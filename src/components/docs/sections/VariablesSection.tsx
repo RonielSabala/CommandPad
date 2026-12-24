@@ -313,6 +313,7 @@ export function VariableOperationsDocs() {
         <DemoVariableRows />
         <BlocksList />
       </DemoWorkspace>
+      <Prose text={t.docs.variableOperations.signatures} />
       <Prose text={t.docs.variableOperations.chaining} />
     </>
   );

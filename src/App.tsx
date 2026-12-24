@@ -5,6 +5,7 @@ import { useDocumentLanguage, useThemeClass } from "@/hooks/useBodyClasses";
 import { useRoutePrefetch, type RouteLoader } from "@/hooks/useRoutePrefetch";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useMonacoBootstrap } from "@/monaco/useMonacoBootstrap";
+import { useMonacoMessages } from "@/monaco/useMonacoMessages";
 import { useMonacoTabSize } from "@/monaco/useMonacoTabSize";
 import { useMonacoTheme } from "@/monaco/useMonacoTheme";
 import { useStore, useStoreActions } from "@/store/store";
@@ -50,6 +51,7 @@ export default function App() {
   useMonacoBootstrap();
   useMonacoTheme();
   useMonacoTabSize();
+  useMonacoMessages();
 
   useEffect(() => {
     void bootstrap();

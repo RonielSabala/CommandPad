@@ -306,6 +306,13 @@ export const ReferenceConfig = {
   CHAIN_SEPARATOR: "",
 } as const;
 
+/** How an operation's signature is written out. */
+export const SignatureText = {
+  OPTIONAL: "?",
+  TYPE: ": ",
+  RETURNS: "->",
+} as const;
+
 export const BlankFillConfig = {
   /** Joins a key to a candidate's number. */
   ALIAS_MARK: "",

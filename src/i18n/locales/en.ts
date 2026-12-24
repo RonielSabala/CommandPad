@@ -9,6 +9,8 @@ import {
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
+  OperationArgument,
+  OperationValue,
   PaletteCommand,
   PanelId,
   PanelSide,
@@ -201,6 +203,32 @@ export const en: Messages = {
     truncated: (limit) =>
       `Showing the first ${limit} results. Narrow the search to see the rest.`,
     matchCount: (count) => (count === 1 ? "1 match" : `${count} matches`),
+  },
+  operations: {
+    values: {
+      [OperationValue.TEXT]: "text",
+      [OperationValue.NUMBER]: "number",
+      [OperationValue.BOOLEAN]: "boolean",
+    },
+    arguments: {
+      [OperationArgument.START]: "start",
+      [OperationArgument.STOP]: "stop",
+      [OperationArgument.STEP]: "step",
+      [OperationArgument.TIMES]: "times",
+      [OperationArgument.WIDTH]: "width",
+      [OperationArgument.POSITION]: "position",
+      [OperationArgument.OLD]: "old",
+      [OperationArgument.NEW]: "new",
+      [OperationArgument.FORMAT]: "format",
+      [OperationArgument.EXPRESSION]: "expression",
+      [OperationArgument.DECIMALS]: "decimals",
+      [OperationArgument.CONDITION]: "condition",
+      [OperationArgument.THEN]: "then",
+      [OperationArgument.ELSE]: "else",
+    },
+    accepts: (value) => `Accepts: ${value}`,
+    acceptsNothing: "Accepts: no value",
+    returns: (value) => `Returns: ${value}`,
   },
   variables: {
     title: "VARIABLES",
@@ -1638,6 +1666,8 @@ If something goes wrong, undo it in this order:
         "Below, a project's name becomes a folder name. Don't worry about what each operation does yet, only about the shape:",
       chaining:
         "A reference can carry several operations, one `|` each, and they run left to right. An operation only runs on a value that fully resolved: if the value still holds an unfilled blank or a reference that did not resolve, no operation runs: the reference shows the value as far as it resolved, followed by its operations as written, and is marked in red. When one operation fails after others applied, the reference shows what those produced and stays red from the one that failed. Hover over a result to see the variable it came from followed by the operations that produced it, as you wrote them. That is the whole idea; the sections that follow take the operations one by one.",
+      signatures:
+        "The suggestions show the kind of value every operation takes and the kind it gives back, such as `text -> number`, and the selected one adds its arguments. A `?` marks an argument you can leave out, and `…` means you can add more of the same. `Ctrl+Shift+Space` brings the hint back if you closed it.",
     },
     variableSlicing: {
       intro:

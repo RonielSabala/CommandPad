@@ -16,10 +16,15 @@ export {
   applyOperations,
   getCaseOperationKeywords,
   getOperationKeywords,
+  openCallAt,
   operationCall,
+  operationSignature,
   readNegation
 } from "./operations";
-export type { OperationKeyword } from "./operations/types";
+export type {
+  OperationParameter,
+  OperationSignature
+} from "./operations/types";
 export {
   applyOverrides,
   getOverriddenVariableMap,

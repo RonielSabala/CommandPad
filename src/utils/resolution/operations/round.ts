@@ -1,3 +1,4 @@
+import { OperationArgument, OperationValue } from "@/common/enums";
 import { RoundSyntax } from "@/common/variableSyntax";
 import {
   formatArithmetic,
@@ -36,6 +37,17 @@ function roundingBuilder(round: (value: number) => number): CallBuilder {
 
 export const ROUND_OPERATION: OperationDefinition = defineCallOperation({
   arity: RoundSyntax.ARITY,
+  signature: {
+    accepts: OperationValue.NUMBER,
+    parameters: [
+      {
+        type: OperationValue.NUMBER,
+        name: OperationArgument.DECIMALS,
+        optional: true,
+      },
+    ],
+    returns: OperationValue.NUMBER,
+  },
   builders: {
     [RoundSyntax.ROUND]: roundingBuilder(roundHalfAway),
     [RoundSyntax.FLOOR]: roundingBuilder(Math.floor),

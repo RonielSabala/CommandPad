@@ -31,6 +31,7 @@ import {
 } from "@/monaco/contextMenu";
 import { bindDragScrolling } from "@/monaco/dragScroll";
 import { getFindController, isFindRevealed } from "@/monaco/findWidget";
+import { bindHintScrolling } from "@/monaco/followScroll";
 import { getCodeMetrics, lineNumberChars } from "@/monaco/metrics";
 import { modelPath } from "@/monaco/modelPath";
 import { boundedEditorOptions, flowingEditorOptions } from "@/monaco/options";
@@ -472,6 +473,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         if (!singleLine) {
           bindDragScrolling(instance);
           bindRevealScrolling(instance);
+          bindHintScrolling(instance);
           bindStickyWidgets(instance);
         }
       } else {

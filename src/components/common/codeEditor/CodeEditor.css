@@ -185,6 +185,48 @@
   display: none;
 }
 
+/* An operation's signature. */
+
+.monaco-editor.monaco-overflow-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row:has(.codicon-symbol-function)
+  > .contents
+  > .main
+  :is(.signature-label, .details-label) {
+  opacity: 1;
+  font-feature-settings: normal;
+}
+
+.monaco-overflow-widgets .parameter-hints-widget > .phwrapper {
+  max-width: none;
+}
+
+.monaco-overflow-widgets .parameter-hints-widget .parameter.active {
+  border-radius: var(--radius-sm);
+  background: var(--accent-dim);
+}
+
+::highlight(signature-operation) {
+  color: var(--constant-text);
+}
+
+::highlight(signature-parameter) {
+  color: var(--color-text-primary);
+}
+
+::highlight(signature-optional) {
+  color: var(--code-color);
+}
+
+::highlight(signature-type) {
+  color: var(--accent-text);
+}
+
+::highlight(signature-punctuation) {
+  color: var(--color-text-muted);
+}
+
 /* Unused variable */
 
 .monaco-editor.monaco-overflow-widgets

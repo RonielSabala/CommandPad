@@ -263,6 +263,10 @@ export const MonacoSuggest = {
   TRIGGER_ACTION_ID: "editor.action.triggerSuggest",
 } as const;
 
+export const MonacoParameterHints = {
+  TRIGGER_ACTION_ID: "editor.action.triggerParameterHints",
+} as const;
+
 export const VariableCompletionConfig = {
   /** The snippet parks the caret inside a call's parentheses. */
   SNIPPET_CARET: "$0",
@@ -306,7 +310,6 @@ export const MonacoDroppedContribution = {
   GOTO_DEFINITION: "editor.contrib.gotodefinitionatposition",
   INLAY_HINTS: "editor.contrib.InlayHints",
   LINKED_EDITING: "editor.contrib.linkedEditing",
-  PARAMETER_HINTS: "editor.controller.parameterHints",
   SEMANTIC_TOKENS: "editor.contrib.viewportSemanticTokens",
 } as const;
 

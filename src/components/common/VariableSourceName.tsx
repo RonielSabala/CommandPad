@@ -1,6 +1,8 @@
 import { SourceClass } from "@/common/constants/css";
 import { ReferenceSurface } from "@/common/enums";
 import { CallSyntax, VariableSyntax } from "@/common/variableSyntax";
+import { useTranslation } from "@/i18n";
+import { describeOperation } from "@/utils/operationSignature";
 import {
   chainOperations,
   operationCall,
@@ -97,13 +99,14 @@ function ReferenceName({ body }: { body: string }) {
 
 /** One operation, its keyword told apart from its arguments. */
 function OperationName({ text }: { text: string }) {
+  const t = useTranslation();
   const call = operationCall(text);
   if (!call) {
     return <span className={SourceClass.OPERATION}>{text}</span>;
   }
 
   return (
-    <>
+    <span title={describeOperation(call.keyword, t)}>
       {call.negation && (
         <span className="variable-source-negation">{call.negation}</span>
       )}
@@ -126,7 +129,7 @@ function OperationName({ text }: { text: string }) {
           <SourceSeparator text={CallSyntax.ARGUMENT_CLOSE} />
         </>
       )}
-    </>
+    </span>
   );
 }
 

@@ -1,3 +1,4 @@
+import { OperationValue } from "@/common/enums";
 import { StripSyntax } from "@/common/variableSyntax";
 import { stripBoth, stripEnd, stripStart } from "@/utils/string";
 
@@ -14,6 +15,11 @@ function stripEndBuilder(
 
 export const STRIP_OPERATION: OperationDefinition = defineCallOperation({
   arity: StripSyntax.ARITY,
+  signature: {
+    accepts: OperationValue.TEXT,
+    parameters: [{ type: OperationValue.TEXT, optional: true }],
+    returns: OperationValue.TEXT,
+  },
   builders: {
     [StripSyntax.BOTH]: stripEndBuilder((text) => text.trim(), stripBoth),
     [StripSyntax.LEFT]: stripEndBuilder((text) => text.trimStart(), stripStart),

@@ -1,3 +1,4 @@
+import { OperationArgument, OperationValue } from "@/common/enums";
 import { InsertSyntax } from "@/common/variableSyntax";
 import { insertText } from "@/utils/string";
 
@@ -7,6 +8,14 @@ import type { OperationDefinition } from "./types";
 
 export const INSERT_OPERATION: OperationDefinition = defineCallOperation({
   arity: InsertSyntax.ARITY,
+  signature: {
+    accepts: OperationValue.TEXT,
+    parameters: [
+      { type: OperationValue.TEXT },
+      { type: OperationValue.NUMBER, name: OperationArgument.POSITION },
+    ],
+    returns: OperationValue.TEXT,
+  },
   builders: {
     [InsertSyntax.KEYWORD]: ([insertion = "", rawIndex = ""]) => {
       if (!insertion) {

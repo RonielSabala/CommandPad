@@ -1,3 +1,4 @@
+import { OperationArgument, OperationValue } from "@/common/enums";
 import { FillSyntax } from "@/common/variableSyntax";
 import { fillBoth, fillEnd, fillStart } from "@/utils/string";
 
@@ -26,6 +27,14 @@ function fillEndBuilder(
 
 export const FILL_OPERATION: OperationDefinition = defineCallOperation({
   arity: FillSyntax.ARITY,
+  signature: {
+    accepts: OperationValue.TEXT,
+    parameters: [
+      { type: OperationValue.TEXT },
+      { type: OperationValue.NUMBER, name: OperationArgument.TIMES },
+    ],
+    returns: OperationValue.TEXT,
+  },
   builders: {
     [FillSyntax.BOTH]: fillEndBuilder(fillBoth),
     [FillSyntax.LEFT]: fillEndBuilder(fillStart),

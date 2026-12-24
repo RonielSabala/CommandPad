@@ -1,0 +1,182 @@
+import {
+  ELLIPSIS,
+  LINE_BREAK,
+  MIDDLE_DOT,
+  SignatureText,
+} from "@/common/config";
+import { SignatureToken, type OperationValue } from "@/common/enums";
+import { CallSyntax } from "@/common/variableSyntax";
+import type { Messages } from "@/i18n/types";
+
+import {
+  operationSignature,
+  type OperationParameter,
+  type OperationSignature,
+} from "./resolution";
+
+export interface SignaturePart {
+  text: string;
+  token: SignatureToken;
+  /** The index of the parameter it belongs to. */
+  parameter?: number;
+}
+
+function part(token: SignatureToken, text: string): SignaturePart {
+  return { text, token };
+}
+
+function punctuation(text: string): SignaturePart {
+  return part(SignatureToken.PUNCTUATION, text);
+}
+
+const SEPARATOR = punctuation(`${CallSyntax.ARGUMENT_SEPARATOR} `);
+const TYPE_MARK = punctuation(SignatureText.TYPE);
+const OPTIONAL_MARK = part(SignatureToken.OPTIONAL, SignatureText.OPTIONAL);
+const OPTIONAL_TYPE_MARK = part(
+  SignatureToken.OPTIONAL,
+  SignatureText.OPTIONAL + SignatureText.TYPE,
+);
+
+function valueType(type: OperationValue, t: Messages): SignaturePart {
+  return part(SignatureToken.TYPE, t.operations.values[type]);
+}
+
+export function signatureText(parts: readonly SignaturePart[]): string {
+  return parts.map(({ text }) => text).join("");
+}
+
+/** A parameter's name and its type. */
+function parameterParts(
+  { name, type, optional }: OperationParameter,
+  t: Messages,
+  typed: boolean,
+): SignaturePart[] {
+  const value = valueType(type, t);
+  const label = name
+    ? part(SignatureToken.PARAMETER, t.operations.arguments[name])
+    : value;
+
+  if (!typed || !name) {
+    return optional ? [label, OPTIONAL_MARK] : [label];
+  }
+
+  return [label, optional ? OPTIONAL_TYPE_MARK : TYPE_MARK, value];
+}
+
+function argumentList(
+  { parameters }: OperationSignature,
+  t: Messages,
+  typed: boolean,
+): SignaturePart[] {
+  if (parameters.length === 0) {
+    return [];
+  }
+
+  const written = parameters.flatMap((parameter, index) => [
+    ...(index > 0 ? [SEPARATOR] : []),
+    ...parameterParts(parameter, t, typed).map((piece) => ({
+      ...piece,
+      parameter: index,
+    })),
+    ...(parameter.repeats ? [SEPARATOR, punctuation(ELLIPSIS)] : []),
+  ]);
+
+  return [
+    punctuation(CallSyntax.ARGUMENT_OPEN),
+    ...written,
+    punctuation(CallSyntax.ARGUMENT_CLOSE),
+  ];
+}
+
+/** The names of an operation's arguments. */
+export function signatureArguments(
+  signature: OperationSignature,
+  t: Messages,
+): SignaturePart[] {
+  return argumentList(signature, t, false);
+}
+
+/** The call with its arguments typed. */
+export function signatureCall(
+  keyword: string,
+  signature: OperationSignature,
+  t: Messages,
+): SignaturePart[] {
+  return [
+    part(SignatureToken.OPERATION, keyword),
+    ...argumentList(signature, t, true),
+  ];
+}
+
+/** Where each parameter sits in the text of `parts`. */
+export function parameterRanges(
+  parts: readonly SignaturePart[],
+): [start: number, end: number][] {
+  const ranges: [start: number, end: number][] = [];
+  let end = 0;
+
+  for (const { text, parameter } of parts) {
+    const start = end;
+    end += text.length;
+
+    if (parameter !== undefined) {
+      ranges[parameter] = [ranges[parameter]?.[0] ?? start, end];
+    }
+  }
+
+  return ranges;
+}
+
+/** The value it takes and the one it gives back. */
+export function signatureFlow(
+  { accepts, returns }: OperationSignature,
+  t: Messages,
+): SignaturePart[] {
+  const flow = [
+    punctuation(`${SignatureText.RETURNS} `),
+    valueType(returns, t),
+  ];
+
+  return accepts ? [valueType(accepts, t), punctuation(" "), ...flow] : flow;
+}
+
+/** The call and its flow on one line. */
+export function signatureLine(
+  keyword: string,
+  signature: OperationSignature,
+  t: Messages,
+): SignaturePart[] {
+  return [
+    ...signatureCall(keyword, signature, t),
+    punctuation(signature.accepts ? ` ${MIDDLE_DOT} ` : " "),
+    ...signatureFlow(signature, t),
+  ];
+}
+
+/** `signatureFlow` in words, a line each. */
+function signatureDetails(
+  { accepts, returns }: OperationSignature,
+  t: Messages,
+): string {
+  const { values, acceptsNothing } = t.operations;
+
+  return [
+    accepts ? t.operations.accepts(values[accepts]) : acceptsNothing,
+    t.operations.returns(values[returns]),
+  ].join(LINE_BREAK);
+}
+
+/** Everything `keyword` accepts and returns. */
+export function describeOperation(
+  keyword: string,
+  t: Messages,
+): string | undefined {
+  const signature = operationSignature(keyword);
+
+  return (
+    signature &&
+    signatureText(signatureCall(keyword, signature, t)) +
+      LINE_BREAK +
+      signatureDetails(signature, t)
+  );
+}

@@ -365,6 +365,44 @@ export const ReferenceChunk = {
 export type ReferenceChunk =
   (typeof ReferenceChunk)[keyof typeof ReferenceChunk];
 
+/** What a value given to an operation holds. */
+export const OperationValue = {
+  TEXT: "text",
+  NUMBER: "number",
+  BOOLEAN: "boolean",
+} as const;
+export type OperationValue =
+  (typeof OperationValue)[keyof typeof OperationValue];
+
+export const SignatureToken = {
+  OPERATION: "signature-operation",
+  PARAMETER: "signature-parameter",
+  OPTIONAL: "signature-optional",
+  TYPE: "signature-type",
+  PUNCTUATION: "signature-punctuation",
+} as const;
+export type SignatureToken =
+  (typeof SignatureToken)[keyof typeof SignatureToken];
+
+export const OperationArgument = {
+  START: "start",
+  STOP: "stop",
+  STEP: "step",
+  TIMES: "times",
+  WIDTH: "width",
+  POSITION: "position",
+  OLD: "old",
+  NEW: "new",
+  FORMAT: "format",
+  EXPRESSION: "expression",
+  DECIMALS: "decimals",
+  CONDITION: "condition",
+  THEN: "then",
+  ELSE: "else",
+} as const;
+export type OperationArgument =
+  (typeof OperationArgument)[keyof typeof OperationArgument];
+
 export const CommandSegmentType = {
   LITERAL: "literal",
   RESOLVED: "resolved",

@@ -1,3 +1,4 @@
+import { OperationArgument, OperationValue } from "@/common/enums";
 import { SliceSyntax } from "@/common/variableSyntax";
 import { sliceString } from "@/utils/string";
 
@@ -36,6 +37,23 @@ function parseSlice(args: readonly string[]): SliceSpec | null {
 
 export const SLICE_OPERATION: OperationDefinition = defineCallOperation({
   arity: SliceSyntax.ARITY,
+  signature: {
+    accepts: OperationValue.TEXT,
+    parameters: [
+      { type: OperationValue.NUMBER, name: OperationArgument.START },
+      {
+        type: OperationValue.NUMBER,
+        name: OperationArgument.STOP,
+        optional: true,
+      },
+      {
+        type: OperationValue.NUMBER,
+        name: OperationArgument.STEP,
+        optional: true,
+      },
+    ],
+    returns: OperationValue.TEXT,
+  },
   builders: {
     [SliceSyntax.KEYWORD]: (args) => {
       const spec = parseSlice(args);

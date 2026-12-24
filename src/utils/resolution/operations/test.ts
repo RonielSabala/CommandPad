@@ -1,3 +1,4 @@
+import { OperationValue } from "@/common/enums";
 import { TestSyntax } from "@/common/variableSyntax";
 import {
   isAlnumText,
@@ -41,6 +42,11 @@ function asTransform(test: StringTest): OperationTransform {
 export const TEST_OPERATION: OperationDefinition = {
   keywords: bareKeywords(Object.keys(TESTS)),
   negatable: true,
+  signature: {
+    accepts: OperationValue.TEXT,
+    parameters: [],
+    returns: OperationValue.BOOLEAN,
+  },
   parse: (operation) => {
     const test = TESTS[operation.text.trim()];
     return test ? asTransform(test) : null;

@@ -7,6 +7,8 @@ import type {
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
+  OperationArgument,
+  OperationValue,
   PaletteCommand,
   PanelId,
   PanelSide,
@@ -185,6 +187,13 @@ export interface Messages {
     noResults: string;
     truncated: (limit: number) => string;
     matchCount: (count: number) => string;
+  };
+  operations: {
+    values: Record<OperationValue, string>;
+    arguments: Record<OperationArgument, string>;
+    accepts: (value: string) => string;
+    acceptsNothing: string;
+    returns: (value: string) => string;
   };
   variables: {
     title: string;
@@ -1009,6 +1018,7 @@ export interface Messages {
       intro: string;
       demoHint: string;
       chaining: string;
+      signatures: string;
     };
     variableSlicing: {
       intro: string;

@@ -3,12 +3,14 @@ import type { ResolvedSpan } from "@/common/types";
 import {
   CallGroup,
   CallOperationRegex,
+  CallSyntax,
   OperationKeywordRegex,
+  VariableSyntax,
 } from "@/common/variableSyntax";
 import { isString } from "@/utils/typeGuards";
 
 import { spansText } from "../spans";
-import { scanReferences } from "../token";
+import { openReferencesAt, scanReferences, splitReferenceBody } from "../token";
 import { negateTransform, readNegation } from "./boolean";
 import { CALC_OPERATION } from "./calc";
 import { splitArguments } from "./call";
@@ -24,7 +26,7 @@ import { INSERT_OPERATION } from "./insert";
 import { JUST_OPERATION } from "./just";
 import { KEY_OPERATION } from "./key";
 import { LEN_OPERATION } from "./len";
-import { LOGIC_OPERATION } from "./logic";
+import { LOGIC_OPERATION, NOT_OPERATION } from "./logic";
 import { MATCH_OPERATION } from "./match";
 import { REMOVE_OPERATION } from "./remove";
 import { REPLACE_OPERATION } from "./replace";
@@ -36,7 +38,7 @@ import type {
   OperationChunk,
   OperationContext,
   OperationDefinition,
-  OperationKeyword,
+  OperationSignature,
   OperationTransform,
 } from "./types";
 
@@ -60,6 +62,7 @@ const OPERATION_DEFINITIONS: readonly OperationDefinition[] = [
   TEST_OPERATION,
   MATCH_OPERATION,
   LOGIC_OPERATION,
+  NOT_OPERATION,
   COMPARE_OPERATION,
   IF_OPERATION,
 ];
@@ -67,8 +70,23 @@ const OPERATION_DEFINITIONS: readonly OperationDefinition[] = [
 export { readNegation } from "./boolean";
 export type { OperationChunk } from "./types";
 
-export function getOperationKeywords(): readonly OperationKeyword[] {
-  return OPERATION_DEFINITIONS.flatMap((definition) => definition.keywords);
+interface OperationEntry {
+  keyword: string;
+  arity: number;
+  definition: OperationDefinition;
+}
+
+const OPERATION_ENTRIES: readonly OperationEntry[] =
+  OPERATION_DEFINITIONS.flatMap((definition) =>
+    definition.keywords.map((keyword) => ({ ...keyword, definition })),
+  );
+
+const OPERATIONS_BY_KEYWORD = new Map(
+  OPERATION_ENTRIES.map((entry) => [entry.keyword, entry]),
+);
+
+export function getOperationKeywords(): readonly OperationEntry[] {
+  return OPERATION_ENTRIES;
 }
 
 export function getCaseOperationKeywords(): readonly string[] {
@@ -89,13 +107,12 @@ type AppliedOperations = ({ ok: true } | { ok: false; failedAt: number }) & {
   read: ChainRead[];
 };
 
-const OPERATIONS_BY_KEYWORD = new Map(
-  OPERATION_DEFINITIONS.flatMap((definition) =>
-    definition.keywords.map(
-      ({ keyword, arity }) => [keyword, { definition, arity }] as const,
-    ),
-  ),
-);
+/** What `keyword` accepts and returns. */
+export function operationSignature(
+  keyword: string,
+): OperationSignature | undefined {
+  return OPERATIONS_BY_KEYWORD.get(keyword)?.definition.signature;
+}
 
 function splitNegation(text: string): { negation?: string; rest: string } {
   const negation = readNegation(text);
@@ -130,6 +147,13 @@ interface OperationCall {
   args?: string[];
 }
 
+/** Tells the characters `raw` writes itself from those inside a reference. */
+function writtenIn(raw: string): (index: number) => boolean {
+  const references = scanReferences(raw, ReferenceSurface.COMMAND);
+  return (index) =>
+    !references.some(({ start, end }) => start <= index && index < end);
+}
+
 /** Splits `text` where the call would split its arguments. */
 export function operationCall(text: string): OperationCall | null {
   const { negation, rest } = splitNegation(text);
@@ -145,16 +169,78 @@ export function operationCall(text: string): OperationCall | null {
 
   const raw = groups[CallGroup.ARGUMENTS];
   if (raw !== undefined) {
-    const references = scanReferences(raw, ReferenceSurface.COMMAND);
-    const written = (index: number) =>
-      !references.some(({ start, end }) => start <= index && index < end);
-
     call.args = raw
-      ? splitArguments(raw, arity, written).map((arg) => arg.text)
+      ? splitArguments(raw, arity, writtenIn(raw)).map((arg) => arg.text)
       : [];
   }
 
   return call;
+}
+
+/** A call still being written. */
+interface OpenCall {
+  keyword: string;
+  argument: number;
+}
+
+/** Whether `raw`, all that follows a call's opening parenthesis, closes it. */
+function closesCall(raw: string, written: (index: number) => boolean): boolean {
+  let depth = 1;
+
+  for (let i = 0; i < raw.length && depth > 0; i += 1) {
+    if (raw[i] === CallSyntax.ARGUMENT_OPEN && written(i)) {
+      depth += 1;
+    } else if (raw[i] === CallSyntax.ARGUMENT_CLOSE && written(i)) {
+      depth -= 1;
+    }
+  }
+
+  return depth === 0;
+}
+
+/** The call whose parentheses `text` leaves open. */
+function openCall(text: string): OpenCall | null {
+  const { rest } = splitNegation(text);
+  const open = rest.indexOf(CallSyntax.ARGUMENT_OPEN);
+
+  if (open === -1) {
+    return null;
+  }
+
+  const keyword = rest.slice(0, open).trim();
+  const arity = OPERATIONS_BY_KEYWORD.get(keyword)?.arity;
+
+  if (!arity) {
+    return null;
+  }
+
+  const raw = rest.slice(open + CallSyntax.ARGUMENT_OPEN.length);
+  const written = writtenIn(raw);
+
+  return closesCall(raw, written)
+    ? null
+    : { keyword, argument: splitArguments(raw, arity, written).length - 1 };
+}
+
+/** The innermost call still open at `index`. */
+export function openCallAt(text: string, index: number): OpenCall | null {
+  for (const { raw } of openReferencesAt(
+    text,
+    index,
+    ReferenceSurface.COMMAND,
+  )) {
+    const last = splitReferenceBody(raw).at(-1);
+    const call =
+      last?.separator === VariableSyntax.OPERATION_SEPARATOR
+        ? openCall(last.text)
+        : null;
+
+    if (call) {
+      return call;
+    }
+  }
+
+  return null;
 }
 
 interface ParsedOperation {
@@ -178,7 +264,7 @@ function parseOperation(operation: OperationChunk): ParsedOperation | null {
   return (
     transform && {
       transform: negated ? negateTransform(transform) : transform,
-      ignoresInput: !!definition.ignoresInput,
+      ignoresInput: definition.signature.accepts === null,
     }
   );
 }

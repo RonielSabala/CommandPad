@@ -1,3 +1,4 @@
+import { OperationValue } from "@/common/enums";
 import { CaseSyntax } from "@/common/variableSyntax";
 import {
   capitalizeText,
@@ -29,5 +30,10 @@ const CASE_TRANSFORMS: Record<string, OperationTransform | undefined> = {
 
 export const CASE_OPERATION: OperationDefinition = {
   keywords: bareKeywords(Object.keys(CASE_TRANSFORMS)),
+  signature: {
+    accepts: OperationValue.TEXT,
+    parameters: [],
+    returns: OperationValue.TEXT,
+  },
   parse: (operation) => CASE_TRANSFORMS[operation.text.trim()] ?? null,
 };

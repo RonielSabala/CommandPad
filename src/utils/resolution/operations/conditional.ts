@@ -1,3 +1,4 @@
+import { OperationArgument, OperationValue } from "@/common/enums";
 import { IfSyntax } from "@/common/variableSyntax";
 
 import { trimSpans } from "../spans";
@@ -12,7 +13,19 @@ const OTHERWISE_INDEX = 2;
 export const IF_OPERATION: OperationDefinition = defineCallOperation({
   arity: IfSyntax.ARITY,
   verbatimFrom: THEN_INDEX,
-  ignoresInput: true,
+  signature: {
+    accepts: null,
+    parameters: [
+      { type: OperationValue.BOOLEAN, name: OperationArgument.CONDITION },
+      { type: OperationValue.TEXT, name: OperationArgument.THEN },
+      {
+        type: OperationValue.TEXT,
+        name: OperationArgument.ELSE,
+        optional: true,
+      },
+    ],
+    returns: OperationValue.TEXT,
+  },
   builders: {
     [IfSyntax.KEYWORD]: (args, argumentSpans) => {
       const [condition = "", then = "", otherwise = ""] = args;

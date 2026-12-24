@@ -9,6 +9,8 @@ import {
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
+  OperationArgument,
+  OperationValue,
   PaletteCommand,
   PanelId,
   PanelSide,
@@ -203,6 +205,32 @@ export const es: Messages = {
       `Se muestran los primeros ${limit} resultados. Acota la búsqueda para ver el resto.`,
     matchCount: (count) =>
       count === 1 ? "1 coincidencia" : `${count} coincidencias`,
+  },
+  operations: {
+    values: {
+      [OperationValue.TEXT]: "texto",
+      [OperationValue.NUMBER]: "número",
+      [OperationValue.BOOLEAN]: "booleano",
+    },
+    arguments: {
+      [OperationArgument.START]: "inicio",
+      [OperationArgument.STOP]: "fin",
+      [OperationArgument.STEP]: "paso",
+      [OperationArgument.TIMES]: "veces",
+      [OperationArgument.WIDTH]: "ancho",
+      [OperationArgument.POSITION]: "posición",
+      [OperationArgument.OLD]: "viejo",
+      [OperationArgument.NEW]: "nuevo",
+      [OperationArgument.FORMAT]: "formato",
+      [OperationArgument.EXPRESSION]: "expresión",
+      [OperationArgument.DECIMALS]: "decimales",
+      [OperationArgument.CONDITION]: "condición",
+      [OperationArgument.THEN]: "entonces",
+      [OperationArgument.ELSE]: "si_no",
+    },
+    accepts: (value) => `Acepta: ${value}`,
+    acceptsNothing: "Acepta: ningún valor",
+    returns: (value) => `Devuelve: ${value}`,
   },
   variables: {
     title: "VARIABLES",
@@ -1672,6 +1700,8 @@ Si algo sale mal, deshazlo en este orden:
         "Abajo, el nombre de un proyecto se convierte en el nombre de una carpeta. No te preocupes todavía por lo que hace cada operación, fíjate solo en la forma:",
       chaining:
         "Una referencia puede llevar varias operaciones, con un `|` cada una, y se aplican de izquierda a derecha. Una operación solo se aplica a un valor que se resolvió por completo: si el valor todavía tiene un hueco sin rellenar o una referencia que no se resolvió, no se aplica ninguna operación: la referencia muestra el valor hasta donde se resolvió, seguido de sus operaciones tal como las escribiste, y se marca en rojo. Cuando una operación falla después de que otras se aplicaron, la referencia muestra lo que estas produjeron y sigue en rojo desde la que falló. Pasa el cursor sobre un resultado para ver la variable de la que salió seguida de las operaciones que lo produjeron, tal como las escribiste. Esa es toda la idea; las secciones que siguen ven las operaciones una por una.",
+      signatures:
+        "Las sugerencias muestran qué tipo de valor toma cada operación y qué tipo devuelve, por ejemplo `texto -> número`, y la seleccionada añade sus argumentos. Un `?` marca un argumento que puedes omitir, y `…` indica que puedes añadir más del mismo tipo. `Ctrl+Shift+Space` recupera la ayuda si la cerraste.",
     },
     variableSlicing: {
       intro:

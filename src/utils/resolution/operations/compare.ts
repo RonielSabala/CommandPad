@@ -1,3 +1,4 @@
+import { OperationValue } from "@/common/enums";
 import { CompareSyntax } from "@/common/variableSyntax";
 
 import { writeBoolean } from "./boolean";
@@ -24,7 +25,11 @@ const equalsIgnoreCase: Comparison = (left, right) =>
 export const COMPARE_OPERATION: OperationDefinition = defineCallOperation({
   arity: CompareSyntax.ARITY,
   negatable: true,
-  ignoresInput: true,
+  signature: {
+    accepts: null,
+    parameters: [{ type: OperationValue.TEXT }, { type: OperationValue.TEXT }],
+    returns: OperationValue.BOOLEAN,
+  },
   builders: {
     [CompareSyntax.EQUALS]: compareBuilder(equals),
     [CompareSyntax.NOT_EQUALS]: compareBuilder(

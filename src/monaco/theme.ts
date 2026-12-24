@@ -201,6 +201,7 @@ function buildTheme(theme: Theme): monaco.editor.IStandaloneThemeData {
       "editorWidget.border": c.border,
       "editorHoverWidget.background": c.surface,
       "editorHoverWidget.border": c.border,
+      "editorHoverWidget.highlightForeground": c.accentText,
       "editorSuggestWidget.background": c.surface,
       "editorSuggestWidget.border": c.border,
       "editorSuggestWidget.foreground": c.textPrimary,
