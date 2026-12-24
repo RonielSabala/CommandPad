@@ -1,9 +1,4 @@
-import {
-  ELLIPSIS,
-  LINE_BREAK,
-  MIDDLE_DOT,
-  SignatureText,
-} from "@/common/config";
+import { ELLIPSIS, LINE_BREAK, SignatureText } from "@/common/config";
 import { SignatureToken, type OperationValue } from "@/common/enums";
 import { CallSyntax } from "@/common/variableSyntax";
 import type { Messages } from "@/i18n/types";
@@ -127,20 +122,27 @@ export function parameterRanges(
   return ranges;
 }
 
-/** The value it takes and the one it gives back. */
-export function signatureFlow(
-  { accepts, returns }: OperationSignature,
+function returnedValue(
+  { returns }: OperationSignature,
   t: Messages,
 ): SignaturePart[] {
-  const flow = [
-    punctuation(`${SignatureText.RETURNS} `),
-    valueType(returns, t),
-  ];
-
-  return accepts ? [valueType(accepts, t), punctuation(" "), ...flow] : flow;
+  return [punctuation(`${SignatureText.RETURNS} `), valueType(returns, t)];
 }
 
-/** The call and its flow on one line. */
+/** The value it takes and the one it gives back. */
+export function signatureFlow(
+  signature: OperationSignature,
+  t: Messages,
+): SignaturePart[] {
+  const { accepts } = signature;
+  const returned = returnedValue(signature, t);
+
+  return accepts
+    ? [valueType(accepts, t), punctuation(" "), ...returned]
+    : returned;
+}
+
+/** The call and the value it gives back. */
 export function signatureLine(
   keyword: string,
   signature: OperationSignature,
@@ -148,8 +150,8 @@ export function signatureLine(
 ): SignaturePart[] {
   return [
     ...signatureCall(keyword, signature, t),
-    punctuation(signature.accepts ? ` ${MIDDLE_DOT} ` : " "),
-    ...signatureFlow(signature, t),
+    punctuation(" "),
+    ...returnedValue(signature, t),
   ];
 }
 

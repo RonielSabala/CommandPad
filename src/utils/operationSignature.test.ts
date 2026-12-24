@@ -64,9 +64,9 @@ describe("signatureFlow", () => {
 
 describe("signatureLine", () => {
   it.each([
-    ["round", "round(decimals?: number) \u00b7 number -> number"],
+    ["round", "round(decimals?: number) -> number"],
     ["date", "date(format?: text) -> text"],
-  ])("sets the flow of %s after its call", (keyword, line) => {
+  ])("ends the call of %s with what it returns", (keyword, line) => {
     const signature = operationSignature(keyword)!;
     expect(signatureText(signatureLine(keyword, signature, EN))).toBe(line);
   });
