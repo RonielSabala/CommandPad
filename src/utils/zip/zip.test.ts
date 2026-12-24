@@ -1,3 +1,4 @@
+import { ZipConfig } from "@/common/zipFormat";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -56,12 +57,13 @@ describe("readZip", () => {
   });
 
   it("notices corrupted data only in the entry that holds it", async () => {
-    const blob = createZip([textZipFile("a.json", "hello")]);
+    const path = "a.json";
+    const blob = createZip([textZipFile(path, "hello")]);
     const bytes = new Uint8Array(await blob.arrayBuffer());
-    bytes[bytes.indexOf("h".charCodeAt(0))] ^= 1;
+
+    bytes[ZipConfig.LOCAL_HEADER_SIZE + path.length] ^= 1;
 
     const [entry] = await readZip(new Blob([bytes]));
-
     await expect(entry.read()).rejects.toThrow();
   });
 });
