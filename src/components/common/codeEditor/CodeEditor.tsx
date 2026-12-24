@@ -424,8 +424,21 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
 
     const pinPrompt = (instance: editor.ICodeEditor) => {
       const prompt = instance.createDecorationsCollection();
-      const mark = () =>
-        prompt.set(promptRef.current ? [PROMPT_DECORATION] : []);
+      const mark = () => {
+        if (!promptRef.current) {
+          prompt.clear();
+          return;
+        }
+
+        // Setting it on every edit would nest a run of them until it overflows
+        const inPlace = prompt
+          .getRange(0)
+          ?.equalsRange(PROMPT_DECORATION.range);
+
+        if (!inPlace) {
+          prompt.set([PROMPT_DECORATION]);
+        }
+      };
 
       instance.onDidChangeModel(mark);
       instance.onDidChangeModelContent(mark);
