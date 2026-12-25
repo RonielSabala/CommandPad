@@ -23,7 +23,7 @@ import {
 } from "@/utils/operationSignature";
 import { classNames } from "@/utils/string";
 import { useLayoutEffect, type CSSProperties, type MouseEvent } from "react";
-import { ChevronDown, ChevronUp, XLg } from "react-bootstrap-icons";
+import { ChevronDown, ChevronUp, XLg, type Icon } from "react-bootstrap-icons";
 import { Link } from "react-router-dom";
 
 import "./OperationHint.css";
@@ -152,6 +152,36 @@ function Details({ keyword, details, argument, parameter }: DetailsProps) {
   );
 }
 
+interface HintButtonProps {
+  icon: Icon;
+  label: string;
+  expanded?: boolean;
+  onClick: () => void;
+}
+
+function HintButton({
+  icon: ButtonIcon,
+  label,
+  expanded,
+  onClick,
+}: HintButtonProps) {
+  return (
+    <button
+      type={ButtonType.BUTTON}
+      className={classNames(CssClass.BTN, CssClass.BTN_SOFT_ICON)}
+      aria-label={label}
+      aria-expanded={expanded}
+      tabIndex={-1}
+      onClick={onClick}
+      {...tooltip(label)}
+    >
+      <ButtonIcon
+        className={classNames(CssClass.ICON_SM, CssClass.ICON_SEMIBOLD)}
+      />
+    </button>
+  );
+}
+
 interface Props {
   hint: Hint;
 }
@@ -173,10 +203,6 @@ export function OperationHint({ hint }: Props) {
   }
 
   const parameter = activeParameter(details.signature, argument);
-  const toggleLabel = collapsed
-    ? operations.showDetails
-    : operations.hideDetails;
-  const ToggleIcon = collapsed ? ChevronDown : ChevronUp;
 
   return (
     <div className="operation-hint-card" onMouseDown={keepFocus}>
@@ -187,33 +213,15 @@ export function OperationHint({ hint }: Props) {
         />
 
         {!compact && (
-          <button
-            type={ButtonType.BUTTON}
-            className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
-            aria-label={toggleLabel}
-            aria-expanded={!collapsed}
-            tabIndex={-1}
+          <HintButton
+            icon={collapsed ? ChevronDown : ChevronUp}
+            label={collapsed ? operations.showDetails : operations.hideDetails}
+            expanded={!collapsed}
             onClick={toggleOperationHint}
-            {...tooltip(toggleLabel)}
-          >
-            <ToggleIcon
-              className={classNames(CssClass.ICON_SM, CssClass.ICON_SEMIBOLD)}
-            />
-          </button>
+          />
         )}
 
-        <button
-          type={ButtonType.BUTTON}
-          className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
-          aria-label={t.common.close}
-          tabIndex={-1}
-          onClick={close}
-          {...tooltip(t.common.close)}
-        >
-          <XLg
-            className={classNames(CssClass.ICON_SM, CssClass.ICON_SEMIBOLD)}
-          />
-        </button>
+        <HintButton icon={XLg} label={t.common.close} onClick={close} />
       </div>
 
       {!compact && !collapsed && (

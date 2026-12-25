@@ -160,3 +160,7 @@
   padding-block: var(--space-4);
   border-bottom: var(--border-standard);
 }
+
+.operation-hint-header > .btn {
+  border-radius: var(--radius-sm);
+}
