@@ -1,16 +1,29 @@
 /* Hint signature */
 
 .operation-hint-signature {
+  --signature-overflow: calc(
+    (var(--signature-length) * 1ch - 100% - 1px) * 9999
+  );
+
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
   margin-right: var(--space-4);
   padding-block: var(--space-1);
+  white-space: pre;
 }
 
-.operation-hint-signature > .is-whole {
-  white-space: nowrap;
+.operation-hint-signature > div {
+  flex: 0 0 clamp(0px, var(--signature-overflow), 100%);
 }
 
-.operation-hint-signature > .is-active {
+.operation-hint-signature > div:not(:first-child, :last-child) {
+  position: relative;
+  left: clamp(0px, var(--signature-overflow), 2ch);
+  flex-basis: clamp(0px, var(--signature-overflow), 100% - 2ch);
+}
+
+.operation-hint-signature .is-active {
   font-weight: 700;
 }
 
@@ -35,7 +48,7 @@
 
 /* Active argument */
 
-.operation-hint-signature > .is-active,
+.operation-hint-signature .is-active,
 .operation-hint-example .active-argument {
   background: var(--accent-dim);
 }

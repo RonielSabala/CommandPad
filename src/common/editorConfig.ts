@@ -275,6 +275,7 @@ export const OperationHintConfig = {
   MIN_HEIGHT: 160,
   MAX_WIDTH_PROPERTY: "--operation-hint-max-width",
   MAX_HEIGHT_PROPERTY: "--operation-hint-max-height",
+  LENGTH_PROPERTY: "--signature-length",
 } as const;
 
 export const VariableCompletionConfig = {

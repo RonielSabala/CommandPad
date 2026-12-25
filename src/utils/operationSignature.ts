@@ -58,29 +58,40 @@ function parameterParts(
   return [label, optional ? OPTIONAL_TYPE_MARK : TYPE_MARK, value];
 }
 
-function argumentList(
+/** The arguments in their parentheses, over the lines of a split call. */
+function argumentLines(
   { parameters }: OperationSignature,
   t: Messages,
   typed: boolean,
-): SignaturePart[] {
+): SignaturePart[][] {
   if (parameters.length === 0) {
     return [];
   }
 
-  const written = parameters.flatMap((parameter, index) => [
-    ...(index > 0 ? [SEPARATOR] : []),
+  const written = parameters.map((parameter, index) => [
     ...parameterParts(parameter, t, typed).map((piece) => ({
       ...piece,
       parameter: index,
     })),
     ...(parameter.repeats ? [SEPARATOR, punctuation(ELLIPSIS)] : []),
+    ...(index < parameters.length - 1 ? [SEPARATOR] : []),
   ]);
 
   return [
-    punctuation(CallSyntax.ARGUMENT_OPEN),
+    [punctuation(CallSyntax.ARGUMENT_OPEN)],
     ...written,
-    punctuation(CallSyntax.ARGUMENT_CLOSE),
+    [punctuation(CallSyntax.ARGUMENT_CLOSE)],
   ];
+}
+
+/** The call with its arguments typed, over the lines of a split call. */
+function callLines(
+  keyword: string,
+  signature: OperationSignature,
+  t: Messages,
+): SignaturePart[][] {
+  const [open = [], ...rest] = argumentLines(signature, t, true);
+  return [[part(SignatureToken.OPERATION, keyword), ...open], ...rest];
 }
 
 /** The names of an operation's arguments. */
@@ -88,7 +99,7 @@ export function signatureArguments(
   signature: OperationSignature,
   t: Messages,
 ): SignaturePart[] {
-  return argumentList(signature, t, false);
+  return argumentLines(signature, t, false).flat();
 }
 
 /** The call with its arguments typed. */
@@ -97,10 +108,7 @@ export function signatureCall(
   signature: OperationSignature,
   t: Messages,
 ): SignaturePart[] {
-  return [
-    part(SignatureToken.OPERATION, keyword),
-    ...argumentList(signature, t, true),
-  ];
+  return callLines(keyword, signature, t).flat();
 }
 
 /** Each parameter's name. */
@@ -158,17 +166,28 @@ export function signatureFlow(
     : returned;
 }
 
+/** The call and the value it gives back, split with an argument per line. */
+export function signatureLines(
+  keyword: string,
+  signature: OperationSignature,
+  t: Messages,
+): SignaturePart[][] {
+  const lines = callLines(keyword, signature, t);
+  lines[lines.length - 1].push(
+    punctuation(" "),
+    ...returnedValue(signature, t),
+  );
+
+  return lines;
+}
+
 /** The call and the value it gives back. */
 export function signatureLine(
   keyword: string,
   signature: OperationSignature,
   t: Messages,
 ): SignaturePart[] {
-  return [
-    ...signatureCall(keyword, signature, t),
-    punctuation(" "),
-    ...returnedValue(signature, t),
-  ];
+  return signatureLines(keyword, signature, t).flat();
 }
 
 /** `signatureFlow` in words, a line each. */

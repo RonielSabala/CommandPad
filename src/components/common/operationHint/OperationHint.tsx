@@ -2,6 +2,7 @@ import { SignatureText } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
 import { Anchor, ButtonType } from "@/common/constants/dom";
 import { AppRoute } from "@/common/constants/routes";
+import { OperationHintConfig } from "@/common/editorConfig";
 import { FramedSection } from "@/components/common/FramedSection";
 import { ReferenceName } from "@/components/common/VariableSourceName";
 import { tooltip } from "@/components/common/tooltip/tooltip";
@@ -15,12 +16,13 @@ import {
 } from "@/utils/operationHelp";
 import {
   activeParameter,
-  signatureLine,
+  signatureLines,
   signatureParameters,
+  signatureText,
   type SignaturePart,
 } from "@/utils/operationSignature";
 import { classNames } from "@/utils/string";
-import { useLayoutEffect, type MouseEvent } from "react";
+import { useLayoutEffect, type CSSProperties, type MouseEvent } from "react";
 import { ChevronDown, ChevronUp, XLg } from "react-bootstrap-icons";
 import { Link } from "react-router-dom";
 
@@ -40,13 +42,35 @@ function Signature({ parts, active }: SignatureProps) {
       key={i}
       className={classNames(
         token,
-        (parameter !== undefined || text.trim().length > 1) && "is-whole",
         parameter !== undefined && parameter === active && "is-active",
       )}
     >
       {text}
     </span>
   ));
+}
+
+interface SplitSignatureProps {
+  lines: readonly SignaturePart[][];
+  active: number;
+}
+
+/** A signature on one line, or on all of `lines` when it doesn't fit. */
+function SplitSignature({ lines, active }: SplitSignatureProps) {
+  const { length } = signatureText(lines.flat());
+
+  return (
+    <div
+      className="operation-hint-signature"
+      style={{ [OperationHintConfig.LENGTH_PROPERTY]: length } as CSSProperties}
+    >
+      {lines.map((parts, i) => (
+        <div key={i}>
+          <Signature parts={parts} active={active} />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 interface ExampleProps {
@@ -157,12 +181,10 @@ export function OperationHint({ hint }: Props) {
   return (
     <div className="operation-hint-card" onMouseDown={keepFocus}>
       <div className="operation-hint-header">
-        <div className="operation-hint-signature">
-          <Signature
-            parts={signatureLine(keyword, details.signature, t)}
-            active={parameter}
-          />
-        </div>
+        <SplitSignature
+          lines={signatureLines(keyword, details.signature, t)}
+          active={parameter}
+        />
 
         {!compact && (
           <button

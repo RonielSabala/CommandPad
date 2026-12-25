@@ -10,6 +10,7 @@ import {
   signatureCall,
   signatureFlow,
   signatureLine,
+  signatureLines,
   signatureText,
 } from "./operationSignature";
 import { getOperationKeywords, operationSignature } from "./resolution";
@@ -79,6 +80,29 @@ describe("signatureLine", () => {
   ])("ends the call of %s with what it returns", (keyword, line) => {
     const signature = operationSignature(keyword)!;
     expect(signatureText(signatureLine(keyword, signature, EN))).toBe(line);
+  });
+});
+
+describe("signatureLines", () => {
+  it.each([
+    [
+      "slice",
+      [
+        "slice(",
+        "start: number; ",
+        "stop?: number; ",
+        "step?: number",
+        ") -> text",
+      ],
+    ],
+    ["contains", ["contains(", "text; \u2026", ") -> boolean"]],
+    ["len", ["len -> number"]],
+  ])("gives each argument of %s a line", (keyword, lines) => {
+    const signature = operationSignature(keyword)!;
+
+    expect(signatureLines(keyword, signature, EN).map(signatureText)).toEqual(
+      lines,
+    );
   });
 });
 
