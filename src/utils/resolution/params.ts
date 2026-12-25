@@ -1,7 +1,7 @@
 import { ReferenceConfig } from "@/common/config";
 import { ESCAPE_CHAR } from "@/common/regex";
 import type { ResolvedSpan, SpanOrigin } from "@/common/types";
-import { VariableSyntax } from "@/common/variableSyntax";
+import { LayoutBreakRegex, VariableSyntax } from "@/common/variableSyntax";
 
 import {
   applyOperations,
@@ -225,7 +225,7 @@ export function chainOrigins(
 
 /** The operations a span's `operations` chain ran. */
 export function chainOperations(chain: string): string[] {
-  return splitReferenceBody(chain)
+  return splitReferenceBody(chain.replace(LayoutBreakRegex, ""))
     .slice(1)
     .map((chunk) => chunk.text);
 }
