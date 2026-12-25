@@ -44,6 +44,7 @@ type UiActions = Pick<
   | "setDefaultVariableLanguage"
   | "setLanguage"
   | "toggleMinimap"
+  | "toggleOperationHint"
   | "setMinimapPosition"
   | "toggleMinimapPosition"
   | "setMaxPinnedHeadings"
@@ -176,6 +177,9 @@ export function createUiSlice(kit: StoreKit): UiActions {
 
     setQuickOpenRecents: (count) =>
       changeSetting("quickOpenRecents", toQuickOpenRecents(count)),
+
+    toggleOperationHint: () =>
+      changeSetting("operationHintCollapsed", !get().operationHintCollapsed),
 
     togglePanel: (panelId) => {
       set((s) =>

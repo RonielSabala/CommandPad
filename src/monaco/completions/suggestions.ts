@@ -4,7 +4,12 @@ import {
 } from "@/common/editorConfig";
 import { ReferenceChunk } from "@/common/enums";
 import { CallSyntax, VariableSyntax } from "@/common/variableSyntax";
-import { signatureArguments, signatureFlow } from "@/utils/operationSignature";
+import { summarizeOperation } from "@/utils/operationHelp";
+import {
+  signatureArguments,
+  signatureFlow,
+  signatureLine,
+} from "@/utils/operationSignature";
 import { getOperationKeywords } from "@/utils/resolution";
 import type { languages } from "monaco-editor";
 import { getMonacoMessages } from "../messages";
@@ -16,6 +21,8 @@ import type { VariableCompletion } from "./registry";
 export interface Suggestion {
   label: string;
   detail?: string;
+  signature?: string;
+  documentation?: string;
   /** Shown beside the label while the row is focused. */
   aside?: string;
   /** Rows sort by group first. */
@@ -74,6 +81,10 @@ const BUILDERS: Record<ReferenceChunk, SuggestionBuilder> = {
       label: keyword,
       aside: writeSignature(signatureArguments(definition.signature, t)),
       detail: writeSignature(signatureFlow(definition.signature, t)),
+      signature: writeSignature(
+        signatureLine(keyword, definition.signature, t),
+      ),
+      documentation: summarizeOperation(keyword, t),
       kind: monaco.languages.CompletionItemKind.Function,
       insertText: arity
         ? `${keyword}${CallSyntax.ARGUMENT_OPEN}${VariableCompletionConfig.SNIPPET_CARET}${CallSyntax.ARGUMENT_CLOSE}`

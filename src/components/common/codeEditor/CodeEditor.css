@@ -198,31 +198,62 @@
   font-feature-settings: normal;
 }
 
-.monaco-overflow-widgets .parameter-hints-widget > .phwrapper {
-  max-width: none;
+/* The argument hint. */
+
+.monaco-overflow-widgets.monaco-editor .parameter-hints-widget {
+  background: none;
+  border: none;
 }
 
-.monaco-overflow-widgets .parameter-hints-widget .parameter.active {
-  border-radius: var(--radius-sm);
-  background: var(--accent-dim);
+.monaco-overflow-widgets.monaco-editor .parameter-hints-widget > .phwrapper {
+  display: none;
 }
 
+/* What an operation does. */
+
+.monaco-overflow-widgets .suggest-details {
+  box-sizing: content-box;
+}
+
+.monaco-overflow-widgets.monaco-editor
+  .suggest-details
+  > .monaco-scrollable-element
+  > .body
+  :is(.header > .type.auto-wrap, .docs) {
+  opacity: 1;
+  word-break: normal;
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.monaco-overflow-widgets .suggest-details .body > .docs {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.signature-operation,
 ::highlight(signature-operation) {
   color: var(--constant-text);
 }
 
+.signature-parameter,
 ::highlight(signature-parameter) {
   color: var(--color-text-primary);
 }
 
+.signature-optional,
 ::highlight(signature-optional) {
   color: var(--code-color);
 }
 
+.signature-type,
 ::highlight(signature-type) {
   color: var(--accent-text);
 }
 
+.signature-punctuation,
 ::highlight(signature-punctuation) {
   color: var(--color-text-muted);
 }

@@ -231,6 +231,298 @@ export const es: Messages = {
     accepts: (value) => `Acepta: ${value}`,
     acceptsNothing: "Acepta: ningún valor",
     returns: (value) => `Devuelve: ${value}`,
+    description: "Descripción",
+    example: "Ejemplo",
+    showDetails: "Mostrar los detalles",
+    hideDetails: "Ocultar los detalles",
+    moreAbout: (operation) => `Más información sobre ${operation}`,
+    help: {
+      slice: {
+        description:
+          "Toma una parte del valor. Los caracteres se cuentan desde 0.",
+        arguments: [
+          "Dónde empieza la parte. Si va solo, toma únicamente ese carácter. Un número negativo cuenta desde el final.",
+          "Dónde termina la parte, sin incluir ese carácter. Déjalo vacío para llegar hasta el final.",
+          "Cuánto avanzar cada vez: 2 toma un carácter de cada dos. Un número negativo va hacia atrás.",
+        ],
+      },
+      len: { description: "Cuenta los caracteres del valor.", arguments: [] },
+      count: {
+        description: "Cuenta cuántas veces aparece un texto en el valor.",
+        arguments: ["El texto que se busca, espacios incluidos."],
+      },
+      key: {
+        description: "Da el nombre de la variable en lugar de su valor.",
+        arguments: [],
+      },
+      hash: {
+        description:
+          "Da el hash SHA-256 del valor. El mismo valor siempre da el mismo hash.",
+        arguments: [],
+      },
+      date: {
+        description: "Da la fecha y la hora actuales en el formato que elijas.",
+        arguments: [
+          "YYYY año, MM mes, DD día, HH hora, mm minutos, ss segundos. Lo demás queda tal como lo escribes. Si se omite, es YYYY-MM-DD.",
+        ],
+      },
+      calc: {
+        description: "Calcula una expresión aritmética.",
+        arguments: [
+          "Números y referencias unidos con +, -, *, / o %. Los paréntesis van primero.",
+        ],
+      },
+      round: {
+        description: "Redondea el número al más cercano.",
+        arguments: [
+          "Cuántos decimales conservar, ninguno si se omite. Un número negativo redondea a decenas, centenas, etc.",
+        ],
+      },
+      floor: {
+        description: "Redondea el número hacia abajo.",
+        arguments: [
+          "Cuántos decimales conservar, ninguno si se omite. Un número negativo redondea a decenas, centenas, etc.",
+        ],
+      },
+      ceil: {
+        description: "Redondea el número hacia arriba.",
+        arguments: [
+          "Cuántos decimales conservar, ninguno si se omite. Un número negativo redondea a decenas, centenas, etc.",
+        ],
+      },
+      snakecase: {
+        description:
+          "Escribe las palabras en minúsculas, unidas por guiones bajos.",
+        arguments: [],
+      },
+      kebabcase: {
+        description: "Escribe las palabras en minúsculas, unidas por guiones.",
+        arguments: [],
+      },
+      camelcase: {
+        description:
+          "Une las palabras, cada una después de la primera con mayúscula inicial.",
+        arguments: [],
+      },
+      pascalcase: {
+        description: "Une las palabras, cada una con mayúscula inicial.",
+        arguments: [],
+      },
+      capitalize: {
+        description:
+          "Escribe la primera letra en mayúscula y el resto en minúsculas.",
+        arguments: [],
+      },
+      title: {
+        description:
+          "Empieza cada palabra con mayúscula y escribe el resto en minúsculas.",
+        arguments: [],
+      },
+      lowercase: {
+        description: "Escribe todas las letras en minúsculas.",
+        arguments: [],
+      },
+      uppercase: {
+        description: "Escribe todas las letras en mayúsculas.",
+        arguments: [],
+      },
+      swapcase: {
+        description:
+          "Cambia las mayúsculas por minúsculas, y las minúsculas por mayúsculas.",
+        arguments: [],
+      },
+      strip: {
+        description:
+          "Quita un texto de ambos extremos del valor, tantas veces como esté.",
+        arguments: [
+          "El texto que se quita, siempre entero. Si se omite, quita espacios, tabulaciones y saltos de línea.",
+        ],
+      },
+      lstrip: {
+        description:
+          "Quita un texto del principio del valor, tantas veces como esté.",
+        arguments: [
+          "El texto que se quita, siempre entero. Si se omite, quita espacios, tabulaciones y saltos de línea.",
+        ],
+      },
+      rstrip: {
+        description:
+          "Quita un texto del final del valor, tantas veces como esté.",
+        arguments: [
+          "El texto que se quita, siempre entero. Si se omite, quita espacios, tabulaciones y saltos de línea.",
+        ],
+      },
+      fill: {
+        description: "Añade copias de un texto a ambos extremos del valor.",
+        arguments: [
+          "El texto que se añade, espacios incluidos.",
+          "Cuántas copias añadir en cada extremo.",
+        ],
+      },
+      lfill: {
+        description: "Añade copias de un texto al principio del valor.",
+        arguments: [
+          "El texto que se añade, espacios incluidos.",
+          "Cuántas copias añadir.",
+        ],
+      },
+      rfill: {
+        description: "Añade copias de un texto al final del valor.",
+        arguments: [
+          "El texto que se añade, espacios incluidos.",
+          "Cuántas copias añadir.",
+        ],
+      },
+      just: {
+        description:
+          "Añade un texto a ambos extremos del valor hasta alcanzar un ancho.",
+        arguments: [
+          "El texto que se añade, espacios incluidos.",
+          "Cuántos caracteres tiene el resultado. Un valor más largo queda como está.",
+        ],
+      },
+      ljust: {
+        description:
+          "Añade un texto al final del valor hasta alcanzar un ancho.",
+        arguments: [
+          "El texto que se añade, espacios incluidos.",
+          "Cuántos caracteres tiene el resultado. Un valor más largo queda como está.",
+        ],
+      },
+      rjust: {
+        description:
+          "Añade un texto al principio del valor hasta alcanzar un ancho.",
+        arguments: [
+          "El texto que se añade, espacios incluidos.",
+          "Cuántos caracteres tiene el resultado. Un valor más largo queda como está.",
+        ],
+      },
+      replace: {
+        description:
+          "Cambia un texto por otro en todos los lugares donde aparece.",
+        arguments: [
+          "El texto que se busca, espacios incluidos.",
+          "El texto que se escribe en su lugar, espacios incluidos.",
+        ],
+      },
+      remove: {
+        description: "Quita un texto de todos los lugares donde aparece.",
+        arguments: ["El texto que se quita, espacios incluidos."],
+      },
+      index: {
+        description:
+          "Da la posición donde aparece por primera vez un texto, contando desde 0, o -1 si no está.",
+        arguments: ["El texto que se busca, espacios incluidos."],
+      },
+      insert: {
+        description: "Añade un texto en una posición del valor.",
+        arguments: [
+          "El texto que se añade, espacios incluidos.",
+          "Cuántos caracteres quedan antes. Un número negativo cuenta desde el final.",
+        ],
+      },
+      isupper: {
+        description:
+          "Verdadero si el valor tiene letras y todas son mayúsculas.",
+        arguments: [],
+      },
+      islower: {
+        description:
+          "Verdadero si el valor tiene letras y todas son minúsculas.",
+        arguments: [],
+      },
+      istitle: {
+        description: "Verdadero si cada palabra empieza con mayúscula.",
+        arguments: [],
+      },
+      isnumeric: {
+        description:
+          "Verdadero si cada carácter es un número, incluidos los que son como ½.",
+        arguments: [],
+      },
+      isdigit: {
+        description: "Verdadero si cada carácter es un dígito.",
+        arguments: [],
+      },
+      isalnum: {
+        description: "Verdadero si cada carácter es una letra o un dígito.",
+        arguments: [],
+      },
+      isalpha: {
+        description: "Verdadero si cada carácter es una letra.",
+        arguments: [],
+      },
+      isspace: {
+        description:
+          "Verdadero si cada carácter es un espacio, una tabulación o un salto de línea.",
+        arguments: [],
+      },
+      isascii: {
+        description:
+          "Verdadero si el valor no tiene acentos, emojis ni letras de otros alfabetos.",
+        arguments: [],
+      },
+      isempty: {
+        description: "Verdadero si el valor no tiene texto.",
+        arguments: [],
+      },
+      startswith: {
+        description: "Verdadero si el valor empieza por alguno de los textos.",
+        arguments: ["Un texto que se busca. Añade todos los que necesites."],
+      },
+      endswith: {
+        description: "Verdadero si el valor termina en alguno de los textos.",
+        arguments: ["Un texto que se busca. Añade todos los que necesites."],
+      },
+      contains: {
+        description: "Verdadero si alguno de los textos aparece en el valor.",
+        arguments: ["Un texto que se busca. Añade todos los que necesites."],
+      },
+      AND: {
+        description: "Verdadero si todas las respuestas son verdaderas.",
+        arguments: [
+          "true o false, normalmente de otra operación. Añade todos los que necesites.",
+        ],
+      },
+      OR: {
+        description: "Verdadero si al menos una respuesta es verdadera.",
+        arguments: [
+          "true o false, normalmente de otra operación. Añade todos los que necesites.",
+        ],
+      },
+      XOR: {
+        description:
+          "Verdadero si es impar el número de respuestas verdaderas, es decir, exactamente una de un par.",
+        arguments: [
+          "true o false, normalmente de otra operación. Añade todos los que necesites.",
+        ],
+      },
+      NOT: {
+        description: "Convierte true en false, y false en true.",
+        arguments: ["true o false, normalmente de otra operación."],
+      },
+      EQUALS: {
+        description: "Verdadero si dos textos son iguales.",
+        arguments: ["El primer texto.", "El texto con el que se compara."],
+      },
+      NOTEQUALS: {
+        description: "Verdadero si dos textos son distintos.",
+        arguments: ["El primer texto.", "El texto con el que se compara."],
+      },
+      EQUALSIGNORECASE: {
+        description:
+          "Verdadero si dos textos son iguales, sin distinguir mayúsculas de minúsculas.",
+        arguments: ["El primer texto.", "El texto con el que se compara."],
+      },
+      IF: {
+        description: "Da un texto u otro según una condición.",
+        arguments: [
+          "true o false, normalmente de otra operación.",
+          "El texto que se da si la condición es verdadera.",
+          "El texto que se da si es falsa, ninguno si se omite.",
+        ],
+      },
+    },
   },
   variables: {
     title: "VARIABLES",
@@ -1701,7 +1993,7 @@ Si algo sale mal, deshazlo en este orden:
       chaining:
         "Una referencia puede llevar varias operaciones, con un `|` cada una, y se aplican de izquierda a derecha. Una operación solo se aplica a un valor que se resolvió por completo: si el valor todavía tiene un hueco sin rellenar o una referencia que no se resolvió, no se aplica ninguna operación: la referencia muestra el valor hasta donde se resolvió, seguido de sus operaciones tal como las escribiste, y se marca en rojo. Cuando una operación falla después de que otras se aplicaron, la referencia muestra lo que estas produjeron y sigue en rojo desde la que falló. Pasa el cursor sobre un resultado para ver la variable de la que salió seguida de las operaciones que lo produjeron, tal como las escribiste. Esa es toda la idea; las secciones que siguen ven las operaciones una por una.",
       signatures:
-        "Las sugerencias muestran qué tipo de valor toma cada operación y qué tipo devuelve, por ejemplo `texto -> número`, y la seleccionada añade sus argumentos. Un `?` marca un argumento que puedes omitir, y `…` indica que puedes añadir más del mismo tipo. `Ctrl+Space` recupera la ayuda si la cerraste.",
+        "Las sugerencias muestran qué tipo de valor toma cada operación y qué tipo devuelve, por ejemplo `texto -> número`. Junto a la lista puedes leer qué hace la seleccionada, con un ejemplo. Un `?` marca un argumento que puedes omitir, y `…` indica que puedes añadir más del mismo tipo. La flecha de la esquina de la tarjeta la reduce a una línea, y `Ctrl+Space` la recupera si la cerraste.",
     },
     variableSlicing: {
       intro:
@@ -1786,9 +2078,9 @@ Si algo sale mal, deshazlo en este orden:
         "La operación `rfill(texto; veces)` es el reflejo de la anterior: añade el texto entre paréntesis **al final** del valor, repetido tantas veces como indique el número. `lfill` lo añade **al principio**, y `fill` lo añade **por los dos extremos**.",
       table: `| Operación | Resultado |
 | --- | --- |
-| \`rfill(-; 3)\` | el valor--- |
-| \`lfill(-; 3)\` | ---el valor |
-| \`fill(-; 3)\` | ---el valor--- |`,
+| \`rfill(~; 3)\` | \`el valor~~~\` |
+| \`lfill(~; 3)\` | \`~~~el valor\` |
+| \`fill(~; 3)\` | \`~~~el valor~~~\` |`,
       demoHint: "Cambia el valor de abajo y el marco se mantiene:",
       rules:
         "El texto se añade tal cual lo escribas, espacios incluidos, así que `rfill( -; 2)` añade dos veces un espacio y un guion. Pedir `0` copias deja el valor intacto, y un número que falte o sea negativo deja la referencia entera tal y como está escrita.",
@@ -1798,9 +2090,9 @@ Si algo sale mal, deshazlo en este orden:
         "Rellenar un valor hasta un ancho fijo es tan habitual que tiene sus propias operaciones. `ljust(texto; ancho)` añade el texto **al final** hasta que el valor mide `ancho` caracteres, `rjust` lo añade **al principio**, y `just` lo reparte entre **los dos extremos**.",
       justifyTable: `| Operación | Resultado |
 | --- | --- |
-| \`ljust(.; 6)\` | api... |
-| \`rjust(.; 6)\` | ...api |
-| \`just(.; 7)\` | ..api.. |`,
+| \`ljust(~; 6)\` | \`api~~~\` |
+| \`rjust(~; 6)\` | \`~~~api\` |
+| \`just(~; 9)\` | \`~~~api~~~\` |`,
       justifyDemoHint:
         "No las confundas con `fill`: el número de `rfill` es **cuántas copias** añadir, así que un valor más largo sale más largo, mientras que el número de `ljust` es el **ancho total**, así que todos los valores salen del mismo tamaño. Cambia el nombre de cualquiera de los servicios de abajo: las líneas con `rfill` quedan desiguales, mientras que las de `ljust` mantienen sus columnas:",
     },

@@ -53,6 +53,20 @@ function WrittenText({ text }: { text: string }) {
   return parts;
 }
 
+function ActiveArgument({ text }: { text: string }) {
+  const argument = text.trimStart();
+
+  return (
+    <>
+      {text.slice(0, text.length - argument.length)}
+
+      <mark className="active-argument">
+        <WrittenText text={argument} />
+      </mark>
+    </>
+  );
+}
+
 /** The blank it names, then the value it fills it with. */
 function ParamName({ text }: { text: string }) {
   const at = text.indexOf(VariableSyntax.PARAM_ASSIGNMENT);
@@ -71,8 +85,13 @@ function ParamName({ text }: { text: string }) {
   );
 }
 
-/** A reference written inside an argument. */
-function ReferenceName({ body }: { body: string }) {
+interface ReferenceProps {
+  body: string;
+  activeArgument?: number;
+}
+
+/** A reference as written, its parts told apart. */
+export function ReferenceName({ body, activeArgument }: ReferenceProps) {
   const [key, ...chunks] = splitReferenceBody(body);
 
   return (
@@ -85,7 +104,7 @@ function ReferenceName({ body }: { body: string }) {
           <SourceSeparator text={separator} />
 
           {separator === VariableSyntax.OPERATION_SEPARATOR ? (
-            <OperationName text={text} />
+            <OperationName text={text} activeArgument={activeArgument} />
           ) : (
             <ParamName text={text} />
           )}
@@ -97,8 +116,13 @@ function ReferenceName({ body }: { body: string }) {
   );
 }
 
+interface OperationProps {
+  text: string;
+  activeArgument?: number;
+}
+
 /** One operation, its keyword told apart from its arguments. */
-function OperationName({ text }: { text: string }) {
+function OperationName({ text, activeArgument }: OperationProps) {
   const t = useTranslation();
   const call = operationCall(text);
   if (!call) {
@@ -106,7 +130,13 @@ function OperationName({ text }: { text: string }) {
   }
 
   return (
-    <span title={describeOperation(call.keyword, t)}>
+    <span
+      title={
+        activeArgument === undefined
+          ? describeOperation(call.keyword, t)
+          : undefined
+      }
+    >
       {call.negation && (
         <span className="variable-source-negation">{call.negation}</span>
       )}
@@ -122,7 +152,12 @@ function OperationName({ text }: { text: string }) {
               {i > 0 && (
                 <SourceSeparator text={CallSyntax.ARGUMENT_SEPARATOR} />
               )}
-              <WrittenText text={arg} />
+
+              {i === activeArgument ? (
+                <ActiveArgument text={arg} />
+              ) : (
+                <WrittenText text={arg} />
+              )}
             </Fragment>
           ))}
 

@@ -178,7 +178,7 @@ export function operationCall(text: string): OperationCall | null {
 }
 
 /** A call still being written. */
-interface OpenCall {
+export interface OpenCall {
   keyword: string;
   argument: number;
 }

@@ -1,6 +1,6 @@
 import { ELLIPSIS, LINE_BREAK, SignatureText } from "@/common/config";
 import { SignatureToken, type OperationValue } from "@/common/enums";
-import { CallSyntax } from "@/common/variableSyntax";
+import { CallSyntax, type OperationName } from "@/common/variableSyntax";
 import type { Messages } from "@/i18n/types";
 
 import {
@@ -103,6 +103,22 @@ export function signatureCall(
   ];
 }
 
+/** Each parameter's name. */
+export function signatureParameters(
+  { parameters }: OperationSignature,
+  t: Messages,
+): SignaturePart[][] {
+  return parameters.map((parameter) => parameterParts(parameter, t, false));
+}
+
+/** The parameter the argument at `index` fills. */
+export function activeParameter(
+  { parameters }: OperationSignature,
+  index: number,
+): number {
+  return Math.min(index, parameters.length - 1);
+}
+
 /** Where each parameter sits in the text of `parts`. */
 export function parameterRanges(
   parts: readonly SignaturePart[],
@@ -168,7 +184,7 @@ function signatureDetails(
   ].join(LINE_BREAK);
 }
 
-/** Everything `keyword` accepts and returns. */
+/** What `keyword` does, accepts and returns. */
 export function describeOperation(
   keyword: string,
   t: Messages,
@@ -177,8 +193,10 @@ export function describeOperation(
 
   return (
     signature &&
-    signatureText(signatureCall(keyword, signature, t)) +
-      LINE_BREAK +
-      signatureDetails(signature, t)
+    [
+      signatureText(signatureCall(keyword, signature, t)),
+      t.operations.help[keyword as OperationName].description,
+      signatureDetails(signature, t),
+    ].join(LINE_BREAK)
   );
 }

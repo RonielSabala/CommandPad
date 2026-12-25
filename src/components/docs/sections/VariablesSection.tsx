@@ -569,7 +569,7 @@ export function VariableFillDocs() {
         tabs={[
           {
             variables: [demoVariable("STATUS", "OK")],
-            blocks: [demoCommand('echo "{STATUS|fill(*; 3)}"')],
+            blocks: [demoCommand('echo "{STATUS|fill(~; 3)}"')],
           },
         ]}
       >
@@ -584,7 +584,7 @@ export function VariableFillDocs() {
             variables: [demoVariable("SERVICE", "api-gateway")],
             blocks: [
               demoCommand(
-                'echo "{SERVICE|rfill(.; 20 - {SERVICE|len})} restarted"',
+                'echo "{SERVICE|rfill(~; 20 - {SERVICE|len})} restarted"',
               ),
             ],
           },
@@ -606,10 +606,10 @@ export function VariableFillDocs() {
             blocks: [
               demoCommand(
                 [
-                  'echo "{SERVICE|rfill(.; 3)} restarted"',
-                  'echo "{WORKER|rfill(.; 3)} restarted"',
-                  'echo "{SERVICE|ljust(.; 16)} restarted"',
-                  'echo "{WORKER|ljust(.; 16)} restarted"',
+                  'echo "{SERVICE|rfill(~; 3)} restarted"',
+                  'echo "{WORKER|rfill(~; 3)} restarted"',
+                  'echo "{SERVICE|ljust(~; 16)} restarted"',
+                  'echo "{WORKER|ljust(~; 16)} restarted"',
                 ].join("\n"),
               ),
             ],

@@ -20,11 +20,14 @@ declare module "monaco-editor/esm/vs/editor/browser/editorExtensions.js" {
 }
 
 declare module "monaco-editor/esm/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.js" {
-  import type { editor } from "monaco-editor";
+  import type { editor, languages } from "monaco-editor";
 
   export class ParameterHintsWidget implements editor.IContentWidget {
     readonly editor: editor.ICodeEditor;
+    readonly model: { cancel(): void };
     readonly visible: boolean;
+    render(hints: languages.SignatureHelp): void;
+    hide(): void;
     getId(): string;
     getDomNode(): HTMLElement;
     getPosition(): editor.IContentWidgetPosition | null;
@@ -40,6 +43,8 @@ declare module "monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestWidge
 
   export class SuggestContentWidget implements editor.IContentWidget {
     readonly _editor: editor.ICodeEditor;
+    show(): void;
+    hide(): void;
     getId(): string;
     getDomNode(): HTMLElement;
     getPosition(): editor.IContentWidgetPosition | null;
@@ -52,7 +57,14 @@ declare module "monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestWidge
   export class SuggestWidget {
     readonly _state: number;
     readonly _persistedSize: { restore(): IDimension | undefined };
+    readonly _storageService: {
+      getBoolean(key: string, scope: number, fallback: boolean): boolean;
+    };
     _layout(size: IDimension | undefined): void;
-    getFocusedItem(): unknown;
+    _isDetailsVisible(): boolean;
+    _positionDetails(): void;
+    getFocusedItem():
+      | { item: { completion: languages.CompletionItem } }
+      | undefined;
   }
 }

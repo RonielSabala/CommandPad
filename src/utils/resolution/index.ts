@@ -21,6 +21,7 @@ export {
   operationSignature,
   readNegation
 } from "./operations";
+export type { OpenCall } from "./operations";
 export type {
   OperationParameter,
   OperationSignature

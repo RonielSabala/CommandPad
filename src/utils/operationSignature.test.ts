@@ -3,6 +3,7 @@ import { Language } from "@/i18n/types";
 import { describe, expect, it } from "vitest";
 
 import {
+  activeParameter,
   describeOperation,
   parameterRanges,
   signatureArguments,
@@ -31,6 +32,15 @@ describe("signatureCall", () => {
     const signature = operationSignature(keyword)!;
     expect(signatureText(signatureCall(keyword, signature, EN))).toBe(call);
     expect(signatureText(signatureArguments(signature, EN))).toBe(names);
+  });
+});
+
+describe("activeParameter", () => {
+  it.each([
+    ["IF", 1, 1],
+    ["contains", 4, 0],
+  ])("finds what the argument of %s at %i fills", (keyword, index, active) => {
+    expect(activeParameter(operationSignature(keyword)!, index)).toBe(active);
   });
 });
 
@@ -73,12 +83,12 @@ describe("signatureLine", () => {
 });
 
 describe("describeOperation", () => {
-  it("says what an operation accepts and returns", () => {
+  it("says what an operation does, accepts and returns", () => {
     expect(describeOperation("round", EN)).toBe(
-      "round(decimals?: number)\nAccepts: number\nReturns: number",
+      "round(decimals?: number)\nRounds the number to the nearest one.\nAccepts: number\nReturns: number",
     );
     expect(describeOperation("date", ES)).toBe(
-      "date(formato?: texto)\nAcepta: ningún valor\nDevuelve: texto",
+      "date(formato?: texto)\nDa la fecha y la hora actuales en el formato que elijas.\nAcepta: ningún valor\nDevuelve: texto",
     );
   });
 

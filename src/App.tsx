@@ -1,5 +1,6 @@
 import { AppRoute } from "@/common/constants/routes";
 import { PageSpinner } from "@/components/common/PageSpinner";
+import { OperationHintLayer } from "@/components/common/operationHint/OperationHintLayer";
 import { TooltipLayer } from "@/components/common/tooltip/TooltipLayer";
 import { useDocumentLanguage, useThemeClass } from "@/hooks/useBodyClasses";
 import { useRoutePrefetch, type RouteLoader } from "@/hooks/useRoutePrefetch";
@@ -66,6 +67,7 @@ export default function App() {
   return (
     <>
       <TooltipLayer />
+      <OperationHintLayer />
       <Suspense fallback={<PageSpinner />}>
         <Routes>
           <Route path={AppRoute.HOME} element={<HomePage />} />

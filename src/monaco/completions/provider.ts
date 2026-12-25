@@ -4,13 +4,19 @@ import {
   VariableCompletionConfig,
 } from "@/common/editorConfig";
 import { CallSyntax, VariableSyntax } from "@/common/variableSyntax";
-import { parameterRanges, signatureLine } from "@/utils/operationSignature";
-import { openCallAt, operationSignature } from "@/utils/resolution";
+import { operationDetails } from "@/utils/operationHelp";
+import {
+  activeParameter,
+  parameterRanges,
+  signatureLine,
+  signatureText,
+} from "@/utils/operationSignature";
+import { openCallAt } from "@/utils/resolution";
 import type { editor, languages, Position } from "monaco-editor";
 
 import { getMonacoMessages } from "../messages";
+import type { OperationSignatureHelp } from "../operationHint";
 import { monaco } from "../setup";
-import { writeSignature } from "../signatureColors";
 
 import { readCompletionContext } from "./context";
 import { modelCompletions, readCompletions } from "./registry";
@@ -87,7 +93,8 @@ function provideCompletionItems(
                 detail: suggestion.aside,
                 description: suggestion.detail,
               },
-        detail: suggestion.detail,
+        detail: suggestion.signature ?? suggestion.detail,
+        documentation: suggestion.documentation,
         kind: suggestion.kind,
         tags: suggestion.unused ? UNUSED_TAGS : undefined,
         insertText: suggestion.insertText,
@@ -130,29 +137,30 @@ function provideSignatureHelp(
 
   const { text, index } = textAround(model, position);
   const call = openCallAt(text, index);
-  const signature = call && operationSignature(call.keyword);
+  const t = getMonacoMessages();
+  const details = call && operationDetails(call.keyword, t);
 
-  if (!signature) {
+  if (!details) {
     return null;
   }
 
-  const line = signatureLine(call.keyword, signature, getMonacoMessages());
-  const parameters = parameterRanges(line);
-
-  return {
-    value: {
-      signatures: [
-        {
-          label: writeSignature(line),
-          parameters: parameters.map((label) => ({ label })),
-        },
-      ],
-      activeSignature: 0,
-      // The last one stands for every argument that repeats it
-      activeParameter: Math.min(call.argument, parameters.length - 1),
-    },
-    dispose: () => {},
+  const line = signatureLine(call.keyword, details.signature, t);
+  const value: OperationSignatureHelp = {
+    call,
+    signatures: [
+      {
+        label: signatureText(line),
+        parameters: parameterRanges(line).map((label, index) => ({
+          label,
+          documentation: details.arguments[index],
+        })),
+      },
+    ],
+    activeSignature: 0,
+    activeParameter: activeParameter(details.signature, call.argument),
   };
+
+  return { value, dispose: () => {} };
 }
 
 export function registerVariableCompletions(): void {

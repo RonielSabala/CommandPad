@@ -186,6 +186,7 @@ export interface StoreState {
   minimapPosition: PanelSide;
   maxPinnedHeadings: number;
   quickOpenRecents: number;
+  operationHintCollapsed: boolean;
   runbookSectionCollapsed: boolean;
   variablesSectionCollapsed: boolean;
   libraryView: LibraryView;
@@ -301,6 +302,7 @@ export interface StoreState {
   setDefaultVariableLanguage: (language: CodeLanguage) => void;
   setLanguage: (language: Language) => void;
   toggleMinimap: () => void;
+  toggleOperationHint: () => void;
   setMinimapPosition: (side: PanelSide) => void;
   toggleMinimapPosition: () => void;
   setMaxPinnedHeadings: (count: number) => void;

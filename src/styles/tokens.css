@@ -189,6 +189,7 @@
   --tooltip-max-width: 18rem;
   --tooltip-padding-x: var(--space-5);
   --tooltip-editor-max-width: 40rem;
+  --operation-hint-width: 22rem;
   --info-table-min-width: 16rem;
   --info-table-max-width: 28rem;
   --info-table-max-height: 20rem;

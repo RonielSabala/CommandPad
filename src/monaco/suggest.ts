@@ -1,6 +1,6 @@
 import { MonacoSuggest } from "@/common/editorConfig";
 import type { editor } from "monaco-editor";
-import type { SuggestWidget } from "monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestWidget.js";
+import { SuggestWidget } from "monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestWidget.js";
 
 interface SuggestController extends editor.IEditorContribution {
   readonly widget: {
@@ -8,6 +8,15 @@ interface SuggestController extends editor.IEditorContribution {
     readonly value: SuggestWidget;
   };
 }
+
+// What an operation does shows beside the list until the pane is closed
+SuggestWidget.prototype._isDetailsVisible = function () {
+  return this._storageService.getBoolean(
+    MonacoSuggest.DETAILS_KEY,
+    MonacoSuggest.PROFILE_SCOPE,
+    !!this.getFocusedItem()?.item.completion.documentation,
+  );
+};
 
 /** The suggestion list, while it is open. */
 export function getOpenSuggestions(

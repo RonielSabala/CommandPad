@@ -364,3 +364,27 @@ export const IfSyntax = {
   KEYWORD: "IF",
   ARITY: 3,
 } as const;
+
+// Names
+
+/** The keyword of every operation. */
+export type OperationName =
+  | (typeof OperationSyntax)[keyof typeof OperationSyntax]
+  | (typeof CaseSyntax)[keyof typeof CaseSyntax]
+  | (typeof TestSyntax)[keyof typeof TestSyntax]
+  | typeof SliceSyntax.KEYWORD
+  | typeof CountSyntax.KEYWORD
+  | (typeof StripSyntax)["BOTH" | "LEFT" | "RIGHT"]
+  | (typeof FillSyntax)["BOTH" | "LEFT" | "RIGHT"]
+  | (typeof JustSyntax)["CENTER" | "LEFT" | "RIGHT"]
+  | typeof ReplaceSyntax.KEYWORD
+  | typeof RemoveSyntax.KEYWORD
+  | typeof IndexSyntax.KEYWORD
+  | typeof InsertSyntax.KEYWORD
+  | typeof DateSyntax.KEYWORD
+  | typeof CalcSyntax.KEYWORD
+  | (typeof RoundSyntax)["ROUND" | "FLOOR" | "CEIL"]
+  | (typeof MatchSyntax)["STARTS_WITH" | "ENDS_WITH" | "CONTAINS"]
+  | (typeof LogicSyntax)["AND" | "OR" | "XOR" | "NOT"]
+  | (typeof CompareSyntax)["EQUALS" | "NOT_EQUALS" | "EQUALS_IGNORE_CASE"]
+  | typeof IfSyntax.KEYWORD;

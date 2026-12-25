@@ -1,5 +1,8 @@
 import { EventType, PASSIVE_CAPTURE } from "@/common/constants/events";
-import { MonacoParameterHints } from "@/common/editorConfig";
+import {
+  MonacoParameterHints,
+  OperationHintConfig,
+} from "@/common/editorConfig";
 import { toPx } from "@/utils/dom";
 import { clamp } from "@/utils/number";
 import { findScrollContainer, visibleBoxFor } from "@/utils/scrollParent";
@@ -7,6 +10,7 @@ import type { editor, IDisposable } from "monaco-editor";
 import { ParameterHintsWidget } from "monaco-editor/esm/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.js";
 import { SuggestContentWidget } from "monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestWidget.js";
 
+import { fitHintToSuggestions, getOperationHint } from "./operationHint";
 import { monaco } from "./setup";
 import { getOpenSuggestions } from "./suggest";
 
@@ -79,16 +83,32 @@ ParameterHintsWidget.prototype.getPosition = function () {
     return null;
   }
 
-  // A hint that was out of view has no size yet
-  hintHeight = this.getDomNode().offsetHeight || hintHeight;
-
   const { top, bottom, view } = line;
-  const fitsAbove = top - hintHeight >= view.top;
-  const fitsBelow = bottom + hintHeight <= view.bottom;
+  const above = top - view.top;
+  const below = view.bottom - bottom;
 
-  return !fitsAbove && fitsBelow
-    ? { ...placed, preference: [BELOW, ABOVE] }
-    : placed;
+  const node = this.getDomNode();
+  const { MAX_WIDTH_PROPERTY, MAX_HEIGHT_PROPERTY, MIN_HEIGHT } =
+    OperationHintConfig;
+
+  node.style.setProperty(MAX_WIDTH_PROPERTY, toPx(view.right - view.left));
+  node.style.setProperty(
+    MAX_HEIGHT_PROPERTY,
+    toPx(Math.max(above, below, MIN_HEIGHT)),
+  );
+
+  // A hint that was out of view has no size yet
+  hintHeight = node.offsetHeight || hintHeight;
+
+  // The suggestions open below
+  const showsAbove = getOperationHint()?.compact
+    ? hintHeight <= above || above > below
+    : hintHeight > below && above > below;
+
+  return {
+    ...placed,
+    preference: showsAbove ? [ABOVE, BELOW] : [BELOW, ABOVE],
+  };
 };
 
 ParameterHintsWidget.prototype.afterRender = function (_position, coordinate) {
@@ -99,12 +119,28 @@ ParameterHintsWidget.prototype.afterRender = function (_position, coordinate) {
 
 // The suggestions
 
-const { getPosition: getListPosition, afterRender: afterListRender } =
-  SuggestContentWidget.prototype;
+const {
+  show: showList,
+  hide: hideList,
+  getPosition: getListPosition,
+  afterRender: afterListRender,
+} = SuggestContentWidget.prototype;
+
+SuggestContentWidget.prototype.show = function () {
+  showList.call(this);
+  fitHintToSuggestions(this._editor);
+};
+
+SuggestContentWidget.prototype.hide = function () {
+  hideList.call(this);
+  fitHintToSuggestions(this._editor);
+};
+
+let drawingList = false;
 
 SuggestContentWidget.prototype.getPosition = function () {
   const placed = getListPosition.call(this);
-  return placed && visibleLine(this._editor) ? placed : null;
+  return drawingList || (placed && visibleLine(this._editor)) ? placed : null;
 };
 
 SuggestContentWidget.prototype.afterRender = function (position, coordinate) {
@@ -112,7 +148,12 @@ SuggestContentWidget.prototype.afterRender = function (position, coordinate) {
     shiftIntoView(this._editor, this.getDomNode(), coordinate.left);
   }
 
-  afterListRender.call(this, position, coordinate);
+  drawingList = true;
+  try {
+    afterListRender.call(this, position, coordinate);
+  } finally {
+    drawingList = false;
+  }
 };
 
 /** Keeps the open hint and suggestions at the caret while the page moves. */

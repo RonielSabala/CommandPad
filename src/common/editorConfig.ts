@@ -260,13 +260,21 @@ export const XmlValidation = {
 
 export const MonacoSuggest = {
   HIDDEN_STATE: 0,
+  PROFILE_SCOPE: 0,
   CONTROLLER_ID: "editor.contrib.suggestController",
   TRIGGER_ACTION_ID: "editor.action.triggerSuggest",
+  DETAILS_KEY: "expandSuggestionDocs",
 } as const;
 
 export const MonacoParameterHints = {
   CONTROLLER_ID: "editor.controller.parameterHints",
   TRIGGER_ACTION_ID: "editor.action.triggerParameterHints",
+} as const;
+
+export const OperationHintConfig = {
+  MIN_HEIGHT: 160,
+  MAX_WIDTH_PROPERTY: "--operation-hint-max-width",
+  MAX_HEIGHT_PROPERTY: "--operation-hint-max-height",
 } as const;
 
 export const VariableCompletionConfig = {

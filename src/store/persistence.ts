@@ -131,6 +131,7 @@ interface PersistedUiState {
   minimapPosition: PanelSide;
   maxPinnedHeadings: number;
   quickOpenRecents: number;
+  operationHintCollapsed: boolean;
   lastExportDestination: SyncDestination;
   lastExportFormat: ExportFormat;
   lastExportFilename: string;
@@ -159,6 +160,7 @@ export function saveUiState(ui: PersistedUiState): void {
         minimapPosition: ui.minimapPosition,
         maxPinnedHeadings: ui.maxPinnedHeadings,
         quickOpenRecents: ui.quickOpenRecents,
+        operationHintCollapsed: ui.operationHintCollapsed,
         lastExportDestination: ui.lastExportDestination,
         lastExportFormat: ui.lastExportFormat,
         lastExportFilename: ui.lastExportFilename,
@@ -222,6 +224,9 @@ export function loadUiState(): Partial<PersistedUiState> | null {
         : {}),
       ...(isNumber(saved.quickOpenRecents)
         ? { quickOpenRecents: toQuickOpenRecents(saved.quickOpenRecents) }
+        : {}),
+      ...(isBoolean(saved.operationHintCollapsed)
+        ? { operationHintCollapsed: saved.operationHintCollapsed }
         : {}),
       ...(isEnumValue(SyncDestination, saved.lastExportDestination)
         ? { lastExportDestination: saved.lastExportDestination }

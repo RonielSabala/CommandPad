@@ -147,6 +147,7 @@ export const SettingDefault = {
   COMMAND_PROMPT: true,
   MINIMAP: true,
   MINIMAP_POSITION: PanelSide.RIGHT,
+  OPERATION_HINT_COLLAPSED: false,
 } as const;
 
 export const SettingRangeConfig = {
@@ -311,6 +312,7 @@ export const SignatureText = {
   OPTIONAL: "?",
   TYPE: ": ",
   RETURNS: "->",
+  ASSIGN: "=",
 } as const;
 
 export const BlankFillConfig = {

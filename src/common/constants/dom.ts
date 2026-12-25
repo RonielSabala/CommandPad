@@ -109,7 +109,7 @@ export const AriaCurrent = {
 // Selectors
 
 export const MonacoSelector = {
-  SIGNATURE: `.parameter-hints-widget .code,
+  SIGNATURE: `.suggest-details .type,
     .suggest-widget .monaco-list-row:has(.codicon-symbol-function)
       :is(.signature-label, .details-label)`,
   INPUT: "textarea.inputarea",

@@ -26,6 +26,7 @@ import type {
   VaultStatus,
 } from "@/common/enums";
 import type { KeyBinding } from "@/common/keybindings";
+import type { OperationName } from "@/common/variableSyntax";
 
 // Supported UI languages
 export const Language = {
@@ -45,6 +46,12 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   [Language.EN]: "English",
   [Language.ES]: "Español",
 };
+
+/** What an operation does, and what each of its arguments is for. */
+export interface OperationText {
+  description: string;
+  arguments: readonly string[];
+}
 
 interface LegalSectionMessage {
   heading: string;
@@ -194,6 +201,12 @@ export interface Messages {
     accepts: (value: string) => string;
     acceptsNothing: string;
     returns: (value: string) => string;
+    description: string;
+    example: string;
+    showDetails: string;
+    hideDetails: string;
+    moreAbout: (operation: string) => string;
+    help: Record<OperationName, OperationText>;
   };
   variables: {
     title: string;
