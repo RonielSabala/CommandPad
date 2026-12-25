@@ -51,9 +51,11 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-6) var(--operation-hint-padding)
-    var(--operation-hint-padding);
+  padding: var(--space-6)
+    calc(var(--operation-hint-padding) - var(--scrollbar-size))
+    var(--operation-hint-padding) var(--operation-hint-padding);
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
 
