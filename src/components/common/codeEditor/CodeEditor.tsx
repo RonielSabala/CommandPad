@@ -46,7 +46,7 @@ import { getAppliedTheme, useStore } from "@/store/store";
 import { getTextCaretAtPoint, toPx, whenElementSettles } from "@/utils/dom";
 import { classNames, countLines, joinLines } from "@/utils/string";
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
-import type { Selection, editor } from "monaco-editor";
+import type { editor } from "monaco-editor";
 import {
   forwardRef,
   useCallback,
@@ -243,10 +243,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
     const pendingScrollTopRef = useRef<number | null>(null);
     const cancelSuggestRef = useRef<(() => void) | null>(null);
     const openingContextMenuRef = useRef(false);
-    const menuSelectionRef = useRef<{
-      selection: Selection;
-      version: number;
-    } | null>(null);
+    const awaitingMenuCloseRef = useRef(false);
 
     const overlayScrollTarget = useDomScrollTarget(overlayRef);
     const [scrollTarget, setScrollTarget] = useState<ScrollTarget | null>(null);
@@ -530,17 +527,12 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
       });
 
       const restoreAfterContextMenu = () => {
-        const before = menuSelectionRef.current;
-        const model = instance.getModel();
-        menuSelectionRef.current = null;
+        awaitingMenuCloseRef.current = false;
 
-        if (!before || !model || !focusIsAdrift()) {
-          return;
-        }
-
-        focus();
-        if (model.getVersionId() === before.version) {
-          instance.setSelection(before.selection);
+        if (focusIsAdrift()) {
+          focus();
+        } else {
+          maybeBlur();
         }
       };
 
@@ -551,27 +543,20 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
             return;
           }
 
-          const selection = instance.getSelection();
-          if (
-            selection &&
-            (openingContextMenuRef.current || isContextMenuOpen())
-          ) {
-            openingContextMenuRef.current = false;
-
-            // Closing fires a blur of its own
-            if (!menuSelectionRef.current) {
-              menuSelectionRef.current = {
-                selection,
-                version: model.getVersionId(),
-              };
-              whenContextMenuCloses(() =>
-                requestAnimationFrame(restoreAfterContextMenu),
-              );
-            }
-
+          if (awaitingMenuCloseRef.current) {
             return;
           }
 
+          if (openingContextMenuRef.current || isContextMenuOpen()) {
+            openingContextMenuRef.current = false;
+            awaitingMenuCloseRef.current = true;
+            whenContextMenuCloses(() =>
+              requestAnimationFrame(restoreAfterContextMenu),
+            );
+            return;
+          }
+
+          const selection = instance.getSelection();
           if (selection && !selection.isEmpty()) {
             instance.setPosition(selection.getStartPosition());
           }
