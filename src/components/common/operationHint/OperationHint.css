@@ -106,7 +106,7 @@
 /* Main card */
 
 .operation-hint-card {
-  --operation-hint-padding: var(--space-8);
+  --operation-hint-padding: var(--space-4);
 
   display: flex;
   flex-direction: column;
@@ -128,6 +128,8 @@
 }
 
 .operation-hint-card:has(.operation-hint-body) {
+  --operation-hint-padding: var(--space-8);
+
   width: var(--operation-hint-width);
 }
 
@@ -138,9 +140,10 @@
   align-items: flex-start;
   gap: var(--space-1);
   margin-inline: var(--operation-hint-padding);
-  padding-block: var(--space-4);
+  padding-block: var(--space-2);
 }
 
 .operation-hint-header:not(:last-child) {
+  padding-block: var(--space-4);
   border-bottom: var(--border-standard);
 }
