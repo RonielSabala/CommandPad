@@ -26,6 +26,7 @@ declare module "monaco-editor/esm/vs/editor/contrib/parameterHints/browser/param
     readonly editor: editor.ICodeEditor;
     readonly model: { cancel(): void };
     readonly visible: boolean;
+    updateMaxHeight(): void;
     render(hints: languages.SignatureHelp): void;
     hide(): void;
     getId(): string;

@@ -71,6 +71,8 @@ function shiftIntoView(
 
 // The argument hint
 
+ParameterHintsWidget.prototype.updateMaxHeight = () => {};
+
 let hintHeight = 0;
 
 const { getPosition: getHintPosition } = ParameterHintsWidget.prototype;
@@ -107,7 +109,7 @@ ParameterHintsWidget.prototype.getPosition = function () {
 
   return {
     ...placed,
-    preference: showsAbove ? [ABOVE, BELOW] : [BELOW, ABOVE],
+    preference: [showsAbove ? ABOVE : BELOW],
   };
 };
 
