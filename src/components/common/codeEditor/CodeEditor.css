@@ -225,7 +225,7 @@
   font-family: var(--font-mono);
   font-feature-settings: normal;
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: var(--popup-line-height);
 }
 
 .monaco-overflow-widgets .suggest-details .body > .docs {

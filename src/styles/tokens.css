@@ -235,6 +235,8 @@
   --sticky-inset: var(--space-4);
 
   --note-line-height: 1.65;
+  --popup-line-height: 1.45;
+
   --note-style-font-size: var(--text-sm);
   --note-style-line-height: calc(var(--note-style-font-size) * 1.2);
   --note-style-padding-block: var(--space-1);

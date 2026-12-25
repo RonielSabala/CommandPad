@@ -14,7 +14,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-weight: 500;
-  line-height: 1.45;
+  line-height: var(--popup-line-height);
   text-align: center;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
