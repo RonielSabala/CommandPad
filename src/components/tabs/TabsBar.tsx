@@ -1,11 +1,10 @@
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { DataAttr, ElementId } from "@/common/constants/dom";
 import { RunbookView } from "@/common/enums";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { PlusIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { getRunbookView, useStore, useStoreActions } from "@/store/store";
-import { classNames } from "@/utils/string";
 import { useCallback, useState } from "react";
 import { BodyText, Braces, FileEarmarkCode } from "react-bootstrap-icons";
 
@@ -44,26 +43,20 @@ export function TabsBar() {
           />
         ))}
       </div>
-      <button
+      <IconButton
         id="add-tab-btn"
-        aria-label={t.tabs.newTab}
-        {...tooltip(t.tabs.newTab)}
+        label={t.tabs.newTab}
         onClick={() => void createNewTab()}
       >
         <PlusIcon className={STANDARD_ICON_CLASS} />
-      </button>
+      </IconButton>
 
       {tabs.length > 0 && (
         <div id="runbook-view-actions">
-          <button
-            className={classNames(
-              "runbook-view-btn",
-              CssClass.BTN,
-              CssClass.BTN_ICON,
-              CssClass.BTN_SOFT_ICON,
-            )}
-            aria-label={toggleVariablesLabel}
-            {...tooltip(toggleVariablesLabel)}
+          <IconButton
+            look={IconButtonLook.SOFT}
+            className="runbook-view-btn"
+            label={toggleVariablesLabel}
             onClick={() => toggleRunbookView(RunbookView.VARIABLES)}
           >
             {showingVariables ? (
@@ -71,17 +64,12 @@ export function TabsBar() {
             ) : (
               <Braces className={CssClass.ICON_MD} />
             )}
-          </button>
+          </IconButton>
 
-          <button
-            className={classNames(
-              "runbook-view-btn",
-              CssClass.BTN,
-              CssClass.BTN_ICON,
-              CssClass.BTN_SOFT_ICON,
-            )}
-            aria-label={toggleSourceLabel}
-            {...tooltip(toggleSourceLabel)}
+          <IconButton
+            look={IconButtonLook.SOFT}
+            className="runbook-view-btn"
+            label={toggleSourceLabel}
             onClick={() => toggleRunbookView(RunbookView.SOURCE)}
           >
             {showingSource ? (
@@ -89,7 +77,7 @@ export function TabsBar() {
             ) : (
               <FileEarmarkCode className={CssClass.ICON_MD} />
             )}
-          </button>
+          </IconButton>
         </div>
       )}
     </div>

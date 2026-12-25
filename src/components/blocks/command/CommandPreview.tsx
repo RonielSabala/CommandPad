@@ -6,11 +6,7 @@ import {
   NON_BREAKING_SPACE,
   PREVIEW_SECRET_MASK,
 } from "@/common/config";
-import {
-  CssClass,
-  STANDARD_ICON_CLASS,
-  TOOL_ICON_BUTTON_CLASS,
-} from "@/common/constants/css";
+import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { AriaRole, ButtonType, DataAttr } from "@/common/constants/dom";
 import {
   ClampSurface,
@@ -20,6 +16,7 @@ import {
 } from "@/common/enums";
 import type { CommandSegment, ResolvedSpan, SpanOrigin } from "@/common/types";
 import { ClampToggle } from "@/components/common/codeEditor/ClampToggle";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { useDomScrollTarget } from "@/components/common/scrollTarget";
 import { StickyScrollbar } from "@/components/common/StickyScrollbar";
 import {
@@ -519,8 +516,10 @@ export const CommandPreview = memo(function CommandPreview({
           <EncryptedCopyWarning count={warnings.encrypted} copied={copied} />
         )}
 
-        <button
-          className={TOOL_ICON_BUTTON_CLASS}
+        <IconButton
+          look={IconButtonLook.TOOL}
+          label={t.command.copy}
+          tip={null}
           onClick={copy}
           disabled={!text}
         >
@@ -531,7 +530,7 @@ export const CommandPreview = memo(function CommandPreview({
           ) : (
             <CopyIcon className={STANDARD_ICON_CLASS} />
           )}
-        </button>
+        </IconButton>
       </div>
 
       {clamp.overflows && (

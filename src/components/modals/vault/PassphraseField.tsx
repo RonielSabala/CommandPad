@@ -1,10 +1,9 @@
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import { AutoComplete, ButtonType, InputType } from "@/common/constants/dom";
+import { STANDARD_ICON_CLASS } from "@/common/constants/css";
+import { AutoComplete, InputType } from "@/common/constants/dom";
 import { Key } from "@/common/constants/events";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { EyeIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
-import { classNames } from "@/utils/string";
 import { useId, useState } from "react";
 
 import "./PassphraseField.css";
@@ -59,20 +58,15 @@ export function PassphraseField({
           }}
         />
 
-        <button
-          className={classNames(
-            "passphrase-reveal",
-            CssClass.BTN,
-            CssClass.BTN_FLAT_ICON,
-          )}
-          type={ButtonType.BUTTON}
+        <IconButton
+          look={IconButtonLook.FLAT}
+          className="passphrase-reveal"
+          label={toggleLabel}
           onClick={() => setRevealed((shown) => !shown)}
           disabled={disabled}
-          {...tooltip(toggleLabel)}
-          aria-label={toggleLabel}
         >
           <EyeIcon slashed={!revealed} className={STANDARD_ICON_CLASS} />
-        </button>
+        </IconButton>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { CssClass, SEMIBOLD_ICON_CLASS } from "@/common/constants/css";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton } from "@/components/common/IconButton";
 import { MatchCaseIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { useStoreActions } from "@/store/store";
@@ -36,17 +36,16 @@ export function SearchToggles({ search }: Props) {
     const pressed = search[option];
 
     return (
-      <button
+      <IconButton
         key={option}
         className={classNames("search-toggle", CssClass.TOGGLE_BUTTON)}
-        aria-label={label}
+        label={label}
         aria-pressed={pressed}
-        {...tooltip(label)}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setLibrarySearch({ [option]: !pressed })}
       >
         <Icon className={iconClass} />
-      </button>
+      </IconButton>
     );
   });
 }

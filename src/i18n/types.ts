@@ -460,6 +460,7 @@ export interface Messages {
   };
   command: {
     emptyPreview: string;
+    copy: string;
     changeLanguage: string;
     showEditor: string;
     hideEditor: string;

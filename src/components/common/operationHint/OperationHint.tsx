@@ -1,11 +1,11 @@
 import { SignatureText } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
-import { Anchor, ButtonType } from "@/common/constants/dom";
+import { Anchor } from "@/common/constants/dom";
 import { AppRoute } from "@/common/constants/routes";
 import { OperationHintConfig } from "@/common/editorConfig";
 import { FramedSection } from "@/components/common/FramedSection";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { ReferenceName } from "@/components/common/VariableSourceName";
-import { tooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import type { OperationHint as Hint } from "@/monaco/operationHint";
 import { useStore, useStoreActions } from "@/store/store";
@@ -166,19 +166,17 @@ function HintButton({
   onClick,
 }: HintButtonProps) {
   return (
-    <button
-      type={ButtonType.BUTTON}
-      className={classNames(CssClass.BTN, CssClass.BTN_SOFT_ICON)}
-      aria-label={label}
+    <IconButton
+      look={IconButtonLook.SOFT}
+      label={label}
       aria-expanded={expanded}
       tabIndex={-1}
       onClick={onClick}
-      {...tooltip(label)}
     >
       <ButtonIcon
         className={classNames(CssClass.ICON_SM, CssClass.ICON_SEMIBOLD)}
       />
-    </button>
+    </IconButton>
   );
 }
 

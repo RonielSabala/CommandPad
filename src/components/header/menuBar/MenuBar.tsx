@@ -7,6 +7,7 @@ import {
   type ContextMenuAnchor,
 } from "@/components/common/contextMenu/ContextMenu";
 import { ContextMenuSubmenu } from "@/components/common/contextMenu/ContextMenuSubmenu";
+import { IconButton } from "@/components/common/IconButton";
 import { useTranslation } from "@/i18n";
 import { classNames, classSelector } from "@/utils/string";
 import {
@@ -136,13 +137,14 @@ export function MenuBar() {
       role={AriaRole.MENU_BAR}
       onKeyDown={onKeyDown}
     >
-      <button
+      <IconButton
         className="menu-bar-item menu-bar-folded"
-        aria-label={t.menuBar.title}
+        label={t.menuBar.title}
+        tip={null}
         {...triggerProps(null)}
       >
         <List className={CssClass.ICON} />
-      </button>
+      </IconButton>
 
       {MENU_ORDER.map((menu) => (
         <button

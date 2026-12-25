@@ -10,6 +10,7 @@ import {
 import type { Block, Tab } from "@/common/types";
 import { VariableSyntax } from "@/common/variableSyntax";
 import { FramedSection } from "@/components/common/FramedSection";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { BlockLinks } from "@/components/common/tooltip/BlockLinks";
 import type { RichTooltipControls } from "@/components/common/tooltip/richTooltip";
 import {
@@ -292,15 +293,15 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
           )}
 
           {canGoTo && (
-            <button
-              type={ButtonType.BUTTON}
-              className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
-              aria-label={t.command.goToDefinition}
+            <IconButton
+              look={IconButtonLook.FLAT}
+              label={t.command.goToDefinition}
+              tip={null}
               title={t.command.goToDefinitionTitle(titleName(key))}
               onClick={() => goToVariable(variableId)}
             >
               <BoxArrowUpRight className={CssClass.ICON_SM} />
-            </button>
+            </IconButton>
           )}
         </>
       )

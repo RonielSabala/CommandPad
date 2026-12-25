@@ -1,4 +1,5 @@
 import { CssClass } from "@/common/constants/css";
+import { IconButton } from "@/components/common/IconButton";
 import { tooltip } from "@/components/common/tooltip/tooltip";
 import { XIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
@@ -47,16 +48,16 @@ export function CloudSelectionPills({ listedIds }: Props) {
             />
 
             <span className="cloud-selection-pill-name">{entry.name}</span>
-            <button
+
+            <IconButton
               className="cloud-selection-pill-drop"
-              {...tooltip(dropTitle)}
-              aria-label={dropTitle}
+              label={dropTitle}
               onClick={() => toggleCloudSelected(entry)}
             >
               <XIcon
                 className={classNames(CssClass.ICON_SM, CssClass.ICON_BOLD)}
               />
-            </button>
+            </IconButton>
           </span>
         );
       })}

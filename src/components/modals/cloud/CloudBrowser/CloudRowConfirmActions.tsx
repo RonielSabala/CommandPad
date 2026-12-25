@@ -1,7 +1,6 @@
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { STANDARD_ICON_CLASS } from "@/common/constants/css";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { CheckIcon, XIcon } from "@/components/icons";
-import { classNames } from "@/utils/string";
 
 interface CloudRowConfirmActionsProps {
   onConfirm: () => void;
@@ -20,24 +19,22 @@ export function CloudRowConfirmActions({
 }: CloudRowConfirmActionsProps) {
   return (
     <div className="cloud-browser-row-actions">
-      <button
-        className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+      <IconButton
+        look={IconButtonLook.FLAT}
+        label={confirmTitle}
         onClick={onConfirm}
         disabled={confirmDisabled}
-        aria-label={confirmTitle}
-        {...tooltip(confirmTitle)}
       >
         <CheckIcon className={STANDARD_ICON_CLASS} />
-      </button>
+      </IconButton>
 
-      <button
-        className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+      <IconButton
+        look={IconButtonLook.FLAT}
+        label={cancelTitle}
         onClick={onCancel}
-        aria-label={cancelTitle}
-        {...tooltip(cancelTitle)}
       >
         <XIcon className={STANDARD_ICON_CLASS} />
-      </button>
+      </IconButton>
     </div>
   );
 }

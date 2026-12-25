@@ -171,7 +171,6 @@ export const CssClass = {
 export const HEADER_ICON_CLASS = `${CssClass.ICON} ${CssClass.ICON_BOLD}`;
 export const SEMIBOLD_ICON_CLASS = `${CssClass.ICON_MD} ${CssClass.ICON_SEMIBOLD}`;
 export const STANDARD_ICON_CLASS = `${CssClass.ICON_MD} ${CssClass.ICON_BOLD}`;
-export const TOOL_ICON_BUTTON_CLASS = `${CssClass.BTN} ${CssClass.BTN_ICON} ${CssClass.BTN_SOFT_ICON} ${CssClass.BTN_TOOL}`;
 
 // Reveal tones
 

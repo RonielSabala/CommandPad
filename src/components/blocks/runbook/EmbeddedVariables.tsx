@@ -2,6 +2,7 @@ import { CssClass } from "@/common/constants/css";
 import { CodeModelScope } from "@/common/editorConfig";
 import { TooltipVariant, VariableEntryKind } from "@/common/enums";
 import type { RunbookBlock, Variable, VariableSection } from "@/common/types";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { useScopedTab } from "@/components/tabs/tabScope";
 import { OptionScopeContext } from "@/components/variables/optionScopeContext";
@@ -300,18 +301,14 @@ function EmbeddedVariable({
           </div>
 
           {overridden && (
-            <button
-              className={classNames(
-                "embedded-variable-reset",
-                CssClass.BTN,
-                CssClass.BTN_FLAT_ICON,
-              )}
+            <IconButton
+              look={IconButtonLook.FLAT}
+              className="embedded-variable-reset"
+              label={t.runbookBlock.resetOverride}
               onClick={() => onChange(variable, variable.value)}
-              aria-label={t.runbookBlock.resetOverride}
-              {...tooltip(t.runbookBlock.resetOverride)}
             >
               <ArrowCounterclockwise className={CssClass.ICON_MD} />
-            </button>
+            </IconButton>
           )}
         </>
       }

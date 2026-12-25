@@ -1,8 +1,4 @@
-import {
-  CssClass,
-  STANDARD_ICON_CLASS,
-  TOOL_ICON_BUTTON_CLASS,
-} from "@/common/constants/css";
+import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { ScrollIntoView } from "@/common/constants/dom";
 import { CodeModelScope, EditorLanguage } from "@/common/editorConfig";
 import {
@@ -23,7 +19,7 @@ import {
 } from "@/components/common/codeEditor/CodeEditor";
 import { useCodeRendering } from "@/components/common/codeEditor/codeRendering";
 import { DragImage } from "@/components/common/DragImage";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { RunbookIcon } from "@/components/icons";
 import { ProviderSelect } from "@/components/modals/cloud/ProviderSelect";
 import { useScopedTab } from "@/components/tabs/tabScope";
@@ -293,8 +289,9 @@ export function RunbookBlock({
             <EmbedUnlock embed={embed} />
 
             {canSwitchView && (
-              <button
-                className={TOOL_ICON_BUTTON_CLASS}
+              <IconButton
+                look={IconButtonLook.TOOL}
+                label={viewLabel}
                 onClick={() => {
                   keepInViewOnSwitch();
                   setRunbookEmbedView(
@@ -304,15 +301,13 @@ export function RunbookBlock({
                       : RunbookEmbedView.VARIABLES,
                   );
                 }}
-                aria-label={viewLabel}
-                {...tooltip(viewLabel)}
               >
                 {showingVariables ? (
                   <BodyText className={CssClass.ICON_MD} />
                 ) : (
                   <Braces className={CssClass.ICON_MD} />
                 )}
-              </button>
+              </IconButton>
             )}
 
             <EmbedActions embed={embed} />

@@ -857,6 +857,7 @@ export const en: Messages = {
   },
   command: {
     emptyPreview: "empty command",
+    copy: "Copy command",
     changeLanguage: "Change the editor language",
     showEditor: "Show editor",
     hideEditor: "Hide editor",

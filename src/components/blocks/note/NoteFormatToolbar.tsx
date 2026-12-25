@@ -1,14 +1,10 @@
 import { TooltipConfig } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
-import {
-  AriaRole,
-  ButtonType,
-  SelectionDirection,
-} from "@/common/constants/dom";
+import { AriaRole, SelectionDirection } from "@/common/constants/dom";
 import { EventType, PASSIVE, PASSIVE_CAPTURE } from "@/common/constants/events";
 import { NoteFormat, NoteFormatState } from "@/common/enums";
 import { bindingLabel, SPACED_BINDING_SEPARATOR } from "@/common/keybindings";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { ClearFormattingIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { getTextareaRangeRects, toPx } from "@/utils/dom";
@@ -255,25 +251,23 @@ export function NoteFormatToolbar({
               : label;
 
             return (
-              <button
+              <IconButton
                 key={format}
-                type={ButtonType.BUTTON}
+                look={IconButtonLook.SOFT}
                 className={classNames(
                   "note-format-button",
                   boldIcons && "is-bold-icon",
                   state === NoteFormatState.ON && "is-active",
-                  CssClass.BTN,
-                  CssClass.BTN_SOFT_ICON,
                 )}
-                aria-label={label}
+                label={label}
+                tip={disabled ? null : hint}
                 aria-pressed={action ? undefined : state === NoteFormatState.ON}
                 aria-disabled={disabled}
                 tabIndex={-1}
                 onClick={disabled ? undefined : () => apply(format)}
-                {...tooltip(disabled ? null : hint)}
               >
                 <Icon className={CssClass.ICON} />
-              </button>
+              </IconButton>
             );
           })}
         </Fragment>

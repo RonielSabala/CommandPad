@@ -1,6 +1,6 @@
 import { CssClass } from "@/common/constants/css";
 import { AriaRole } from "@/common/constants/dom";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton } from "@/components/common/IconButton";
 import { classNames } from "@/utils/string";
 import { CheckCircleFill, Circle } from "react-bootstrap-icons";
 
@@ -12,12 +12,11 @@ interface Props {
 
 export function CloudSelectCircle({ selected, title, onToggle }: Props) {
   return (
-    <button
+    <IconButton
       className={classNames("cloud-browser-row-select", selected && "is-on")}
+      label={title}
       role={AriaRole.CHECKBOX}
       aria-checked={selected}
-      {...tooltip(title)}
-      aria-label={title}
       onClick={onToggle}
     >
       {selected ? (
@@ -25,6 +24,6 @@ export function CloudSelectCircle({ selected, title, onToggle }: Props) {
       ) : (
         <Circle className={CssClass.ICON_MD} />
       )}
-    </button>
+    </IconButton>
   );
 }

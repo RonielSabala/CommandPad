@@ -1,13 +1,10 @@
-import {
-  CssClass,
-  STANDARD_ICON_CLASS,
-  TOOL_ICON_BUTTON_CLASS,
-} from "@/common/constants/css";
+import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { ActionsMenu } from "@/components/common/contextMenu/ActionsMenu";
 import {
   ContextMenuAlign,
   ContextMenuItem,
 } from "@/components/common/contextMenu/ContextMenu";
+import { IconButtonLook } from "@/components/common/IconButton";
 import { ClipIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { useStoreActions } from "@/store/store";
@@ -21,7 +18,7 @@ export function LibraryImportMenu() {
     <ActionsMenu
       title={t.runbooks.importOptions}
       className="library-import-menu"
-      triggerClassName={TOOL_ICON_BUTTON_CLASS}
+      look={IconButtonLook.TOOL}
       align={ContextMenuAlign.END}
       horizontal
     >

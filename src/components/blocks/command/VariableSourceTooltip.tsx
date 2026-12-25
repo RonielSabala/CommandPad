@@ -3,6 +3,7 @@ import { CssClass, SourceClass } from "@/common/constants/css";
 import { ButtonType } from "@/common/constants/dom";
 import { AppMode, RevealTone } from "@/common/enums";
 import type { SpanOrigin } from "@/common/types";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import type { RichTooltipControls } from "@/components/common/tooltip/richTooltip";
 import {
   PLAIN_TOOLTIP_LINK,
@@ -292,15 +293,15 @@ export function VariableSourceTooltip({
   const goToLink = embed
     ? goToText
     : canGoTo && (
-        <button
-          type={ButtonType.BUTTON}
-          className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
-          aria-label={t.command.goToDefinition}
+        <IconButton
+          look={IconButtonLook.FLAT}
+          label={t.command.goToDefinition}
+          tip={null}
           title={title}
           onClick={goToDefinition}
         >
           <BoxArrowUpRight className={CssClass.ICON_SM} />
-        </button>
+        </IconButton>
       );
 
   const editLink = hostVariable && (
