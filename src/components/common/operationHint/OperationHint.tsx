@@ -89,7 +89,7 @@ function Details({ keyword, details, argument, parameter }: DetailsProps) {
   return (
     <div className="operation-hint-body">
       <h3>{operations.description}</h3>
-      <div className="operation-hint-description">{details.description}</div>
+      <div>{details.description}</div>
 
       <h3>{operations.example}</h3>
       <Example example={details.example} argument={argument} />
