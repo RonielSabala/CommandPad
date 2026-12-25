@@ -63,7 +63,7 @@ describe("summarizeOperation", () => {
   it.each([
     [
       "len",
-      "Counts the characters in the value.\n\nBRANCH = main\n{BRANCH|len} -> 4",
+      "Counts the characters in the value.\n\nWORD = hello\n{WORD|len} -> 5",
     ],
     [
       "OR",

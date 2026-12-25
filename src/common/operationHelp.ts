@@ -23,28 +23,26 @@ function unnamed(
   return { call, variable, unnamed: true };
 }
 
-const PRODUCTION = { key: "STAGE", value: "production" };
-
 export const OPERATION_HELP: Record<OperationName, OperationHelp> = {
   slice: {
     section: DocsSectionId.VARIABLE_SLICING,
-    sample: on("CODE", "a1b2c3d4", "slice(0; 6; 2)"),
+    sample: on("WORD", "notebook", "slice(0; 4)"),
   },
   len: {
     section: DocsSectionId.VARIABLE_LEN,
-    sample: on("BRANCH", "main", "len"),
+    sample: on("WORD", "hello", "len"),
   },
   count: {
     section: DocsSectionId.VARIABLE_COUNT,
-    sample: on("FOLDER", "/var/log/nginx", "count(/)"),
+    sample: on("WORD", "banana", "count(a)"),
   },
   key: {
     section: DocsSectionId.VARIABLE_KEY,
-    sample: on("REGION", "eu-west", "key"),
+    sample: on("CITY", "Paris", "key"),
   },
   hash: {
     section: DocsSectionId.VARIABLE_HASH,
-    sample: on("VERSION", "1.4.2", "hash"),
+    sample: on("WORD", "hello", "hash"),
   },
   date: {
     section: DocsSectionId.VARIABLE_DATE,
@@ -52,169 +50,169 @@ export const OPERATION_HELP: Record<OperationName, OperationHelp> = {
   },
   calc: {
     section: DocsSectionId.VARIABLE_CALC,
-    sample: unnamed("calc({MINUTES} * 60)", { key: "MINUTES", value: "5" }),
+    sample: unnamed("calc(10 + 5)"),
   },
 
   // Rounding
   round: {
     section: DocsSectionId.VARIABLE_CALC,
-    sample: on("LOAD", "2.718", "round(1)"),
+    sample: on("PRICE", "4.76", "round(1)"),
   },
   floor: {
     section: DocsSectionId.VARIABLE_CALC,
-    sample: on("LOAD", "2.79", "floor(1)"),
+    sample: on("PRICE", "4.76", "floor(1)"),
   },
   ceil: {
     section: DocsSectionId.VARIABLE_CALC,
-    sample: on("LOAD", "2.71", "ceil(1)"),
+    sample: on("PRICE", "4.71", "ceil(1)"),
   },
 
   // Case
   snakecase: {
     section: DocsSectionId.VARIABLE_CASE,
-    sample: on("NAME", "user login", "snakecase"),
+    sample: on("GREETING", "good morning", "snakecase"),
   },
   kebabcase: {
     section: DocsSectionId.VARIABLE_CASE,
-    sample: on("NAME", "user login", "kebabcase"),
+    sample: on("GREETING", "good morning", "kebabcase"),
   },
   camelcase: {
     section: DocsSectionId.VARIABLE_CASE,
-    sample: on("NAME", "user login", "camelcase"),
+    sample: on("GREETING", "good morning", "camelcase"),
   },
   pascalcase: {
     section: DocsSectionId.VARIABLE_CASE,
-    sample: on("NAME", "user login", "pascalcase"),
+    sample: on("GREETING", "good morning", "pascalcase"),
   },
   capitalize: {
     section: DocsSectionId.VARIABLE_CASE,
-    sample: on("NAME", "user login", "capitalize"),
+    sample: on("GREETING", "good morning", "capitalize"),
   },
   title: {
     section: DocsSectionId.VARIABLE_CASE,
-    sample: on("NAME", "user login", "title"),
+    sample: on("GREETING", "good morning", "title"),
   },
   lowercase: {
     section: DocsSectionId.VARIABLE_CASE,
-    sample: on("NAME", "User Login", "lowercase"),
+    sample: on("GREETING", "GOOD MORNING", "lowercase"),
   },
   uppercase: {
     section: DocsSectionId.VARIABLE_CASE,
-    sample: on("NAME", "user login", "uppercase"),
+    sample: on("GREETING", "good morning", "uppercase"),
   },
   swapcase: {
     section: DocsSectionId.VARIABLE_CASE,
-    sample: on("NAME", "User Login", "swapcase"),
+    sample: on("GREETING", "Good Morning", "swapcase"),
   },
 
   // Ends
   strip: {
     section: DocsSectionId.VARIABLE_STRIP,
-    sample: on("TITLE", '"draft"', 'strip(")'),
+    sample: on("WORD", '"hello"', 'strip(")'),
   },
   lstrip: {
     section: DocsSectionId.VARIABLE_STRIP,
-    sample: on("VERSION", "v1.4.2", "lstrip(v)"),
+    sample: on("PRICE", "$25", "lstrip($)"),
   },
   rstrip: {
     section: DocsSectionId.VARIABLE_STRIP,
-    sample: on("FILE", "backup.zip", "rstrip(.zip)"),
+    sample: on("FILE", "photo.jpg", "rstrip(.jpg)"),
   },
   fill: {
     section: DocsSectionId.VARIABLE_FILL,
-    sample: on("TITLE", "Deploy", "fill(~; 3)"),
+    sample: on("WORD", "sale", "fill(★; 3)"),
   },
   lfill: {
     section: DocsSectionId.VARIABLE_FILL,
-    sample: on("TITLE", "Deploy", "lfill(~; 3)"),
+    sample: on("WORD", "sale", "lfill(★; 3)"),
   },
   rfill: {
     section: DocsSectionId.VARIABLE_FILL,
-    sample: on("TITLE", "Deploy", "rfill(~; 3)"),
+    sample: on("WORD", "sale", "rfill(★; 3)"),
   },
   just: {
     section: DocsSectionId.VARIABLE_FILL,
-    sample: on("SERVICE", "api", "just(~; 9)"),
+    sample: on("WORD", "sale", "just(★; 8)"),
   },
   ljust: {
     section: DocsSectionId.VARIABLE_FILL,
-    sample: on("SERVICE", "api", "ljust(~; 9)"),
+    sample: on("WORD", "sale", "ljust(★; 6)"),
   },
   rjust: {
     section: DocsSectionId.VARIABLE_FILL,
-    sample: on("TICKET", "42", "rjust(0; 5)"),
+    sample: on("NUMBER", "7", "rjust(0; 3)"),
   },
 
   // Parts
   replace: {
     section: DocsSectionId.VARIABLE_REPLACE,
-    sample: on("BRANCH", "fix/login/form", "replace(/;-)"),
+    sample: on("PET", "black cat", "replace(cat;dog)"),
   },
   remove: {
     section: DocsSectionId.VARIABLE_REPLACE,
-    sample: on("SIZE", "1,250,000", "remove(,)"),
+    sample: on("PHONE", "555-1234", "remove(-)"),
   },
   index: {
     section: DocsSectionId.VARIABLE_INSERT,
-    sample: on("FILE", "backup.zip", "index(.)"),
+    sample: on("WORD", "hello", "index(o)"),
   },
   insert: {
     section: DocsSectionId.VARIABLE_INSERT,
-    sample: on("FILE", "backup.zip", "insert(-old; 6)"),
+    sample: on("PHONE", "5551234", "insert(-; 3)"),
   },
 
   // Questions
   isupper: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("REGION", "EU-WEST", "isupper"),
+    sample: on("WORD", "HELLO", "isupper"),
   },
   islower: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("REGION", "eu-west", "islower"),
+    sample: on("WORD", "hello", "islower"),
   },
   istitle: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("NAME", "User Login", "istitle"),
+    sample: on("GREETING", "Good Morning", "istitle"),
   },
   isnumeric: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("RATIO", "½", "isnumeric"),
+    sample: on("AMOUNT", "½", "isnumeric"),
   },
   isdigit: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("PORT", "8080", "isdigit"),
+    sample: on("AGE", "25", "isdigit"),
   },
   isalnum: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("CODE", "a1b2c3d4", "isalnum"),
+    sample: on("CODE", "abc123", "isalnum"),
   },
   isalpha: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("CODE", "a1b2c3d4", "isalpha"),
+    sample: on("WORD", "hello", "isalpha"),
   },
   isspace: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("NAME", "user login", "isspace"),
+    sample: on("WORD", "hello", "isspace"),
   },
   isascii: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("CITY", "Málaga", "isascii"),
+    sample: on("WORD", "café", "isascii"),
   },
   isempty: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("BRANCH", "main", "isempty"),
+    sample: on("WORD", "hello", "isempty"),
   },
   startswith: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("BRANCH", "hotfix/login", "startswith(release/; hotfix/)"),
+    sample: on("WORD", "sunflower", "startswith(sun)"),
   },
   endswith: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("FILE", "photo.png", "endswith(.jpg; .png)"),
+    sample: on("WORD", "sunflower", "endswith(flower)"),
   },
   contains: {
     section: DocsSectionId.VARIABLE_BOOLEAN,
-    sample: on("BRANCH", "hotfix/login", "contains(login; signup)"),
+    sample: on("WORD", "sunflower", "contains(flow)"),
   },
 
   // Logic
@@ -236,20 +234,20 @@ export const OPERATION_HELP: Record<OperationName, OperationHelp> = {
   },
   EQUALS: {
     section: DocsSectionId.VARIABLE_LOGIC,
-    sample: unnamed("EQUALS({STAGE}; production)", PRODUCTION),
+    sample: unnamed("EQUALS(hello; hello)"),
   },
   NOTEQUALS: {
     section: DocsSectionId.VARIABLE_LOGIC,
-    sample: unnamed("NOTEQUALS({STAGE}; staging)", PRODUCTION),
+    sample: unnamed("NOTEQUALS(hello; goodbye)"),
   },
   EQUALSIGNORECASE: {
     section: DocsSectionId.VARIABLE_LOGIC,
-    sample: unnamed("EQUALSIGNORECASE({STAGE}; Production)", PRODUCTION),
+    sample: unnamed("EQUALSIGNORECASE(hello; HELLO)"),
   },
   IF: {
     section: DocsSectionId.VARIABLE_CONDITIONAL,
-    sample: unnamed("IF({DEBUG}; verbose; quiet)", {
-      key: "DEBUG",
+    sample: unnamed("IF({RAINING}; umbrella; sunglasses)", {
+      key: "RAINING",
       value: "true",
     }),
   },
