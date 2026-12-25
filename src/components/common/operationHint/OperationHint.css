@@ -62,10 +62,16 @@
   color: var(--color-text-primary);
   font-size: inherit;
   font-weight: 600;
+  font-family: var(--font-docs);
 }
 
 .operation-hint-body > h3 + div {
   margin-bottom: var(--space-3);
+}
+
+.operation-hint-description,
+.operation-hint-body td {
+  font-family: var(--font-docs);
 }
 
 .operation-hint-body > .framed-section {
@@ -96,6 +102,7 @@
 
 .operation-hint-body > .tooltip-link {
   margin-top: var(--space-4);
+  font-family: var(--font-docs);
 }
 
 /* Main card */
