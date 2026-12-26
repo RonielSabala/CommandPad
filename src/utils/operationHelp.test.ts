@@ -36,7 +36,7 @@ describe("operationDetails", () => {
   );
 
   it.each(OPERATIONS)(
-    "shows $keyword working with all its arguments",
+    "shows $keyword working with every argument it requires",
     ({ keyword, definition }) => {
       const { example } = operationDetails(keyword, EN)!;
       const { variable, body } = example;
@@ -49,7 +49,8 @@ describe("operationDetails", () => {
       const call = operationCall(body.slice(body.indexOf("|") + 1))!;
       expect(call.keyword).toBe(keyword);
       expect(call.args?.length ?? 0).toBeGreaterThanOrEqual(
-        definition.signature.parameters.length,
+        definition.signature.parameters.filter(({ optional }) => !optional)
+          .length,
       );
     },
   );

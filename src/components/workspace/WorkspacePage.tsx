@@ -1,4 +1,5 @@
 import { PanelId, SelectionGroup } from "@/common/enums";
+import { EditorSetup } from "@/components/common/codeEditor/EditorSetup";
 import { PanelShell } from "@/components/common/panel/PanelShell";
 import { useWorkspaceBodyClasses } from "@/hooks/useBodyClasses";
 import { useLassoSelection } from "@/hooks/useLassoSelection";
@@ -36,11 +37,14 @@ export function WorkspacePage() {
 
   return (
     <>
+      <EditorSetup />
+
       <PanelShell panelId={PanelId.SIDEBAR} id="app-shell">
         <Header />
         <VariablesViewContext.Provider value>
           <Sidebar />
         </VariablesViewContext.Provider>
+
         <RunbookImportInput />
         <MainPanel />
         <SelectionCount />

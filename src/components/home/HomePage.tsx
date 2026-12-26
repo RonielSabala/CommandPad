@@ -1,19 +1,15 @@
 import { CssClass, HEADER_ICON_CLASS } from "@/common/constants/css";
 import { AppRoute } from "@/common/constants/routes";
-import { BlocksList } from "@/components/blocks/BlocksList";
 import { NoteText } from "@/components/blocks/note/NoteText";
-import { demoCommand, demoVariable } from "@/components/docs/demos/demoSeeds";
-import {
-  DemoVariableRows,
-  DemoWorkspace,
-} from "@/components/docs/demos/DemoWorkspace";
+import { PageSpinner } from "@/components/common/PageSpinner";
 import { BookIcon } from "@/components/icons";
 import { PageFooter } from "@/components/sidebar/Footer";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import "@/components/site/SitePage.css";
-import { useLanguage, useTranslation } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { hasVisitedHome, markHomeVisited } from "@/utils/session";
 import { classNames } from "@/utils/string";
+import { lazy, Suspense } from "react";
 import {
   Book,
   BoxArrowInRight,
@@ -29,6 +25,10 @@ import { Link, Navigate } from "react-router-dom";
 import "./HomePage.css";
 import { SymbolField } from "./SymbolField";
 
+const HomeDemo = lazy(async () => ({
+  default: (await import("./HomeDemo")).HomeDemo,
+}));
+
 const FEATURE_ICONS: Icon[] = [
   Braces,
   Clipboard,
@@ -40,7 +40,6 @@ const FEATURE_ICONS: Icon[] = [
 
 export function HomePage() {
   const t = useTranslation();
-  const language = useLanguage();
 
   if (hasVisitedHome()) {
     return <Navigate to={AppRoute.WORKSPACE} replace />;
@@ -99,25 +98,12 @@ export function HomePage() {
               <p className="home-section-hint">
                 <NoteText text={t.home.demo.hint} />
               </p>
-              <DemoWorkspace
-                key={language}
-                className="home-demo-workspace"
-                tabs={[
-                  {
-                    variables: [
-                      demoVariable("user", "admin"),
-                      demoVariable("HOST", "192.168.1.50"),
-                    ],
-                    blocks: [
-                      demoCommand("ssh {user}@{HOST}"),
-                      demoCommand("ping {HOST}"),
-                    ],
-                  },
-                ]}
+
+              <Suspense
+                fallback={<PageSpinner className="home-demo-loading" />}
               >
-                <DemoVariableRows />
-                <BlocksList />
-              </DemoWorkspace>
+                <HomeDemo />
+              </Suspense>
             </section>
           </div>
         </div>

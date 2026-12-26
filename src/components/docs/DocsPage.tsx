@@ -5,6 +5,7 @@ import {
 } from "@/common/constants/docs";
 import { EventType } from "@/common/constants/events";
 import { PanelId } from "@/common/enums";
+import { EditorSetup } from "@/components/common/codeEditor/EditorSetup";
 import { PanelShell } from "@/components/common/panel/PanelShell";
 import { NoticeHostContext } from "@/components/workspace/noticeHost";
 import { useTranslation } from "@/i18n";
@@ -48,38 +49,42 @@ export function DocsPage() {
   }, [goTo]);
 
   return (
-    <PanelShell panelId={PanelId.DOCS_TOC} id="docs-shell">
-      <DocsHeader />
+    <>
+      <EditorSetup />
 
-      <DocsToc pageId={id} collapse={collapse} onNavigate={goTo} />
+      <PanelShell panelId={PanelId.DOCS_TOC} id="docs-shell">
+        <DocsHeader />
 
-      <main id="docs-main" className={CssClass.PANEL_CARD}>
-        <div ref={scrollRef} id="docs-scroll">
-          <article id="docs-article">
-            {previousId && <DocsPageBack id={previousId} onNavigate={goTo} />}
+        <DocsToc pageId={id} collapse={collapse} onNavigate={goTo} />
 
-            <NoticeHostContext.Provider value={pageBar}>
-              <DocsSection
-                id={id}
-                level={level}
-                number={SECTION_NUMBERS[id]}
-                title={t.docs.toc[id]}
-              >
-                <Content />
-              </DocsSection>
-            </NoticeHostContext.Provider>
-          </article>
-        </div>
+        <main id="docs-main" className={CssClass.PANEL_CARD}>
+          <div ref={scrollRef} id="docs-scroll">
+            <article id="docs-article">
+              {previousId && <DocsPageBack id={previousId} onNavigate={goTo} />}
 
-        <DocsPageNav
-          previousId={previousId}
-          nextId={nextId}
-          position={position}
-          total={total}
-          onNavigate={goTo}
-          barRef={setPageBar}
-        />
-      </main>
-    </PanelShell>
+              <NoticeHostContext.Provider value={pageBar}>
+                <DocsSection
+                  id={id}
+                  level={level}
+                  number={SECTION_NUMBERS[id]}
+                  title={t.docs.toc[id]}
+                >
+                  <Content />
+                </DocsSection>
+              </NoticeHostContext.Provider>
+            </article>
+          </div>
+
+          <DocsPageNav
+            previousId={previousId}
+            nextId={nextId}
+            position={position}
+            total={total}
+            onNavigate={goTo}
+            barRef={setPageBar}
+          />
+        </main>
+      </PanelShell>
+    </>
   );
 }

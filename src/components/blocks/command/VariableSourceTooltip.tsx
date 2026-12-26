@@ -13,12 +13,8 @@ import {
   SourceSeparator,
   VariableSourceName,
 } from "@/components/common/VariableSourceName";
-import {
-  LazyVariableTooltipEditor,
-  loadVariableTooltipEditor,
-  preloadVariableTooltipEditor,
-} from "@/components/variables/lazyVariableTooltipEditor";
 import { VariablesViewContext } from "@/components/variables/variablesViewContext";
+import { VariableTooltipEditor } from "@/components/variables/VariableTooltipEditor";
 import { useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
 import { toPx } from "@/utils/dom";
@@ -268,7 +264,7 @@ export function VariableSourceTooltip({
 
   const edit = (variableId: string) => {
     tip.pin();
-    void loadVariableTooltipEditor().then(() => setEditingId(variableId));
+    setEditingId(variableId);
   };
 
   const create = () => {
@@ -313,8 +309,6 @@ export function VariableSourceTooltip({
           ? t.command.editValueTitle(titleName(key))
           : t.command.editVariableTitle(titleName(key))
       }
-      onPointerEnter={preloadVariableTooltipEditor}
-      onFocus={preloadVariableTooltipEditor}
       onClick={() => edit(hostVariable.id)}
     >
       {t.command.editVariable}
@@ -440,7 +434,7 @@ export function VariableSourceTooltip({
   return (
     <>
       {editedId ? (
-        <LazyVariableTooltipEditor
+        <VariableTooltipEditor
           variableId={editedId}
           actions={goToText}
           onBack={() => setEditingId(undefined)}
@@ -506,8 +500,6 @@ export function VariableSourceTooltip({
               type={ButtonType.BUTTON}
               className={PLAIN_TOOLTIP_LINK}
               title={t.tabs.defineVariableTitle(titleName(key))}
-              onPointerEnter={preloadVariableTooltipEditor}
-              onFocus={preloadVariableTooltipEditor}
               onClick={create}
             >
               {t.tabs.defineVariable}

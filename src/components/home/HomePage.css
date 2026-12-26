@@ -88,9 +88,17 @@
   padding: var(--space-12) 0;
 }
 
-.home-demo-workspace {
+.home-demo > :is(.home-demo-workspace, .home-demo-loading) {
   max-width: 48rem;
   margin: 0 auto;
+}
+
+/* The demo's height. */
+.home-demo > .home-demo-loading {
+  --home-demo-height: 388px;
+
+  height: var(--home-demo-height);
+  background: none;
 }
 
 /* --- FEATURES --- */

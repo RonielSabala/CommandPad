@@ -18,12 +18,8 @@ import {
   titleName,
 } from "@/components/common/tooltip/tooltip";
 import { VariableSourceName } from "@/components/common/VariableSourceName";
-import {
-  LazyVariableTooltipEditor,
-  loadVariableTooltipEditor,
-  preloadVariableTooltipEditor,
-} from "@/components/variables/lazyVariableTooltipEditor";
 import { VariablesViewContext } from "@/components/variables/variablesViewContext";
+import { VariableTooltipEditor } from "@/components/variables/VariableTooltipEditor";
 import { getBlockUnresolvedParts } from "@/hooks/useTabUnresolved";
 import { MessageSlot, splitAtSlots, useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
@@ -235,7 +231,7 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
 
   const edit = (id: string, key: string) => {
     tip.pin();
-    void loadVariableTooltipEditor().then(() => setEditing({ id, key }));
+    setEditing({ id, key });
   };
 
   const action = ({ cause, key }: Problem) => {
@@ -250,8 +246,6 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
             type={ButtonType.BUTTON}
             className={PLAIN_TOOLTIP_LINK}
             title={t.tabs.defineVariableTitle(titleName(key))}
-            onPointerEnter={preloadVariableTooltipEditor}
-            onFocus={preloadVariableTooltipEditor}
             onClick={() => {
               const variableId = defineVariable(tab.id, key);
               if (!variableId) {
@@ -284,8 +278,6 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
                   ? t.command.editValueTitle(titleName(key))
                   : t.command.editVariableTitle(titleName(key))
               }
-              onPointerEnter={preloadVariableTooltipEditor}
-              onFocus={preloadVariableTooltipEditor}
               onClick={() => edit(variableId, key)}
             >
               {t.command.editVariable}
@@ -317,7 +309,7 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
 
   if (edited) {
     return (
-      <LazyVariableTooltipEditor
+      <VariableTooltipEditor
         variableId={edited.id}
         onBack={() => setEditing(undefined)}
         actions={

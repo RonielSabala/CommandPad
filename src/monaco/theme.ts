@@ -235,19 +235,17 @@ export function monacoThemeName(theme: Theme): string {
 
 const defined = new Set<string>();
 
-function defineTheme(theme: Theme): string {
+export function ensureMonacoTheme(theme: Theme): string {
   const name = monacoThemeName(theme);
-  monaco.editor.defineTheme(name, buildTheme(theme));
 
-  defined.add(name);
+  if (!defined.has(name)) {
+    monaco.editor.defineTheme(name, buildTheme(theme));
+    defined.add(name);
+  }
+
   return name;
 }
 
-export function ensureMonacoTheme(theme: Theme): string {
-  const name = monacoThemeName(theme);
-  return defined.has(name) ? name : defineTheme(theme);
-}
-
 export function applyMonacoTheme(theme: Theme): void {
-  monaco.editor.setTheme(defineTheme(theme));
+  monaco.editor.setTheme(ensureMonacoTheme(theme));
 }
