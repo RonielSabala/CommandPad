@@ -54,6 +54,8 @@
 
   --operation-text: #f778ba;
   --argument-text: var(--color-text-secondary);
+  --modifier-text: var(--code-color);
+  --punctuation-text: var(--color-text-muted);
 
   --flag-text: #3ec457;
 
@@ -86,6 +88,9 @@
   --white-a10: rgba(255, 255, 255, 0.1);
   --black-a40: rgba(0, 0, 0, 0.4);
   --shadow-color-float: rgba(0, 0, 0, 0.55);
+  --shadow-float:
+    0 var(--space-1) var(--space-3) var(--shadow-color-float),
+    0 var(--space-2) var(--space-8) var(--shadow-color-float);
   --scroll-shadow-color: #000;
 
   /* --- SCALES --- */

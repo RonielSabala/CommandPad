@@ -2,9 +2,7 @@
 
 .monaco-overflow-widgets.monaco-editor .monaco-resizable-hover {
   border-radius: var(--radius-md);
-  box-shadow:
-    0 var(--space-1) var(--space-3) var(--shadow-color-float),
-    0 var(--space-2) var(--space-8) var(--shadow-color-float);
+  box-shadow: var(--shadow-float);
 }
 
 .monaco-overflow-widgets .monaco-resizable-hover > .monaco-hover {

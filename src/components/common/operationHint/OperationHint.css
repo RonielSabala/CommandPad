@@ -12,9 +12,7 @@
   background: var(--color-surface);
   border: var(--border-standard);
   border-radius: var(--radius-md);
-  box-shadow:
-    0 var(--space-1) var(--space-3) var(--shadow-color-float),
-    0 var(--space-2) var(--space-8) var(--shadow-color-float);
+  box-shadow: var(--shadow-float);
   color: var(--color-text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-sm);

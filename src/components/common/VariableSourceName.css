@@ -1,5 +1,5 @@
 .variable-source-separator {
-  color: var(--color-text-muted);
+  color: var(--punctuation-text);
 }
 
 .variable-source-key {
@@ -19,7 +19,7 @@
 }
 
 .variable-source-negation {
-  color: var(--code-color);
+  color: var(--modifier-text);
 }
 
 .variable-source-argument {

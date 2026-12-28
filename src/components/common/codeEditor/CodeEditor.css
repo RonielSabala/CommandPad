@@ -245,7 +245,7 @@
 
 .signature-optional,
 ::highlight(signature-optional) {
-  color: var(--code-color);
+  color: var(--modifier-text);
 }
 
 .signature-type,
@@ -255,7 +255,7 @@
 
 .signature-punctuation,
 ::highlight(signature-punctuation) {
-  color: var(--color-text-muted);
+  color: var(--punctuation-text);
 }
 
 /* Unused variable */
@@ -346,7 +346,7 @@ span.reference-argument {
 }
 
 .monaco-editor .reference-punctuation {
-  color: var(--color-text-muted);
+  color: var(--punctuation-text);
 }
 
 /* Blur suppressions */
