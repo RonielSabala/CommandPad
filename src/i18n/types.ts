@@ -910,7 +910,7 @@ export interface Messages {
         firstTabShortcut: string,
         lastTabShortcut: string,
       ) => string;
-      variablesEditorNote: string;
+      variablesEditorNote: (commandPad: string) => string;
       variableSections: (
         newRowLabel: string,
         sectionLabel: string,

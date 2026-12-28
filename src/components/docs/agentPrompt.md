@@ -36,7 +36,7 @@ A variable is an object with these fields:
 - `secret` (optional, `true`): masks the value on screen. Use it for every password,
   token, key or connection string.
 - `language` (optional): one of `plaintext`, `commandpad`, `shell`, `powershell`, `json`, `sql`,
-  `xml`, `yaml`. Highlighting for the value only; defaults to `plaintext`. `commandpad` is plain
+  `xml`, `yaml`. Highlighting for the value only; defaults to `commandpad`, plain
   text that also colors the references in it.
 - `options` (optional, array of text): makes the variable an **enum**, edited by picking
   from a list instead of typing. `value` must be one of the options. Use it when the value
@@ -88,13 +88,13 @@ Blocks are rendered top to bottom. Each one is an object with a `type`:
 {
   "type": "command",
   "text": "ssh {USER}@{HOST}",
-  "language": "shell",
+  "language": "commandpad",
   "editorCollapsed": true
 }
 ```
 
 - `text` (required): the command. Use `\n` for a multi-line command.
-- `language` (optional): the same ids a variable takes. Defaults to `shell`.
+- `language` (optional): the same ids a variable takes. Defaults to `commandpad`.
 - `editorCollapsed` (optional): `true` hides the block's editor and shows only the
   resolved command. Prefer `true`, it keeps a long runbook readable.
 

@@ -1781,8 +1781,8 @@ If something goes wrong, undo it in this order:
 * **${openSourceLabel}**, at the far end of the tabs bar, swaps the blocks below for the runbook's raw JSON (**${openSourceShortcut}**).
 * **${openEditorLabel}**, beside it, swaps them for the runbook's variables instead (**${openEditorShortcut}**).
 * **${openPreviewLabel}** brings the blocks back.`,
-      variablesEditorNote:
-        "The variables editor works just like the block editor above, one row per variable instead of per block, down to the language selector on each value: a value starts as plain text, and picking a language only changes how it is highlighted and checked. Try it below.",
+      variablesEditorNote: (commandPad) =>
+        `The variables editor works just like the block editor above, one row per variable instead of per block, down to the language selector on each value: a value starts in **${commandPad}**, and picking another only changes how it is highlighted and checked. Try it below.`,
       variableSections: (newRowLabel, sectionLabel, moveToNewSection) =>
         `Variables you never touch, like constants, can be tucked away in a **section**. A section has a name and holds every variable below it until the next section, and collapsing it hides them all. Add one with **${sectionLabel}** in the **${newRowLabel}** row, or select variables and pick **${moveToNewSection}** from their actions menu; drag variables across a section's header to move them in or out, and drag the header itself to move where the section starts. While you scroll through a section, its name stays at the top: click the chevron there to collapse it without scrolling back up, or click the name to go back to where it starts.`,
       autoCreate:
@@ -2294,7 +2294,7 @@ Each step below shows one piece with a small example of its own. Hover the highl
       editorFeatures:
         "The editor is a full code editor. `Ctrl+F` finds text, `Alt+Up` and `Alt+Down` move a line, `Ctrl+Shift+K` deletes one, `Alt+Click` adds another cursor, etc.",
       language: (languages, commandPad) =>
-        `The selector between the preview and the editor picks the language the editor highlights the command as: ${languages}. The choice never changes what the command *is*: it is copied and resolved exactly the same way in every language.\n\n**${commandPad}** is the only one that colors the variables and operations you reference. The rest of the text stays plain, except for matching brackets.`,
+        `The selector between the preview and the editor picks the language the editor highlights the command as: ${languages}. The choice never changes what the command *is*: it is copied and resolved exactly the same way in every language.\n\n**${commandPad}**, the default, is the only one that colors the variables and operations you reference. The rest of the text stays plain, except for matching brackets.`,
       longCommands: (showMoreLines) =>
         `A very long command does not stretch the block forever. Once a part passes its height limit it stops there and fades out, with a **${showMoreLines}** control underneath. Click it to reveal the rest, and click it again to fold it back. The preview and the editor are capped separately, so you can open one without opening the other.`,
       variablesTeaser:

@@ -1812,8 +1812,8 @@ Si algo sale mal, deshazlo en este orden:
 * **${openSourceLabel}**, al final de la barra de pestañas, cambia los bloques de abajo por el JSON del libro (**${openSourceShortcut}**).
 * **${openEditorLabel}**, a su lado, los cambia por las variables del libro (**${openEditorShortcut}**).
 * **${openPreviewLabel}** devuelve los bloques.`,
-      variablesEditorNote:
-        "El editor de variables funciona igual que el editor de bloques de arriba, una fila por variable en vez de por bloque, incluido el selector de lenguaje de cada valor: un valor empieza como texto plano, y elegir un lenguaje solo cambia cómo se resalta y se revisa. Pruébalo abajo.",
+      variablesEditorNote: (commandPad) =>
+        `El editor de variables funciona igual que el editor de bloques de arriba, una fila por variable en vez de por bloque, incluido el selector de lenguaje de cada valor: un valor empieza en **${commandPad}**, y elegir otro solo cambia cómo se resalta y se revisa. Pruébalo abajo.`,
       variableSections: (newRowLabel, sectionLabel, moveToNewSection) =>
         `Las variables que nunca tocas, como las constantes, pueden guardarse en una **sección**. Una sección tiene un nombre y contiene todas las variables que hay debajo de ella hasta la siguiente sección, y al contraerla las oculta todas. Agrega una con **${sectionLabel}** en la fila **${newRowLabel}**, o selecciona variables y elige **${moveToNewSection}** en su menú de acciones; arrastra variables sobre el encabezado de una sección para meterlas o sacarlas, y arrastra el propio encabezado para cambiar dónde empieza la sección. Mientras te desplazas por una sección, su nombre se queda arriba: haz clic en la flecha que aparece ahí para contraerla sin volver a subir, o en el nombre para ir a donde empieza.`,
       autoCreate:
@@ -2327,7 +2327,7 @@ Cada paso de abajo muestra una pieza con un pequeño ejemplo propio. Pasa el cur
       editorFeatures:
         "El editor es un editor de código completo. `Ctrl+F` busca texto, `Alt+Arriba` y `Alt+Abajo` mueven una línea, `Ctrl+Shift+K` la elimina, `Alt+Clic` añade otro cursor, etc.",
       language: (languages, commandPad) =>
-        `El selector entre la vista previa y el editor elige el lenguaje con el que el editor resalta el comando: ${languages}. La elección nunca cambia lo que el comando *es*: se copia y se resuelve igual en todos los lenguajes.\n\n**${commandPad}** es el único que colorea las variables y operaciones que referencias. El resto del texto queda sin color, salvo los pares de corchetes, llaves y paréntesis.`,
+        `El selector entre la vista previa y el editor elige el lenguaje con el que el editor resalta el comando: ${languages}. La elección nunca cambia lo que el comando *es*: se copia y se resuelve igual en todos los lenguajes.\n\n**${commandPad}**, el predeterminado, es el único que colorea las variables y operaciones que referencias. El resto del texto queda sin color, salvo los pares de corchetes, llaves y paréntesis.`,
       longCommands: (showMoreLines) =>
         `Un comando muy largo no estira el bloque para siempre. Cuando una parte pasa su límite de altura se detiene ahí y se desvanece, con un control **${showMoreLines}** debajo. Haz clic para revelar el resto, y haz clic otra vez para volver a plegarlo. La vista previa y el editor se limitan por separado, así que puedes abrir uno sin abrir el otro.`,
       variablesTeaser:

@@ -33,9 +33,9 @@ export const CODE_LANGUAGE_LABEL: Record<CodeLanguage, string> = {
 export const isCodeLanguage = (value: unknown): value is CodeLanguage =>
   CODE_LANGUAGE_ORDER.includes(value as CodeLanguage);
 
-export const DEFAULT_COMMAND_LANGUAGE = CodeLanguage.BASH;
+export const DEFAULT_COMMAND_LANGUAGE = CodeLanguage.COMMANDPAD;
 
-export const DEFAULT_VARIABLE_LANGUAGE = CodeLanguage.PLAIN;
+export const DEFAULT_VARIABLE_LANGUAGE = CodeLanguage.COMMANDPAD;
 
 export const EditorLanguage = {
   CHOICE: "commandpad-choice",
