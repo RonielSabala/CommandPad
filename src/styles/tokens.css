@@ -45,6 +45,7 @@
   --constant-text: #ae81ff;
   --param-text: #56d4dd;
   --operation-text: #f778ba;
+  --argument-text: var(--color-text-secondary);
   --flag-text: #3ec457;
   --color-text-primary: #edeef0;
   --color-text-secondary: #b0b4ba;

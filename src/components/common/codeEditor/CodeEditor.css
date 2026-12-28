@@ -342,7 +342,7 @@
 }
 
 span.reference-argument {
-  color: var(--color-text-secondary);
+  color: var(--argument-text);
 }
 
 .monaco-editor .reference-punctuation {

@@ -23,5 +23,5 @@
 }
 
 .variable-source-argument {
-  color: var(--color-text-secondary);
+  color: var(--argument-text);
 }
