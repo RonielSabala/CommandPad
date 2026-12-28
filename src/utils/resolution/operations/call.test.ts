@@ -1,3 +1,4 @@
+import { OperationValue } from "@/common/enums";
 import { CallSyntax } from "@/common/variableSyntax";
 import { isString } from "@/utils/typeGuards";
 import { describe, expect, it } from "vitest";
@@ -10,6 +11,11 @@ const CONTEXT: OperationContext = { key: "KEY" };
 function reporter(arity: number) {
   return defineCallOperation({
     arity,
+    signature: {
+      accepts: OperationValue.TEXT,
+      parameters: [],
+      returns: OperationValue.TEXT,
+    },
     builders: {
       report: (args) => () => JSON.stringify(args),
     },

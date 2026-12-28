@@ -1,3 +1,4 @@
+import { OperationValue } from "@/common/enums";
 import { LogicSyntax } from "@/common/variableSyntax";
 
 import { readBooleans, writeBoolean } from "./boolean";
@@ -6,9 +7,9 @@ import type { OperationDefinition } from "./types";
 
 type Combine = (values: boolean[]) => boolean;
 
-function logicBuilder(combine: Combine, exactly?: number): CallBuilder {
+function logicBuilder(combine: Combine): CallBuilder {
   return (args) => {
-    if (exactly === undefined ? args.length === 0 : args.length !== exactly) {
+    if (args.length === 0) {
       return null;
     }
 
@@ -20,13 +21,29 @@ function logicBuilder(combine: Combine, exactly?: number): CallBuilder {
 export const LOGIC_OPERATION: OperationDefinition = defineCallOperation({
   arity: LogicSyntax.ARITY,
   negatable: true,
-  ignoresInput: true,
+  signature: {
+    accepts: null,
+    parameters: [{ type: OperationValue.BOOLEAN, repeats: true }],
+    returns: OperationValue.BOOLEAN,
+  },
   builders: {
     [LogicSyntax.AND]: logicBuilder((values) => values.every(Boolean)),
     [LogicSyntax.OR]: logicBuilder((values) => values.some(Boolean)),
     [LogicSyntax.XOR]: logicBuilder((values) =>
       values.reduce((odd, value) => odd !== value, false),
     ),
-    [LogicSyntax.NOT]: logicBuilder(([value]) => !value, LogicSyntax.NOT_ARITY),
+  },
+});
+
+export const NOT_OPERATION: OperationDefinition = defineCallOperation({
+  arity: LogicSyntax.NOT_ARITY,
+  negatable: true,
+  signature: {
+    accepts: null,
+    parameters: [{ type: OperationValue.BOOLEAN }],
+    returns: OperationValue.BOOLEAN,
+  },
+  builders: {
+    [LogicSyntax.NOT]: logicBuilder(([value]) => !value),
   },
 });

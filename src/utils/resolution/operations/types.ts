@@ -1,3 +1,4 @@
+import type { OperationArgument, OperationValue } from "@/common/enums";
 import type { ResolvedSpan } from "@/common/types";
 
 /** What an operation knows about the reference it is running inside. */
@@ -24,6 +25,20 @@ export type OperationTransform = (
   context: OperationContext,
 ) => OperationOutput;
 
+export interface OperationParameter {
+  type: OperationValue;
+  name?: OperationArgument;
+  optional?: true;
+  repeats?: true;
+}
+
+/** What an operation accepts and returns. */
+export interface OperationSignature {
+  accepts: OperationValue | null;
+  parameters: readonly OperationParameter[];
+  returns: OperationValue;
+}
+
 export interface OperationKeyword {
   keyword: string;
   arity: number;
@@ -31,8 +46,8 @@ export interface OperationKeyword {
 
 export interface OperationDefinition {
   keywords: readonly OperationKeyword[];
+  signature: OperationSignature;
   negatable?: true;
-  ignoresInput?: true;
   parse: (operation: OperationChunk) => OperationTransform | null;
 }
 

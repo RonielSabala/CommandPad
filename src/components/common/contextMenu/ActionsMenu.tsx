@@ -1,6 +1,6 @@
 import { CssClass } from "@/common/constants/css";
 import { AriaRole } from "@/common/constants/dom";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { classNames } from "@/utils/string";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { ThreeDots, ThreeDotsVertical } from "react-bootstrap-icons";
@@ -16,6 +16,7 @@ interface Props {
   children: ReactNode;
   className?: string;
   align?: ContextMenuAlign;
+  look?: IconButtonLook;
   triggerClassName?: string;
   horizontal?: boolean;
   /** Replaces the three dots on the trigger. */
@@ -31,7 +32,8 @@ export function ActionsMenu({
   children,
   className,
   align = ContextMenuAlign.START,
-  triggerClassName = classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON),
+  look = IconButtonLook.FLAT,
+  triggerClassName,
   horizontal = false,
   icon,
   besideSelector,
@@ -68,12 +70,12 @@ export function ActionsMenu({
       className={classNames(className, anchor && CssClass.MENU_OPEN)}
       onMouseDown={(event) => event.preventDefault()}
     >
-      <button
+      <IconButton
         ref={triggerRef}
+        look={look}
         className={triggerClassName}
+        label={title}
         onClick={toggle}
-        aria-label={title}
-        {...tooltip(title)}
         aria-haspopup={AriaRole.MENU}
         aria-expanded={anchor !== null}
       >
@@ -83,7 +85,7 @@ export function ActionsMenu({
           ) : (
             <ThreeDotsVertical className={CssClass.ICON_MD} />
           ))}
-      </button>
+      </IconButton>
 
       {anchor && (
         <ContextMenu

@@ -7,7 +7,7 @@ import type { ImageBlock as ImageBlockData } from "@/common/types";
 import { ActionsMenu } from "@/components/common/contextMenu/ActionsMenu";
 import { ContextMenuItem } from "@/components/common/contextMenu/ContextMenu";
 import { DeleteMenuItem } from "@/components/common/contextMenu/DeleteMenuItem";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { ImportIcon } from "@/components/icons";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { useLanguage, useTranslation } from "@/i18n";
@@ -205,28 +205,21 @@ export function ImageBlock({ block }: BlockViewProps<ImageBlockData>) {
             >
               <div className="image-actions-group">
                 {!loadFailed && (
-                  <button
-                    className={classNames(
-                      CssClass.BTN,
-                      CssClass.BTN_ICON,
-                      CssClass.BTN_ACCENT,
-                    )}
-                    aria-label={t.image.viewFullscreen}
-                    {...tooltip(t.image.viewFullscreen)}
+                  <IconButton
+                    look={IconButtonLook.FRAMED}
+                    className={CssClass.BTN_ACCENT}
+                    label={t.image.viewFullscreen}
                     onClick={expand}
                   >
                     <ArrowsFullscreen className={CssClass.ICON_MD} />
-                  </button>
+                  </IconButton>
                 )}
 
                 <ActionsMenu
                   className="image-actions-menu"
                   title={t.image.actions}
-                  triggerClassName={classNames(
-                    CssClass.BTN,
-                    CssClass.BTN_ICON,
-                    CssClass.BTN_ACCENT,
-                  )}
+                  look={IconButtonLook.FRAMED}
+                  triggerClassName={CssClass.BTN_ACCENT}
                   horizontal
                 >
                   {!loadFailed && (

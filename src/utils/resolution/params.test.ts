@@ -1,7 +1,7 @@
 import { checkResolution, checkValues, partial } from "@/test";
 import { describe, expect, it } from "vitest";
 
-import { getTemplateParamNames, namedParams } from "./params";
+import { chainOperations, getTemplateParamNames, namedParams } from "./params";
 import { splitReferenceBody } from "./token";
 
 checkResolution("filling a template blank", {
@@ -270,5 +270,15 @@ describe("namedParams", () => {
 
   it("skips a chunk that names nothing", () => {
     expect(named("HOST;;=x")).toEqual([]);
+  });
+});
+
+describe("chainOperations", () => {
+  it.each([
+    ["|slice(\n  0;\n  1\n)|len", ["slice(0;\n  1)", "len"]],
+    ["|IF(\r\n\t{\r\n\tA\r\n\t|isempty}; a)", ["IF({A|isempty}; a)"]],
+    ["|replace( ;-)|strip( x )", ["replace( ;-)", "strip( x )"]],
+  ])("splits %j", (chain, operations) => {
+    expect(chainOperations(chain)).toEqual(operations);
   });
 });

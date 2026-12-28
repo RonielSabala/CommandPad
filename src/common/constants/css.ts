@@ -1,4 +1,4 @@
-import { RevealTone } from "@/common/enums";
+import { ReferenceHighlight, RevealTone } from "@/common/enums";
 
 // Classes
 
@@ -108,6 +108,8 @@ export const CssClass = {
   CODE_EDITOR_PROMPT: "code-editor-prompt",
   CODE_EDITOR_SURFACE: "code-editor-surface",
   CODE_EDITOR_BOUNDED: "code-editor-bounded",
+  EDITOR_HOVER: "editor-hover",
+  EDITOR_HOVER_ANCHOR: "editor-hover-anchor",
 
   // Controls beside a block or variable row
   ITEM_CONTROL: "item-control",
@@ -171,7 +173,6 @@ export const CssClass = {
 export const HEADER_ICON_CLASS = `${CssClass.ICON} ${CssClass.ICON_BOLD}`;
 export const SEMIBOLD_ICON_CLASS = `${CssClass.ICON_MD} ${CssClass.ICON_SEMIBOLD}`;
 export const STANDARD_ICON_CLASS = `${CssClass.ICON_MD} ${CssClass.ICON_BOLD}`;
-export const TOOL_ICON_BUTTON_CLASS = `${CssClass.BTN} ${CssClass.BTN_ICON} ${CssClass.BTN_SOFT_ICON} ${CssClass.BTN_TOOL}`;
 
 // Reveal tones
 
@@ -194,6 +195,16 @@ export const SourceClass = {
   ROWS: "variable-source-rows",
   STACKED: "is-stacked",
 } as const;
+
+/** What a reference writes in the code editor. */
+export const REFERENCE_CLASS: Record<ReferenceHighlight, string> = {
+  [ReferenceHighlight.VARIABLE]: "reference-variable",
+  [ReferenceHighlight.CONSTANT]: "reference-constant",
+  [ReferenceHighlight.PARAM]: "reference-param",
+  [ReferenceHighlight.OPERATION]: "reference-operation",
+  [ReferenceHighlight.ARGUMENT]: "reference-argument",
+  [ReferenceHighlight.PUNCTUATION]: "reference-punctuation",
+};
 
 // Animations
 

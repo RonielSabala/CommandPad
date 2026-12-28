@@ -4,11 +4,15 @@ import {
   DIGIT,
   ESCAPE,
   ESCAPE_CHAR,
+  NEW_LINE,
+  NON_WHITESPACE,
   WHITESPACE,
+  after,
   anchored,
   anyOf,
   atEnd,
   atStart,
+  before,
   dotAllRegex,
   either,
   escapeSyntax,
@@ -16,6 +20,7 @@ import {
   group,
   named,
   noneOf,
+  notAfter,
   oneOrMore,
   optional,
   sequence,
@@ -108,6 +113,34 @@ export const CallOperationRegex = dotAllRegex(
         ),
       ),
       zeroOrMore(WHITESPACE),
+    ),
+  ),
+);
+
+const BROKEN_LINE = sequence(
+  notAfter(WHITESPACE),
+  zeroOrMore(noneOf(NON_WHITESPACE, NEW_LINE)),
+  NEW_LINE,
+  zeroOrMore(WHITESPACE),
+);
+
+/** A line break beside the syntax it lays out. */
+export const LayoutBreakRegex = globalRegex(
+  either(
+    sequence(
+      after(anyOf(Call.ARGUMENT_OPEN, Ref.BRACE_OPEN, Ref.OPERATION_SEPARATOR)),
+      BROKEN_LINE,
+    ),
+    sequence(
+      BROKEN_LINE,
+      before(
+        anyOf(
+          Call.ARGUMENT_CLOSE,
+          Call.ARGUMENT_SEPARATOR,
+          Ref.BRACE_CLOSE,
+          Ref.OPERATION_SEPARATOR,
+        ),
+      ),
     ),
   ),
 );
@@ -364,3 +397,27 @@ export const IfSyntax = {
   KEYWORD: "IF",
   ARITY: 3,
 } as const;
+
+// Names
+
+/** The keyword of every operation. */
+export type OperationName =
+  | (typeof OperationSyntax)[keyof typeof OperationSyntax]
+  | (typeof CaseSyntax)[keyof typeof CaseSyntax]
+  | (typeof TestSyntax)[keyof typeof TestSyntax]
+  | typeof SliceSyntax.KEYWORD
+  | typeof CountSyntax.KEYWORD
+  | (typeof StripSyntax)["BOTH" | "LEFT" | "RIGHT"]
+  | (typeof FillSyntax)["BOTH" | "LEFT" | "RIGHT"]
+  | (typeof JustSyntax)["CENTER" | "LEFT" | "RIGHT"]
+  | typeof ReplaceSyntax.KEYWORD
+  | typeof RemoveSyntax.KEYWORD
+  | typeof IndexSyntax.KEYWORD
+  | typeof InsertSyntax.KEYWORD
+  | typeof DateSyntax.KEYWORD
+  | typeof CalcSyntax.KEYWORD
+  | (typeof RoundSyntax)["ROUND" | "FLOOR" | "CEIL"]
+  | (typeof MatchSyntax)["STARTS_WITH" | "ENDS_WITH" | "CONTAINS"]
+  | (typeof LogicSyntax)["AND" | "OR" | "XOR" | "NOT"]
+  | (typeof CompareSyntax)["EQUALS" | "NOT_EQUALS" | "EQUALS_IGNORE_CASE"]
+  | typeof IfSyntax.KEYWORD;

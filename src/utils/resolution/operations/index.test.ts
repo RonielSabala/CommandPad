@@ -1,5 +1,6 @@
 import {
   BooleanSyntax,
+  CallSyntax,
   CaseSyntax,
   OperationSyntax,
   SliceSyntax,
@@ -7,7 +8,12 @@ import {
 import { RAW, checkResolution, checkValues, partial } from "@/test";
 import { describe, expect, it } from "vitest";
 
-import { applyOperations, getOperationKeywords, operationCall } from ".";
+import {
+  applyOperations,
+  getOperationKeywords,
+  openCallAt,
+  operationCall,
+} from ".";
 import type { OperationContext } from "./types";
 
 const { TRUE, FALSE } = BooleanSyntax;
@@ -18,6 +24,51 @@ describe("getOperationKeywords", () => {
   it("gives every keyword to exactly one operation", () => {
     const keywords = getOperationKeywords().map(({ keyword }) => keyword);
     expect(new Set(keywords).size).toBe(keywords.length);
+  });
+
+  it.each(getOperationKeywords())(
+    "signs $keyword with as many parameters as it takes",
+    ({ arity, definition }) => {
+      const { parameters } = definition.signature;
+      const variadic = parameters.some(({ repeats }) => repeats);
+      expect(variadic ? CallSyntax.VARIADIC : parameters.length).toBe(arity);
+    },
+  );
+});
+
+describe("openCallAt", () => {
+  // `^` marks the caret
+  it.each([
+    ["{A|ljust(^)}", { keyword: "ljust", argument: 0 }],
+    ["{A|ljust(.; ^6)}", { keyword: "ljust", argument: 1 }],
+    ["{A|len|!startswith(a;b;c^)}", { keyword: "startswith", argument: 2 }],
+    // Past the last argument a separator is content
+    ["{A|replace(a;b;c^)}", { keyword: "replace", argument: 1 }],
+    // Parentheses inside an argument
+    ["{|calc((1 + 2) * ^3)}", { keyword: "calc", argument: 0 }],
+    ["{A|slice((1 + 2);^)}", { keyword: "slice", argument: 1 }],
+    // A reference inside an argument
+    ["{|IF({A|contains(^)};b)}", { keyword: "contains", argument: 0 }],
+    ["{|IF({A|contains(x)};^)}", { keyword: "IF", argument: 1 }],
+    ["{|IF({A;x=1;y=2};^)}", { keyword: "IF", argument: 1 }],
+    ["{|IF({A^", { keyword: "IF", argument: 0 }],
+    // Braces that are text
+    [String.raw`{A|contains(\{x^\})}`, { keyword: "contains", argument: 0 }],
+    [String.raw`{A|replace(\{x;^\})}`, { keyword: "replace", argument: 1 }],
+    [String.raw`\{A|contains(^)}`, null],
+    // In a blank
+    ["{;name|lfill(^)}", { keyword: "lfill", argument: 0 }],
+    // Outside every call
+    ["{A|ljust^(.; 6)}", null],
+    ["{A|ljust(.; 6)^}", null],
+    ["{A|ljust(.; 6)}^", null],
+    ["{A|nope(^)}", null],
+    ["{A|uppercase(^)}", null],
+    ["{A;x=ljust(^)}", null],
+    ["ljust(^)", null],
+  ])("reads %s", (marked, call) => {
+    const index = marked.indexOf("^");
+    expect(openCallAt(marked.replace("^", ""), index)).toEqual(call);
   });
 });
 

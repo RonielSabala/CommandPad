@@ -19,7 +19,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-md);
   font-weight: 500;
-  color: var(--accent-text);
+  color: var(--variable-text);
   background: var(--color-surface-alt);
   border: var(--border-standard);
   border-radius: var(--radius-sm);

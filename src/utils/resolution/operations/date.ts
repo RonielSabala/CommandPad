@@ -1,3 +1,4 @@
+import { OperationArgument, OperationValue } from "@/common/enums";
 import { DateSyntax, DateToken, DateTokenRegex } from "@/common/variableSyntax";
 
 import { defineCallOperation } from "./call";
@@ -26,7 +27,17 @@ function formatDate(date: Date, format: string): string {
 
 export const DATE_OPERATION: OperationDefinition = defineCallOperation({
   arity: DateSyntax.ARITY,
-  ignoresInput: true,
+  signature: {
+    accepts: null,
+    parameters: [
+      {
+        type: OperationValue.TEXT,
+        name: OperationArgument.FORMAT,
+        optional: true,
+      },
+    ],
+    returns: OperationValue.TEXT,
+  },
   builders: {
     [DateSyntax.KEYWORD]: ([format = ""]) => {
       const pattern = format || DateSyntax.DEFAULT_FORMAT;

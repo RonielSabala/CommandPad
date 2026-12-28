@@ -1,3 +1,4 @@
+import { OperationValue } from "@/common/enums";
 import { MatchSyntax } from "@/common/variableSyntax";
 
 import { writeBoolean } from "./boolean";
@@ -21,6 +22,11 @@ function matchBuilder(matches: Matcher): CallBuilder {
 export const MATCH_OPERATION: OperationDefinition = defineCallOperation({
   arity: MatchSyntax.ARITY,
   negatable: true,
+  signature: {
+    accepts: OperationValue.TEXT,
+    parameters: [{ type: OperationValue.TEXT, repeats: true }],
+    returns: OperationValue.BOOLEAN,
+  },
   builders: {
     [MatchSyntax.STARTS_WITH]: matchBuilder((text, candidate) =>
       text.startsWith(candidate),

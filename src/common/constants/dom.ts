@@ -61,6 +61,7 @@ export const DataAttr = {
   NOTE_OFFSET: "data-note-offset",
   NOTE_ALIGN: "data-note-align",
   DRAG_IMAGE: "data-drag-image",
+  SCROLLING: "data-scrolling",
 
   // Panels and views
   RUNBOOK_VIEW: "data-runbook-view",
@@ -108,6 +109,9 @@ export const AriaCurrent = {
 // Selectors
 
 export const MonacoSelector = {
+  SIGNATURE: `.suggest-details .type,
+    .suggest-widget .monaco-list-row:has(.codicon-symbol-function)
+      :is(.signature-label, .details-label)`,
   INPUT: "textarea.inputarea",
   EDIT_CONTEXT: classSelector("native-edit-context"),
   VIEW_LINES: classSelector("view-lines"),

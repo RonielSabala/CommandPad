@@ -1,5 +1,7 @@
 import { MonacoSelector } from "@/common/constants/dom";
+import { MonacoLayout } from "@/common/editorConfig";
 import type { ScrollTarget } from "@/components/common/scrollTarget";
+import { monaco } from "@/monaco/setup";
 import type { editor } from "monaco-editor";
 
 export function monacoScrollTarget(
@@ -12,8 +14,22 @@ export function monacoScrollTarget(
   return {
     getScrollLeft: () => instance.getScrollLeft(),
     setScrollLeft: (value) => instance.setScrollLeft(value),
-    getScrollWidth: () =>
-      Math.max(instance.getScrollWidth(), viewLines?.scrollWidth ?? 0),
+    getScrollWidth: () => {
+      const { contentWidth } = instance.getLayoutInfo();
+      const { typicalHalfwidthCharacterWidth } = instance.getOption(
+        monaco.editor.EditorOption.fontInfo,
+      );
+
+      const width = Math.max(
+        instance.getScrollWidth(),
+        viewLines?.scrollWidth ?? 0,
+      );
+
+      const textWidth =
+        width - MonacoLayout.CARET_COLUMNS * typicalHalfwidthCharacterWidth;
+
+      return textWidth > contentWidth ? width : contentWidth;
+    },
     getClientWidth: () => instance.getLayoutInfo().contentWidth,
 
     onScroll: (listener) => {

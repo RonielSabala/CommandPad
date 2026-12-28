@@ -1,9 +1,10 @@
 import { NOTICE_TIMEOUT_MS } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
-import { AriaRole, ButtonType } from "@/common/constants/dom";
+import { AriaRole } from "@/common/constants/dom";
 import { NoticeKind, SaveOutcome } from "@/common/enums";
+import { IconButton } from "@/components/common/IconButton";
 import { Spinner } from "@/components/common/Spinner";
-import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
+import { clippedTooltip } from "@/components/common/tooltip/tooltip";
 import { XIcon } from "@/components/icons";
 import { PROVIDER_NAME } from "@/components/modals/cloud/cloudProviders";
 import { useTranslation, type Messages } from "@/i18n";
@@ -136,11 +137,9 @@ export function Notice() {
           </span>
 
           {!busy && (
-            <button
-              type={ButtonType.BUTTON}
+            <IconButton
               className="notice-close"
-              {...tooltip(t.common.close)}
-              aria-label={t.common.close}
+              label={t.common.close}
               tabIndex={notice ? undefined : -1}
               onClick={() => {
                 setClosedByHand(true);
@@ -150,7 +149,7 @@ export function Notice() {
               <XIcon
                 className={classNames(CssClass.ICON_SM, CssClass.ICON_BOLD)}
               />
-            </button>
+            </IconButton>
           )}
 
           {busy && <span className="notice-progress" aria-hidden={true} />}

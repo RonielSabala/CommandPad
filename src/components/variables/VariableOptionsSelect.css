@@ -19,12 +19,21 @@
   min-width: 0;
 }
 
+.variable-option-target.drag-over {
+  outline-offset: calc(-1 * var(--border-dashed-width));
+}
+
 .variable-option-target.is-editing {
   position: relative;
 }
 
 .variable-option-target.is-editing > .select-option {
   visibility: hidden;
+}
+
+.select-option-row > .drag-image {
+  top: auto;
+  bottom: 0;
 }
 
 .variable-option-actions {

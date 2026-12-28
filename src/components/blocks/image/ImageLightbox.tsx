@@ -1,8 +1,7 @@
 import { CssClass } from "@/common/constants/css";
-import { ButtonType } from "@/common/constants/dom";
 import { EventType, Key } from "@/common/constants/events";
 import type { ImageBlock } from "@/common/types";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { Modal } from "@/components/modals/Modal";
 import { useTranslation } from "@/i18n";
 import {
@@ -128,35 +127,25 @@ export function ImageLightbox() {
 
         {total > 1 && (
           <>
-            <button
-              type={ButtonType.BUTTON}
-              className={classNames(
-                "image-lightbox-nav",
-                CssClass.BTN,
-                CssClass.BTN_ICON,
-              )}
-              {...tooltip(t.image.previous)}
-              aria-label={t.image.previous}
+            <IconButton
+              look={IconButtonLook.FRAMED}
+              className="image-lightbox-nav"
+              label={t.image.previous}
               disabled={index === 0}
               onClick={() => step(-1)}
             >
               <ChevronLeft className="image-lightbox-nav-icon" />
-            </button>
+            </IconButton>
 
-            <button
-              type={ButtonType.BUTTON}
-              className={classNames(
-                "image-lightbox-nav is-next",
-                CssClass.BTN,
-                CssClass.BTN_ICON,
-              )}
-              {...tooltip(t.image.next)}
-              aria-label={t.image.next}
+            <IconButton
+              look={IconButtonLook.FRAMED}
+              className="image-lightbox-nav is-next"
+              label={t.image.next}
               disabled={index === total - 1}
               onClick={() => step(1)}
             >
               <ChevronRight className="image-lightbox-nav-icon" />
-            </button>
+            </IconButton>
 
             <p className="image-lightbox-counter">
               {t.image.position(index + 1, total)}

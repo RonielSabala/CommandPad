@@ -1,8 +1,10 @@
+import type { EmbedSource } from "@/utils/embeddedRunbook";
+
 import { monaco } from "../setup";
 
 export interface VariableOrigin {
   name: string;
-  embedded: boolean;
+  embed?: EmbedSource;
 }
 
 export interface VariableCompletion {
@@ -13,7 +15,7 @@ export interface VariableCompletion {
   unused?: boolean;
 }
 
-/** An editor's completions, or a function listing them as a suggestion opens. */
+/** An editor's completions, or a function listing them once they are read. */
 export type CompletionSource =
   | VariableCompletion[]
   | (() => VariableCompletion[]);
@@ -26,6 +28,14 @@ export function readCompletions(
 
 /** What each editor offers, keyed by its model. */
 export const modelCompletions = new Map<string, CompletionSource>();
+
+export interface VariableLinks {
+  goToDefinition?: (variable: VariableCompletion) => void;
+  edit?: (variable: VariableCompletion, anchor: HTMLElement) => void;
+}
+
+/** Each editor's links, keyed by its model. */
+export const modelVariableLinks = new Map<string, VariableLinks>();
 
 /** The key a model path is filed under. */
 export function completionModelKey(path: string): string {

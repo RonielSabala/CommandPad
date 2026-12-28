@@ -9,6 +9,8 @@ import {
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
+  OperationArgument,
+  OperationValue,
   PaletteCommand,
   PanelId,
   PanelSide,
@@ -202,6 +204,326 @@ export const en: Messages = {
       `Showing the first ${limit} results. Narrow the search to see the rest.`,
     matchCount: (count) => (count === 1 ? "1 match" : `${count} matches`),
   },
+  operations: {
+    values: {
+      [OperationValue.TEXT]: "text",
+      [OperationValue.NUMBER]: "number",
+      [OperationValue.BOOLEAN]: "boolean",
+    },
+    arguments: {
+      [OperationArgument.START]: "start",
+      [OperationArgument.STOP]: "stop",
+      [OperationArgument.STEP]: "step",
+      [OperationArgument.TIMES]: "times",
+      [OperationArgument.WIDTH]: "width",
+      [OperationArgument.POSITION]: "position",
+      [OperationArgument.OLD]: "old",
+      [OperationArgument.NEW]: "new",
+      [OperationArgument.FORMAT]: "format",
+      [OperationArgument.EXPRESSION]: "expression",
+      [OperationArgument.DECIMALS]: "decimals",
+      [OperationArgument.CONDITION]: "condition",
+      [OperationArgument.THEN]: "then",
+      [OperationArgument.ELSE]: "else",
+    },
+    accepts: (value) => `Accepts: ${value}`,
+    acceptsNothing: "Accepts: no value",
+    returns: (value) => `Returns: ${value}`,
+    description: "Description",
+    example: "Example",
+    showDetails: "Show the details",
+    hideDetails: "Hide the details",
+    moreAbout: (operation) => `More about ${operation}`,
+    help: {
+      slice: {
+        description:
+          "Takes a piece of the value. Characters are counted from 0.",
+        arguments: [
+          "Where the piece starts. On its own, it takes only that character. A negative number counts from the end.",
+          "Where the piece stops, without including that character. Leave it empty to reach the end.",
+          "How far to move each time: 2 takes one character out of every two. A negative number goes backwards.",
+        ],
+      },
+      len: {
+        description: "Counts the characters in the value.",
+        arguments: [],
+      },
+      count: {
+        description: "Counts how many times a text appears in the value.",
+        arguments: ["The text to look for, spaces included."],
+      },
+      key: {
+        description: "Gives the variable's name instead of its value.",
+        arguments: [],
+      },
+      hash: {
+        description:
+          "Gives the SHA-256 hash of the value. The same value always gives the same hash.",
+        arguments: [],
+      },
+      date: {
+        description:
+          "Gives the current date and time in the format you choose.",
+        arguments: [
+          "YYYY year, MM month, DD day, HH hour, mm minutes, ss seconds. Anything else stays as written. Left out, it is YYYY-MM-DD.",
+        ],
+      },
+      calc: {
+        description: "Works out an arithmetic expression.",
+        arguments: [
+          "Numbers and references joined with +, -, *, / or %. Parentheses go first.",
+        ],
+      },
+      round: {
+        description: "Rounds the number to the nearest one.",
+        arguments: [
+          "How many decimals to keep, none if left out. A negative number rounds to tens, hundreds and so on.",
+        ],
+      },
+      floor: {
+        description: "Rounds the number down.",
+        arguments: [
+          "How many decimals to keep, none if left out. A negative number rounds to tens, hundreds and so on.",
+        ],
+      },
+      ceil: {
+        description: "Rounds the number up.",
+        arguments: [
+          "How many decimals to keep, none if left out. A negative number rounds to tens, hundreds and so on.",
+        ],
+      },
+      snakecase: {
+        description: "Writes the words in lower case, joined by underscores.",
+        arguments: [],
+      },
+      kebabcase: {
+        description: "Writes the words in lower case, joined by dashes.",
+        arguments: [],
+      },
+      camelcase: {
+        description:
+          "Joins the words, each one after the first starting with a capital.",
+        arguments: [],
+      },
+      pascalcase: {
+        description: "Joins the words, each one starting with a capital.",
+        arguments: [],
+      },
+      capitalize: {
+        description:
+          "Writes the first letter in upper case and the rest in lower case.",
+        arguments: [],
+      },
+      title: {
+        description:
+          "Starts every word with a capital and writes the rest in lower case.",
+        arguments: [],
+      },
+      lowercase: {
+        description: "Writes every letter in lower case.",
+        arguments: [],
+      },
+      uppercase: {
+        description: "Writes every letter in upper case.",
+        arguments: [],
+      },
+      swapcase: {
+        description:
+          "Turns upper case letters into lower case, and lower case into upper case.",
+        arguments: [],
+      },
+      strip: {
+        description:
+          "Removes a text from both ends of the value, as many times as it is there.",
+        arguments: [
+          "The text to remove, matched whole. Left out, it removes spaces, tabs and line breaks.",
+        ],
+      },
+      lstrip: {
+        description:
+          "Removes a text from the start of the value, as many times as it is there.",
+        arguments: [
+          "The text to remove, matched whole. Left out, it removes spaces, tabs and line breaks.",
+        ],
+      },
+      rstrip: {
+        description:
+          "Removes a text from the end of the value, as many times as it is there.",
+        arguments: [
+          "The text to remove, matched whole. Left out, it removes spaces, tabs and line breaks.",
+        ],
+      },
+      fill: {
+        description: "Adds copies of a text to both ends of the value.",
+        arguments: [
+          "The text to add, spaces included.",
+          "How many copies to add to each end.",
+        ],
+      },
+      lfill: {
+        description: "Adds copies of a text to the start of the value.",
+        arguments: [
+          "The text to add, spaces included.",
+          "How many copies to add.",
+        ],
+      },
+      rfill: {
+        description: "Adds copies of a text to the end of the value.",
+        arguments: [
+          "The text to add, spaces included.",
+          "How many copies to add.",
+        ],
+      },
+      just: {
+        description:
+          "Adds a text to both ends of the value until it reaches a width.",
+        arguments: [
+          "The text to add, spaces included.",
+          "How many characters the result has. A longer value stays as it is.",
+        ],
+      },
+      ljust: {
+        description:
+          "Adds a text to the end of the value until it reaches a width.",
+        arguments: [
+          "The text to add, spaces included.",
+          "How many characters the result has. A longer value stays as it is.",
+        ],
+      },
+      rjust: {
+        description:
+          "Adds a text to the start of the value until it reaches a width.",
+        arguments: [
+          "The text to add, spaces included.",
+          "How many characters the result has. A longer value stays as it is.",
+        ],
+      },
+      replace: {
+        description: "Swaps a text for another everywhere it appears.",
+        arguments: [
+          "The text to look for, spaces included.",
+          "The text to write in its place, spaces included.",
+        ],
+      },
+      remove: {
+        description: "Removes a text everywhere it appears.",
+        arguments: ["The text to remove, spaces included."],
+      },
+      index: {
+        description:
+          "Gives the position where a text first appears, counting from 0, or -1 if it isn't there.",
+        arguments: ["The text to look for, spaces included."],
+      },
+      insert: {
+        description: "Adds a text at a position of the value.",
+        arguments: [
+          "The text to add, spaces included.",
+          "How many characters go before it. A negative number counts from the end.",
+        ],
+      },
+      isupper: {
+        description:
+          "True when the value has letters and all of them are upper case.",
+        arguments: [],
+      },
+      islower: {
+        description:
+          "True when the value has letters and all of them are lower case.",
+        arguments: [],
+      },
+      istitle: {
+        description: "True when every word starts with a capital.",
+        arguments: [],
+      },
+      isnumeric: {
+        description:
+          "True when every character is a number, including ones like ½.",
+        arguments: [],
+      },
+      isdigit: {
+        description: "True when every character is a digit.",
+        arguments: [],
+      },
+      isalnum: {
+        description: "True when every character is a letter or a digit.",
+        arguments: [],
+      },
+      isalpha: {
+        description: "True when every character is a letter.",
+        arguments: [],
+      },
+      isspace: {
+        description:
+          "True when every character is a space, a tab or a line break.",
+        arguments: [],
+      },
+      isascii: {
+        description:
+          "True when the value has no accents, emoji or letters of other alphabets.",
+        arguments: [],
+      },
+      isempty: {
+        description: "True when the value has no text.",
+        arguments: [],
+      },
+      startswith: {
+        description: "True when the value starts with any of the texts.",
+        arguments: ["A text to look for. Add as many as you need."],
+      },
+      endswith: {
+        description: "True when the value ends with any of the texts.",
+        arguments: ["A text to look for. Add as many as you need."],
+      },
+      contains: {
+        description: "True when any of the texts appears in the value.",
+        arguments: ["A text to look for. Add as many as you need."],
+      },
+      AND: {
+        description: "True when every answer is true.",
+        arguments: [
+          "true or false, usually from another operation. Add as many as you need.",
+        ],
+      },
+      OR: {
+        description: "True when at least one answer is true.",
+        arguments: [
+          "true or false, usually from another operation. Add as many as you need.",
+        ],
+      },
+      XOR: {
+        description:
+          "True when an odd number of answers are true, so exactly one of a pair.",
+        arguments: [
+          "true or false, usually from another operation. Add as many as you need.",
+        ],
+      },
+      NOT: {
+        description: "Turns true into false, and false into true.",
+        arguments: ["true or false, usually from another operation."],
+      },
+      EQUALS: {
+        description: "True when two texts are the same.",
+        arguments: ["The first text.", "The text to compare it with."],
+      },
+      NOTEQUALS: {
+        description: "True when two texts are different.",
+        arguments: ["The first text.", "The text to compare it with."],
+      },
+      EQUALSIGNORECASE: {
+        description:
+          "True when two texts are the same, whatever their capitals.",
+        arguments: ["The first text.", "The text to compare it with."],
+      },
+      IF: {
+        description: "Gives one text or another depending on a condition.",
+        arguments: [
+          "true or false, usually from another operation.",
+          "The text to give when the condition is true.",
+          "The text to give when it is false, nothing if left out.",
+        ],
+      },
+    },
+  },
   variables: {
     title: "VARIABLES",
     searchPlaceholder: `Search variables${ELLIPSIS}`,
@@ -212,6 +534,7 @@ export const en: Messages = {
     openEditorTitle: "Open variables editor",
     keyPlaceholder: "key",
     valuePlaceholder: "value",
+    emptyValue: "(empty)",
     reveal: (count) => (count === 1 ? "Reveal value" : "Reveal values"),
     mask: (count) => (count === 1 ? "Mask value" : "Mask values"),
     enumLabel: "Enum",
@@ -535,6 +858,7 @@ export const en: Messages = {
   },
   command: {
     emptyPreview: "empty command",
+    copy: "Copy command",
     changeLanguage: "Change the editor language",
     showEditor: "Show editor",
     hideEditor: "Hide editor",
@@ -552,6 +876,7 @@ export const en: Messages = {
     escapeVariable: "Escape the reference",
     unescapeVariable: "Unescape the reference",
     goToDefinition: "Go to definition",
+    goToDefinitionBinding: (binding) => `(${binding})`,
     goToDefinitionTitle: (key) =>
       `Switch to this runbook's variables view and highlight '${key}'.`,
     goToEmbeddedDefinitionTitle: (key, runbook) =>
@@ -958,6 +1283,8 @@ export const en: Messages = {
     [KeyBinding.DUPLICATE_BLOCK]: "Duplicate selected blocks",
     [KeyBinding.DELETE_BLOCK]: "Delete selected blocks",
     [KeyBinding.OPEN_LINK]: "Open note link in new tab",
+    [KeyBinding.GO_TO_DEFINITION]:
+      "Go to a variable's definition (code editor)",
     [KeyBinding.NOTE_BOLD]: "Bold selected text (note text)",
     [KeyBinding.NOTE_ITALIC]: "Italicize selected text (note text)",
     [KeyBinding.NOTE_STRIKETHROUGH]: "Strike through selected text (note text)",
@@ -1430,7 +1757,7 @@ If something goes wrong, undo it in this order:
       intro: (newBlockLabel) =>
         `The main panel is your workbench. At the top sits the **tabs bar** with your open runbooks; below it, the blocks of the active runbook; and at the end, the **${newBlockLabel}** row to keep adding content.`,
       minimap:
-        "On the right edge lives the **minimap**: a miniature of the real content that replaces the scrollbar. Click or drag on it to jump anywhere in a runbook. The blocks, the variables editor and the source view each have one of their own. **Right-click** anywhere in the runbook content to open a small menu where you can turn it on or off, or move it to the other side, and all three follow that one switch.",
+        "On the right edge lives the **minimap**: a miniature of the real content that replaces the scrollbar. Click or drag on it to jump anywhere in a runbook. The part on screen is highlighted while you scroll or point at it. The blocks, the variables editor and the source view each have one of their own. **Right-click** anywhere in the runbook content to open a small menu where you can turn it on or off, or move it to the other side, and all three follow that one switch.",
     },
     tabs: {
       intro: "Each tab holds one open runbook.",
@@ -1454,8 +1781,8 @@ If something goes wrong, undo it in this order:
 * **${openSourceLabel}**, at the far end of the tabs bar, swaps the blocks below for the runbook's raw JSON (**${openSourceShortcut}**).
 * **${openEditorLabel}**, beside it, swaps them for the runbook's variables instead (**${openEditorShortcut}**).
 * **${openPreviewLabel}** brings the blocks back.`,
-      variablesEditorNote:
-        "The variables editor works just like the block editor above, one row per variable instead of per block, down to the language selector on each value: a value starts as plain text, and picking a language only changes how it is highlighted and checked. Try it below.",
+      variablesEditorNote: (commandPad) =>
+        `The variables editor works just like the block editor above, one row per variable instead of per block, down to the language selector on each value: a value starts in **${commandPad}**, and picking another only changes how it is highlighted and checked. Try it below.`,
       variableSections: (newRowLabel, sectionLabel, moveToNewSection) =>
         `Variables you never touch, like constants, can be tucked away in a **section**. A section has a name and holds every variable below it until the next section, and collapsing it hides them all. Add one with **${sectionLabel}** in the **${newRowLabel}** row, or select variables and pick **${moveToNewSection}** from their actions menu; drag variables across a section's header to move them in or out, and drag the header itself to move where the section starts. While you scroll through a section, its name stays at the top: click the chevron there to collapse it without scrolling back up, or click the name to go back to where it starts.`,
       autoCreate:
@@ -1476,7 +1803,7 @@ If something goes wrong, undo it in this order:
 * **Move left / right**: click the layout button to move the sidebar to the other side of the screen.
 * **Resize**: drag the sidebar's inner edge; double-click it to collapse.`,
       resizeDetails:
-        "Dragging the sidebar very narrow collapses it completely, and it can never grow wider than half of the screen. Double-clicking the edge of a sidebar you have widened snaps it back to its normal width. Expanding a collapsed sidebar also restores that normal width.",
+        "The sidebar stops shrinking while its rows still fit, and dragging well past that point collapses it completely. It can never grow wider than half of the screen. Double-clicking the edge of a sidebar you have widened snaps it back to its normal width. Expanding a collapsed sidebar also restores that normal width.",
     },
     runbookLibrary: {
       intro: (runbooksTitle) =>
@@ -1547,6 +1874,8 @@ If something goes wrong, undo it in this order:
         "Each variable has a **key** and a **value**. Keys are case-sensitive. If two variables share the same key, the one defined last wins.",
       usage:
         "Use a variable in any command by wrapping its key in curly braces, e.g. `{KEY}`. As you type, the suggestions list every variable with its value beside it, and the ones no command uses are dimmed. Renaming a key updates every command that uses it, and variables no command uses are dimmed so you can spot the ones you no longer need.",
+      hover: (edit) =>
+        `Hover over a variable in an editor to see its value without leaving the line. **${edit}** in that tooltip opens the variable's key and value right there.`,
       extract: (extractLabel) =>
         `You do not have to write a variable out by hand. Select any piece of a command in its editor, then right-click it (or press \`Ctrl+.\`) and pick **${extractLabel}**: the selected text becomes a new variable, and the command keeps a reference to it in its place. Its guessed name is selected right there in the editor, so just type over it to rename it. Try it on the demo above.`,
       inline: (inlineLabel) =>
@@ -1638,6 +1967,10 @@ If something goes wrong, undo it in this order:
         "Below, a project's name becomes a folder name. Don't worry about what each operation does yet, only about the shape:",
       chaining:
         "A reference can carry several operations, one `|` each, and they run left to right. An operation only runs on a value that fully resolved: if the value still holds an unfilled blank or a reference that did not resolve, no operation runs: the reference shows the value as far as it resolved, followed by its operations as written, and is marked in red. When one operation fails after others applied, the reference shows what those produced and stays red from the one that failed. Hover over a result to see the variable it came from followed by the operations that produced it, as you wrote them. That is the whole idea; the sections that follow take the operations one by one.",
+      signatures:
+        "The suggestions show the kind of value every operation takes and the kind it gives back, such as `text -> number`. Beside the list you can read what the selected one does, with an example. A `?` marks an argument you can leave out, and `…` means you can add more of the same. The arrow in the card's corner folds it down to one line, and `Ctrl+Space` brings the card back if you closed it.",
+      hover:
+        "To look up an operation that is already written, hover over its name in the editor: the same card shows up, with its example and what each argument is for.",
     },
     variableSlicing: {
       intro:
@@ -1722,9 +2055,9 @@ If something goes wrong, undo it in this order:
         "The `rfill(text; times)` operation is the mirror of the last one: it adds the text in parentheses to the **end** of a value, repeated as many times as the number says. `lfill` adds it to the **front** instead, and `fill` adds it to **both ends**.",
       table: `| Operation | Result |
 | --- | --- |
-| \`rfill(-; 3)\` | the value--- |
-| \`lfill(-; 3)\` | ---the value |
-| \`fill(-; 3)\` | ---the value--- |`,
+| \`rfill(~; 3)\` | \`the value~~~\` |
+| \`lfill(~; 3)\` | \`~~~the value\` |
+| \`fill(~; 3)\` | \`~~~the value~~~\` |`,
       demoHint: "Edit the value below and the frame around it stays put:",
       rules:
         "The text is added exactly as you typed it, spaces included, so `rfill( -; 2)` adds a space and a dash twice. Asking for `0` copies leaves the value untouched, and a count that is missing or negative leaves the whole reference exactly as written.",
@@ -1734,9 +2067,9 @@ If something goes wrong, undo it in this order:
         "Padding a value out to a set width is common enough to have operations of its own. `ljust(text; width)` adds the text to the **end** until the value is `width` characters long, `rjust` adds it to the **front**, and `just` splits it between **both ends**.",
       justifyTable: `| Operation | Result |
 | --- | --- |
-| \`ljust(.; 6)\` | api... |
-| \`rjust(.; 6)\` | ...api |
-| \`just(.; 7)\` | ..api.. |`,
+| \`ljust(~; 6)\` | \`api~~~\` |
+| \`rjust(~; 6)\` | \`~~~api\` |
+| \`just(~; 9)\` | \`~~~api~~~\` |`,
       justifyDemoHint:
         "Don't mix them up with `fill`: the number in `rfill` is **how many copies** to add, so a longer value comes out longer, while the number in `ljust` is the **total width**, so every value comes out the same size. Rename either service below: the `rfill` lines stay ragged, while the `ljust` lines keep their columns:",
     },
@@ -1960,8 +2293,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "Commands can span several lines, and the editor can scroll sideways when a line gets very long. The left margin marks the first line with `$` and numbers the rest.",
       editorFeatures:
         "The editor is a full code editor. `Ctrl+F` finds text, `Alt+Up` and `Alt+Down` move a line, `Ctrl+Shift+K` deletes one, `Alt+Click` adds another cursor, etc.",
-      language: (languages) =>
-        `The selector between the preview and the editor picks the language the editor highlights the command as: ${languages}. The choice never changes what the command *is*: it is copied and resolved exactly the same way in every language.`,
+      language: (languages, commandPad) =>
+        `The selector between the preview and the editor picks the language the editor highlights the command as: ${languages}. The choice never changes what the command *is*: it is copied and resolved exactly the same way in every language.\n\n**${commandPad}**, the default, is the only one that colors the variables, placeholders and operations you reference. The rest of the text stays plain, except for matching brackets.`,
       longCommands: (showMoreLines) =>
         `A very long command does not stretch the block forever. Once a part passes its height limit it stops there and fades out, with a **${showMoreLines}** control underneath. Click it to reveal the rest, and click it again to fold it back. The preview and the editor are capped separately, so you can open one without opening the other.`,
       variablesTeaser:

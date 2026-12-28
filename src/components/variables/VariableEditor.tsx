@@ -1,7 +1,7 @@
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { CodeModelScope } from "@/common/editorConfig";
 import type { Variable } from "@/common/types";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { EyeIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { readCompletions, type CompletionSource } from "@/monaco/completions";
@@ -82,18 +82,14 @@ export function VariableEditor({
           />
 
           {isSecret && (
-            <button
-              className={classNames(
-                "variable-editor-secret-btn",
-                CssClass.BTN,
-                CssClass.BTN_ICON,
-              )}
+            <IconButton
+              look={IconButtonLook.FRAMED}
+              className="variable-editor-secret-btn"
+              label={t.variables.reveal(1)}
               onClick={() => toggleVariableSecret(variableId)}
-              aria-label={t.variables.reveal(1)}
-              {...tooltip(t.variables.reveal(1))}
             >
               <EyeIcon slashed className={STANDARD_ICON_CLASS} />
-            </button>
+            </IconButton>
           )}
         </>
       }

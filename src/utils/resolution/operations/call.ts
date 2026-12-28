@@ -6,7 +6,11 @@ import {
 } from "@/common/variableSyntax";
 
 import { hasUnresolvedOutside, sliceSpans, spanAt } from "../spans";
-import type { OperationDefinition, OperationTransform } from "./types";
+import type {
+  OperationDefinition,
+  OperationSignature,
+  OperationTransform,
+} from "./types";
 
 /** The spans of the argument at `index`. */
 export type ArgumentSpans = (index: number) => ResolvedSpan[];
@@ -31,8 +35,7 @@ export interface CallOperationSpec {
   verbatimFrom?: number;
   /** Whether a leading negation mark may flip the answer. */
   negatable?: true;
-  /** Whether it never reads the incoming value. */
-  ignoresInput?: true;
+  signature: OperationSignature;
   /** Every keyword the call answers to, mapped to what that spelling builds. */
   builders: Record<string, CallBuilder | undefined>;
 }
@@ -80,8 +83,8 @@ export function defineCallOperation(
       keyword,
       arity: spec.arity,
     })),
+    signature: spec.signature,
     negatable: spec.negatable,
-    ignoresInput: spec.ignoresInput,
     parse: (operation) => {
       const groups = CallOperationRegex.exec(operation.text)?.groups;
       const build = groups && spec.builders[groups[CallGroup.KEYWORD]];

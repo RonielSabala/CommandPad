@@ -10,16 +10,24 @@ export {
 } from "./command";
 export { blankFill } from "./fill";
 export type { BlankFill } from "./fill";
+export { referenceHighlights } from "./highlights";
 export { inlineKeyReferences, inlineReferences } from "./inline";
 export { extractedVariableKey, uniqueVariableKey } from "./keys";
+export { referenceNameAt } from "./names";
 export {
   applyOperations,
   getCaseOperationKeywords,
   getOperationKeywords,
+  openCallAt,
   operationCall,
+  operationSignature,
   readNegation
 } from "./operations";
-export type { OperationKeyword } from "./operations/types";
+export type { OpenCall } from "./operations";
+export type {
+  OperationParameter,
+  OperationSignature
+} from "./operations/types";
 export {
   applyOverrides,
   getOverriddenVariableMap,
@@ -33,6 +41,7 @@ export {
   chainOperations,
   getTemplateParamNames,
   namedParams,
+  openBlanks,
   sourcePath
 } from "./params";
 export {

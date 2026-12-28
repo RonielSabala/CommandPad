@@ -10,6 +10,7 @@ export type { CodeProblem, CodeValidator } from "./types";
 
 const VALIDATORS: Record<CodeLanguage, CodeValidator | null> = {
   [CodeLanguage.PLAIN]: null,
+  [CodeLanguage.COMMANDPAD]: null,
   [CodeLanguage.BASH]: null,
   [CodeLanguage.POWERSHELL]: null,
   [CodeLanguage.JSON]: null,

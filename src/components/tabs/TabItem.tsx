@@ -3,10 +3,11 @@ import { CssClass } from "@/common/constants/css";
 import { DragEffect, MouseButton } from "@/common/constants/events";
 import { AppMode, TabDropSide } from "@/common/enums";
 import type { Tab } from "@/common/types";
+import { IconButton } from "@/components/common/IconButton";
 import { useInfoTooltip } from "@/components/common/info/useInfoTooltip";
 import { RenameInput } from "@/components/common/RenameInput";
 import { useRichTooltip } from "@/components/common/tooltip/richTooltip";
-import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
+import { clippedTooltip } from "@/components/common/tooltip/tooltip";
 import { CloseIcon } from "@/components/icons";
 import { RunbookProperties } from "@/components/sidebar/runbooks/menu/LibraryProperties";
 import { blockDrag } from "@/hooks/blockDrag";
@@ -199,13 +200,14 @@ export function TabItem({ tab, renaming, onRename, onRenameEnd }: Props) {
             {tabLabel}
           </span>
         )}
-        <button
+        <IconButton
           className={classNames(
             "tab-close",
             unresolved && CssClass.IS_UNRESOLVED,
           )}
-          aria-label={closeLabel}
-          {...(showsUnresolvedTip ? unresolvedTip.props : tooltip(closeLabel))}
+          label={closeLabel}
+          tip={showsUnresolvedTip ? null : closeLabel}
+          {...(showsUnresolvedTip && unresolvedTip.props)}
           onClick={(event) => {
             event.stopPropagation();
             closeTab(tabId);
@@ -218,7 +220,7 @@ export function TabItem({ tab, renaming, onRename, onRenameEnd }: Props) {
               CssClass.ICON_BOLD,
             )}
           />
-        </button>
+        </IconButton>
       </div>
 
       {showsUnresolvedTip &&

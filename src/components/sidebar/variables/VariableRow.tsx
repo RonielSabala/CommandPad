@@ -12,6 +12,7 @@ import {
 import type { Variable } from "@/common/types";
 import { DragHandle } from "@/components/common/DragHandle";
 import { DragImage } from "@/components/common/DragImage";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { EnumIcon, EyeIcon, VariableIcon } from "@/components/icons";
 import { VariableActionsMenu } from "@/components/variables/VariableActionsMenu";
@@ -181,18 +182,14 @@ export const VariableRow = memo(function VariableRow({
       </div>
 
       {isSecret && (
-        <button
-          className={classNames(
-            "variable-secret-btn",
-            CssClass.BTN,
-            CssClass.BTN_ICON,
-          )}
+        <IconButton
+          look={IconButtonLook.FRAMED}
+          className="variable-secret-btn"
+          label={t.variables.reveal(1)}
           onClick={() => toggleVariableSecret(variableId)}
-          aria-label={t.variables.reveal(1)}
-          {...tooltip(t.variables.reveal(1))}
         >
           <EyeIcon slashed className={STANDARD_ICON_CLASS} />
-        </button>
+        </IconButton>
       )}
 
       <VariableActionsMenu

@@ -1,10 +1,10 @@
 import { CloudSyncConfig } from "@/common/config";
-import { CssClass, SEMIBOLD_ICON_CLASS } from "@/common/constants/css";
+import { SEMIBOLD_ICON_CLASS } from "@/common/constants/css";
 import { HistoryDirection } from "@/common/enums";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { tooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions } from "@/store/store";
-import { classNames } from "@/utils/string";
 import { Fragment } from "react";
 import {
   ArrowClockwise,
@@ -35,25 +35,23 @@ export function CloudPathBar({
 
   return (
     <div className="cloud-browser-path-bar">
-      <button
-        className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+      <IconButton
+        look={IconButtonLook.FLAT}
+        label={t.cloudModal.navigateBack}
         onClick={() => navigateCloudHistory(HistoryDirection.BACK)}
         disabled={historyIndex === 0}
-        aria-label={t.cloudModal.navigateBack}
-        {...tooltip(t.cloudModal.navigateBack)}
       >
         <ArrowLeft className={SEMIBOLD_ICON_CLASS} />
-      </button>
+      </IconButton>
 
-      <button
-        className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+      <IconButton
+        look={IconButtonLook.FLAT}
+        label={t.cloudModal.navigateForward}
         onClick={() => navigateCloudHistory(HistoryDirection.FORWARD)}
         disabled={historyIndex >= historyLength - 1}
-        aria-label={t.cloudModal.navigateForward}
-        {...tooltip(t.cloudModal.navigateForward)}
       >
         <ArrowRight className={SEMIBOLD_ICON_CLASS} />
-      </button>
+      </IconButton>
 
       <nav className="cloud-browser-path">
         <button
@@ -82,28 +80,26 @@ export function CloudPathBar({
         ))}
       </nav>
 
-      <button
-        className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+      <IconButton
+        look={IconButtonLook.FLAT}
+        label={t.cloudModal.newFolder}
         onClick={onStartNewFolder}
         disabled={loading || creatingFolder}
-        aria-label={t.cloudModal.newFolder}
-        {...tooltip(t.cloudModal.newFolder)}
       >
         <FolderPlus className={SEMIBOLD_ICON_CLASS} />
-      </button>
+      </IconButton>
 
-      <button
-        className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+      <IconButton
+        look={IconButtonLook.FLAT}
+        label={t.cloudModal.refresh}
         onClick={() => void refreshCloudEntries()}
         disabled={loading}
-        aria-label={t.cloudModal.refresh}
-        {...tooltip(t.cloudModal.refresh)}
       >
         <ArrowClockwise
           id="refresh-cloud-files-icon"
           className={SEMIBOLD_ICON_CLASS}
         />
-      </button>
+      </IconButton>
     </div>
   );
 }

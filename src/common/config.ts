@@ -68,10 +68,14 @@ export const PATH_SEPARATOR = "/";
 export const SECRET_MASK = "•".repeat(8);
 export const PREVIEW_SECRET_MASK = "*".repeat(6);
 
-export const WrapPairs = {
+export const BracketPairs = {
   "(": ")",
   "[": "]",
   "{": "}",
+} as const;
+
+export const WrapPairs = {
+  ...BracketPairs,
   '"': '"',
   "'": "'",
 } as const;
@@ -98,12 +102,16 @@ export const Utf8Config = {
 
 // Panels
 
+const MIN_WIDTH_RATIO = 3 / 4;
 const COLLAPSE_SNAP_RATIO = 1 / 3;
 
 export interface PanelDefinition {
   defaultWidth: number;
   defaultSide: PanelSide;
+  /** The narrowest its content still fits. */
+  minWidth: number;
   maxScreenFraction: number;
+  /** A drag narrower than this collapses the panel. */
   collapseSnap: number;
 }
 
@@ -114,6 +122,7 @@ function panelDefinition(
   return {
     defaultWidth,
     defaultSide,
+    minWidth: Math.round(defaultWidth * MIN_WIDTH_RATIO),
     maxScreenFraction: 0.5,
     collapseSnap: Math.round(defaultWidth * COLLAPSE_SNAP_RATIO),
   };
@@ -147,6 +156,7 @@ export const SettingDefault = {
   COMMAND_PROMPT: true,
   MINIMAP: true,
   MINIMAP_POSITION: PanelSide.RIGHT,
+  OPERATION_HINT_COLLAPSED: false,
 } as const;
 
 export const SettingRangeConfig = {
@@ -306,6 +316,14 @@ export const ReferenceConfig = {
   CHAIN_SEPARATOR: "",
 } as const;
 
+/** How an operation's signature is written out. */
+export const SignatureText = {
+  OPTIONAL: "?",
+  TYPE: ": ",
+  RETURNS: "->",
+  ASSIGN: "=",
+} as const;
+
 export const BlankFillConfig = {
   /** Joins a key to a candidate's number. */
   ALIAS_MARK: "",
@@ -324,6 +342,7 @@ export const DEFAULT_CONFIRM_LABEL = "Confirm";
 export const SelectConfig = {
   MAX_VISIBLE_OPTIONS: 6,
   MAX_OPTION_CHARS: 40,
+  VIEWPORT_MARGIN: 8,
 } as const;
 
 export const TooltipConfig = {
@@ -368,6 +387,8 @@ export const StickyScrollbarConfig = {
 export const MinimapConfig = {
   SCALE: 0.12,
   OVERSCROLL_PROPERTY: "--minimap-overscroll",
+  /** How long the slider stays once scrolling stops. */
+  SLIDER_LINGER_MS: 500,
 } as const;
 
 /** How many recently shown tabs keep their lists mounted. */

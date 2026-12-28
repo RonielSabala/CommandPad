@@ -23,6 +23,7 @@ import {
 import { DeleteMenuItem } from "@/components/common/contextMenu/DeleteMenuItem";
 import { DragHandle } from "@/components/common/DragHandle";
 import { DragImage } from "@/components/common/DragImage";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { RenameInput } from "@/components/common/RenameInput";
 import {
   Select,
@@ -347,15 +348,14 @@ export function VariableOptionsSelect({
                   }
                 }}
               />
-              <button
-                className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
+              <IconButton
+                look={IconButtonLook.FLAT}
+                label={t.variables.addOption}
                 onClick={commitDraft}
                 disabled={!draft.trim()}
-                aria-label={t.variables.addOption}
-                {...tooltip(t.variables.addOption)}
               >
                 <PlusIcon className={STANDARD_ICON_CLASS} />
-              </button>
+              </IconButton>
             </div>
           )
         }

@@ -1,3 +1,7 @@
+import {
+  CODE_LANGUAGE_LABEL,
+  DEFAULT_VARIABLE_LANGUAGE,
+} from "@/common/editorConfig";
 import { NoteStyle, RunbookView } from "@/common/enums";
 import { KeyBinding, TAB_KEYBINDINGS } from "@/common/keybindings";
 import { BlocksList } from "@/components/blocks/BlocksList";
@@ -69,7 +73,11 @@ export function TabsDocs() {
           lastTabKey,
         )}
       />
-      <Prose text={t.docs.tabs.variablesEditorNote} />
+      <Prose
+        text={t.docs.tabs.variablesEditorNote(
+          CODE_LANGUAGE_LABEL[DEFAULT_VARIABLE_LANGUAGE],
+        )}
+      />
       <Prose
         text={t.docs.tabs.variableSections(
           t.variables.newRowLabel,

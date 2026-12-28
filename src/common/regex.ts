@@ -32,6 +32,8 @@ export function escapeSyntax<T extends Record<string, unknown>>(
 
 export const ANY = ".";
 export const WHITESPACE = String.raw`\s`;
+export const NON_WHITESPACE = String.raw`\S`;
+export const NEW_LINE = String.raw`\n`;
 export const DIGIT = String.raw`\d`;
 
 // Unicode categories

@@ -1,6 +1,6 @@
-import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
+import { STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { PanelId, PanelSide } from "@/common/enums";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { PanelCollapseIcon, PanelSideIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions } from "@/store/store";
@@ -27,25 +27,23 @@ export function PanelActions({ panelId, name }: Props) {
 
   return (
     <div className="panel-actions">
-      <button
-        className={classNames(CssClass.BTN, CssClass.BTN_ICON)}
+      <IconButton
+        look={IconButtonLook.FRAMED}
+        label={toggleLabel}
         onClick={() => togglePanel(panelId)}
-        aria-label={toggleLabel}
-        {...tooltip(toggleLabel)}
       >
         <PanelCollapseIcon
           className={classNames("panel-collapse-chevron", STANDARD_ICON_CLASS)}
         />
-      </button>
+      </IconButton>
 
-      <button
-        className={classNames(CssClass.BTN, CssClass.BTN_ICON)}
+      <IconButton
+        look={IconButtonLook.FRAMED}
+        label={toggleSideLabel}
         onClick={() => togglePanelSide(panelId)}
-        aria-label={toggleSideLabel}
-        {...tooltip(toggleSideLabel)}
       >
         <PanelSideIcon className={STANDARD_ICON_CLASS} mirrored={isRight} />
-      </button>
+      </IconButton>
     </div>
   );
 }

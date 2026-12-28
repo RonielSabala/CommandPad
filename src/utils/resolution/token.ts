@@ -270,12 +270,8 @@ export function escapableReferenceAt(
   return match ? { start: escapedStart(match.start), end: match.end } : null;
 }
 
-/** The innermost reference still open at `index`, `null` when there is none. */
-export function openReferenceAt(
-  text: string,
-  index: number,
-  surface: ReferenceSurface,
-): OpenReference | null {
+/** The braces still open at `index`. */
+function openBracesAt(text: string, index: number): number[] {
   const open: number[] = [];
 
   forEachBrace(text, index, (i, opens) => {
@@ -286,11 +282,46 @@ export function openReferenceAt(
     }
   });
 
-  const start = open.pop();
-  return start === undefined ||
-    (ESCAPES_REFERENCES[surface] && isEscapedAt(text, start))
-    ? null
-    : { start, raw: text.slice(start + 1, index) };
+  return open;
+}
+
+function opensReference(
+  text: string,
+  index: number,
+  surface: ReferenceSurface,
+): boolean {
+  return !(ESCAPES_REFERENCES[surface] && isEscapedAt(text, index));
+}
+
+/** The innermost reference still open at `index`. */
+export function openReferenceAt(
+  text: string,
+  index: number,
+  surface: ReferenceSurface,
+): OpenReference | null {
+  const start = openBracesAt(text, index).pop();
+
+  return start !== undefined && opensReference(text, start, surface)
+    ? { start, raw: text.slice(start + 1, index) }
+    : null;
+}
+
+/**
+ * Every reference still open at `index`, innermost first, each one's `raw`
+ * reaching as far as the next one it holds.
+ */
+export function openReferencesAt(
+  text: string,
+  index: number,
+  surface: ReferenceSurface,
+): OpenReference[] {
+  return openBracesAt(text, index)
+    .filter((start) => opensReference(text, start, surface))
+    .map((start, i, starts) => ({
+      start,
+      raw: text.slice(start + 1, starts[i + 1] ?? index),
+    }))
+    .reverse();
 }
 
 /** Where the reference opening at `start` ends, `null` while it is still open. */

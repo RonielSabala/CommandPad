@@ -2,8 +2,8 @@ import { CssClass } from "@/common/constants/css";
 import { RunbookSyncStatus } from "@/common/enums";
 import { KeyBinding } from "@/common/keybindings";
 import type { RunbookSync } from "@/common/types";
+import { IconButton } from "@/components/common/IconButton";
 import { Spinner } from "@/components/common/Spinner";
-import { tooltip } from "@/components/common/tooltip/tooltip";
 import { PROVIDER_NAME } from "@/components/modals/cloud/cloudProviders";
 import { useBindingLabel } from "@/hooks/useBindingLabel";
 import { useTranslation } from "@/i18n";
@@ -41,14 +41,13 @@ export function RunbookSyncBadge({ runbookId, sync }: Props) {
   );
 
   return (
-    <button
+    <IconButton
       className={classNames(
         "runbook-sync",
         `sync-${syncStatus}`,
         CssClass.LIBRARY_RUNBOOK_BADGE,
       )}
-      aria-label={statusLabel}
-      {...tooltip(statusLabel)}
+      label={statusLabel}
       onClick={() => void saveRunbookToCloud(runbookId)}
     >
       {syncStatus === RunbookSyncStatus.SIGNED_OUT ? (
@@ -62,6 +61,6 @@ export function RunbookSyncBadge({ runbookId, sync }: Props) {
       ) : (
         <ArrowRepeat className={CssClass.ICON_MD} />
       )}
-    </button>
+    </IconButton>
   );
 }

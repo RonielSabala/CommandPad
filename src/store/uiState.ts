@@ -67,6 +67,7 @@ export function uiStateSnapshot(state: StoreState) {
     minimapPosition: state.minimapPosition,
     maxPinnedHeadings: state.maxPinnedHeadings,
     quickOpenRecents: state.quickOpenRecents,
+    operationHintCollapsed: state.operationHintCollapsed,
     lastExportDestination: state.lastExportDestination,
     lastExportFormat: state.lastExportFormat,
     lastExportFilename: state.lastExportFilename,

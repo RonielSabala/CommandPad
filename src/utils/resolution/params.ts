@@ -1,7 +1,7 @@
 import { ReferenceConfig } from "@/common/config";
 import { ESCAPE_CHAR } from "@/common/regex";
 import type { ResolvedSpan, SpanOrigin } from "@/common/types";
-import { VariableSyntax } from "@/common/variableSyntax";
+import { LayoutBreakRegex, VariableSyntax } from "@/common/variableSyntax";
 
 import {
   applyOperations,
@@ -110,6 +110,13 @@ function parseBlank(body: string): TemplateBlank | null {
   }
 
   return { ...declaration, operations, operationsAt: nameChunk.text.length };
+}
+
+/** The blank the text between two braces spells. */
+export function readBlank(raw: string): TemplateBlank | null {
+  return raw.startsWith(VariableSyntax.PARAM_SEPARATOR)
+    ? parseBlank(raw.slice(VariableSyntax.PARAM_SEPARATOR.length))
+    : null;
 }
 
 /** How a blank names itself, `key` being the variable whose value declares it. */
@@ -225,7 +232,7 @@ export function chainOrigins(
 
 /** The operations a span's `operations` chain ran. */
 export function chainOperations(chain: string): string[] {
-  return splitReferenceBody(chain)
+  return splitReferenceBody(chain.replace(LayoutBreakRegex, ""))
     .slice(1)
     .map((chunk) => chunk.text);
 }
@@ -339,10 +346,7 @@ function collectBlanks(
   }
 
   for (const match of scanBraces(text, false)) {
-    const blank = match.raw.startsWith(VariableSyntax.PARAM_SEPARATOR)
-      ? parseBlank(match.raw.slice(1))
-      : null;
-
+    const blank = readBlank(match.raw);
     if (blank) {
       const escaped = text[match.start - 1] === ESCAPE_CHAR;
       blanks.push({
@@ -410,7 +414,7 @@ function addBlankNames(template: string, names: Set<string>): void {
 }
 
 /** The blanks in `template` nothing filled. */
-function openBlanks(template: string): BlankMatch[] {
+export function openBlanks(template: string): BlankMatch[] {
   return readBlanks(template).filter(({ escaped }) => !escaped);
 }
 

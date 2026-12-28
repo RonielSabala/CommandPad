@@ -1,6 +1,6 @@
 import { CssClass } from "@/common/constants/css";
 import { VaultStatus } from "@/common/enums";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton } from "@/components/common/IconButton";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions } from "@/store/store";
 import { classNames } from "@/utils/string";
@@ -23,14 +23,13 @@ export function RunbookSecretBadge({ runbookId }: Props) {
     status === VaultStatus.ABSENT || status === VaultStatus.UNSUPPORTED;
 
   return (
-    <button
+    <IconButton
       className={classNames(
         "runbook-secret",
         `secret-${status}`,
         CssClass.LIBRARY_RUNBOOK_BADGE,
       )}
-      {...tooltip(t.runbooks.secretStatus[status])}
-      aria-label={t.runbooks.secretStatus[status]}
+      label={t.runbooks.secretStatus[status]}
       disabled={status === VaultStatus.UNSUPPORTED}
       onClick={() => {
         void (status === VaultStatus.UNLOCKED
@@ -43,6 +42,6 @@ export function RunbookSecretBadge({ runbookId }: Props) {
       ) : (
         <ShieldCheck className={CssClass.ICON_MD} />
       )}
-    </button>
+    </IconButton>
   );
 }

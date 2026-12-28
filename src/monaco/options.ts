@@ -74,6 +74,7 @@ export function baseEditorOptions(folding: boolean): Options {
 export function flowingEditorOptions(
   folding: boolean,
   compact = false,
+  masked = false,
 ): Options {
   const metrics = getCodeMetrics();
 
@@ -81,6 +82,7 @@ export function flowingEditorOptions(
     ...baseEditorOptions(folding),
     fontSize: compact ? metrics.fontSizeMedium : metrics.fontSizeBase,
     lineHeight: compact ? metrics.lineHeightMedium : metrics.lineHeightBase,
+    scrollBeyondLastColumn: MonacoLayout.CARET_COLUMNS,
     scrollbar: {
       vertical: "hidden",
       horizontal: "hidden",
@@ -90,6 +92,7 @@ export function flowingEditorOptions(
     },
     quickSuggestions: true,
     suggestOnTriggerCharacters: true,
+    hover: { enabled: !masked, above: false },
     wordBasedSuggestions: "off",
     renderValidationDecorations: "editable",
   };

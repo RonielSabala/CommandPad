@@ -69,7 +69,12 @@
   overflow-wrap: anywhere;
 }
 
-.tab-unresolved-label .variable-source-param {
+.tab-unresolved-label
+  :is(
+    .variable-source-key,
+    .variable-source-key.is-constant,
+    .variable-source-param
+  ) {
   color: inherit;
 }
 

@@ -12,6 +12,11 @@
   padding-block: var(--space-3);
 }
 
+.variable-tooltip-editor-scroll {
+  max-height: min(var(--tooltip-editor-max-height), 60vh);
+  overscroll-behavior: contain;
+}
+
 /* Editor bar */
 
 .variable-tooltip-editor-bar {

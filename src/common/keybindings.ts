@@ -48,6 +48,7 @@ const KEY_LABELS: Record<string, string> = {
 
 export const ModifierAction = {
   OPEN_LINK: Modifier.CTRL,
+  GO_TO_DEFINITION: Modifier.CTRL,
   SELECT_BLOCKS: Modifier.SHIFT,
 } as const;
 
@@ -93,6 +94,7 @@ export const KeyBinding = {
   DUPLICATE_BLOCK: "DUPLICATE_BLOCK",
   DELETE_BLOCK: "DELETE_BLOCK",
   OPEN_LINK: "OPEN_LINK",
+  GO_TO_DEFINITION: "GO_TO_DEFINITION",
   NOTE_BOLD: "NOTE_BOLD",
   NOTE_ITALIC: "NOTE_ITALIC",
   NOTE_STRIKETHROUGH: "NOTE_STRIKETHROUGH",
@@ -169,6 +171,10 @@ export const KEYBINDINGS: Record<KeyBinding, KeybindingDef> = {
   [KeyBinding.DELETE_BLOCK]: { binding: "delete" },
   [KeyBinding.OPEN_LINK]: {
     binding: `${ModifierAction.OPEN_LINK}+click`,
+    keyboard: false,
+  },
+  [KeyBinding.GO_TO_DEFINITION]: {
+    binding: `${ModifierAction.GO_TO_DEFINITION}+click`,
     keyboard: false,
   },
   [KeyBinding.NOTE_BOLD]: { binding: "ctrl+b", keyboard: false },

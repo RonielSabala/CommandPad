@@ -1,5 +1,5 @@
 import { CssClass } from "@/common/constants/css";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton } from "@/components/common/IconButton";
 import { useLinkModeBodyClass } from "@/hooks/useBodyClasses";
 import { useLinkActivation } from "@/hooks/useLinkActivation";
 import { useTranslation } from "@/i18n";
@@ -33,17 +33,16 @@ export function DocsDemo({ children, onReset, className }: Props) {
       <span className={classNames("docs-demo-label", CssClass.NO_USER_SELECT)}>
         {t.docs.demo.tryIt}
       </span>
-      <button
+      <IconButton
         className="docs-demo-reset"
+        label={t.docs.demo.reset}
         onClick={handleReset}
-        aria-label={t.docs.demo.reset}
-        {...tooltip(t.docs.demo.reset)}
       >
         <ArrowCounterclockwise
           className={classNames(CssClass.ICON, spinning && CssClass.ANIMATING)}
           onAnimationEnd={() => setSpinning(false)}
         />
-      </button>
+      </IconButton>
       {children}
     </div>
   );

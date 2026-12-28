@@ -1,15 +1,11 @@
 import { isSectionFolded } from "@/blocks";
-import {
-  CssClass,
-  SEMIBOLD_ICON_CLASS,
-  TOOL_ICON_BUTTON_CLASS,
-} from "@/common/constants/css";
+import { CssClass, SEMIBOLD_ICON_CLASS } from "@/common/constants/css";
 import { AppMode, BlockType, EmbeddedRunbookStatus } from "@/common/enums";
 import type { Block, BlockOfType, RunbookBlock } from "@/common/types";
 import "@/components/blocks/BlocksList.css";
 import "@/components/blocks/note/NoteText.css";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { Spinner } from "@/components/common/Spinner";
-import { tooltip } from "@/components/common/tooltip/tooltip";
 import { RunbookIcon } from "@/components/icons";
 import { PROVIDER_NAME } from "@/components/modals/cloud/cloudProviders";
 import { MessageSlot, splitAtSlot, useTranslation } from "@/i18n";
@@ -79,14 +75,14 @@ export function EmbedUnlock({ embed }: { embed: EmbeddedRunbookState }) {
   }
 
   return (
-    <button
-      className={classNames("runbook-embed-unlock", TOOL_ICON_BUTTON_CLASS)}
+    <IconButton
+      look={IconButtonLook.TOOL}
+      className="runbook-embed-unlock"
+      label={t.runbookBlock.unlock}
       onClick={() => void unlockEmbeddedRunbook(source)}
-      aria-label={t.runbookBlock.unlock}
-      {...tooltip(t.runbookBlock.unlock)}
     >
       <ShieldExclamation className={CssClass.ICON_MD} />
-    </button>
+    </IconButton>
   );
 }
 
@@ -104,30 +100,28 @@ export function EmbedActions({ embed }: { embed: EmbeddedRunbookState }) {
   return (
     <>
       {canOpen && (
-        <button
-          className={TOOL_ICON_BUTTON_CLASS}
+        <IconButton
+          look={IconButtonLook.TOOL}
+          label={t.runbookBlock.open}
           onClick={() => void openEmbeddedRunbook(source)}
-          aria-label={t.runbookBlock.open}
-          {...tooltip(t.runbookBlock.open)}
         >
           <BoxArrowUpRight className={CssClass.ICON_MD} />
-        </button>
+        </IconButton>
       )}
 
       {!readMode && !embed.isOpen && !embed.circular && !embed.tooDeep && (
-        <button
-          className={TOOL_ICON_BUTTON_CLASS}
+        <IconButton
+          look={IconButtonLook.TOOL}
+          label={t.runbookBlock.refresh}
           onClick={() => void refreshEmbeddedRunbook(source)}
           disabled={embed.refreshing}
-          aria-label={t.runbookBlock.refresh}
-          {...tooltip(t.runbookBlock.refresh)}
         >
           {embed.refreshing ? (
             <Spinner />
           ) : (
             <ArrowRepeat className={CssClass.ICON_MD} />
           )}
-        </button>
+        </IconButton>
       )}
     </>
   );

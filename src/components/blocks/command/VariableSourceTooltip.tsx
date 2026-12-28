@@ -12,12 +12,13 @@ import {
   SourceSeparator,
   VariableSourceName,
 } from "@/components/common/VariableSourceName";
-import {
-  LazyVariableTooltipEditor,
-  loadVariableTooltipEditor,
-  preloadVariableTooltipEditor,
-} from "@/components/variables/lazyVariableTooltipEditor";
 import { VariablesViewContext } from "@/components/variables/variablesViewContext";
+import { VariableTooltipEditor } from "@/components/variables/VariableTooltipEditor";
+import {
+  EditVariableLink,
+  GoToDefinitionButton,
+  GoToDefinitionLink,
+} from "@/components/variables/VariableTooltipLinks";
 import { useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
 import { toPx } from "@/utils/dom";
@@ -40,7 +41,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { BoxArrowUpRight } from "react-bootstrap-icons";
 
 import { EmbedScopeContext } from "../runbook/embedContext";
 import "./VariableSourceTooltip.css";
@@ -244,30 +244,25 @@ export function VariableSourceTooltip({
   // Only a panel that can show the variables view can go to a definition
   const canGoTo = useContext(VariablesViewContext) && defined;
 
-  const title = embed
-    ? t.command.goToEmbeddedDefinitionTitle(
-        titleName(key),
-        titleName(
-          embed.source.local
-            ? displayLabel(embed.source.local.label, t)
-            : embed.source.cloud.path,
-        ),
-      )
-    : t.command.goToDefinitionTitle(titleName(key));
+  const tone = resolved ? RevealTone.RESOLVED : RevealTone.UNRESOLVED;
+
+  const goToVariable = (variableId: string) => {
+    tip.hide();
+    revealVariable(variableId, tone);
+  };
 
   const goToDefinition = () => {
-    const tone = resolved ? RevealTone.RESOLVED : RevealTone.UNRESOLVED;
-    tip.hide();
     if (embed) {
+      tip.hide();
       void revealEmbeddedVariable(embed.source, key, tone);
     } else if (hostVariable) {
-      revealVariable(hostVariable.id, tone);
+      goToVariable(hostVariable.id);
     }
   };
 
   const edit = (variableId: string) => {
     tip.pin();
-    void loadVariableTooltipEditor().then(() => setEditingId(variableId));
+    setEditingId(variableId);
   };
 
   const create = () => {
@@ -277,47 +272,24 @@ export function VariableSourceTooltip({
     }
   };
 
-  const goToText = canGoTo && (
-    <button
-      type={ButtonType.BUTTON}
-      className={PLAIN_TOOLTIP_LINK}
-      title={title}
-      onClick={goToDefinition}
-    >
-      {t.command.goToDefinition}
-      <BoxArrowUpRight className={CssClass.ICON_SM} />
-    </button>
-  );
-
-  const goToLink = embed
-    ? goToText
-    : canGoTo && (
-        <button
-          type={ButtonType.BUTTON}
-          className={classNames(CssClass.BTN, CssClass.BTN_FLAT_ICON)}
-          aria-label={t.command.goToDefinition}
-          title={title}
-          onClick={goToDefinition}
-        >
-          <BoxArrowUpRight className={CssClass.ICON_SM} />
-        </button>
-      );
+  const goToLink =
+    canGoTo &&
+    (embed ? (
+      <GoToDefinitionLink
+        variableKey={key}
+        runbook={
+          embed.source.local
+            ? displayLabel(embed.source.local.label, t)
+            : embed.source.cloud.path
+        }
+        onClick={goToDefinition}
+      />
+    ) : (
+      <GoToDefinitionButton variableKey={key} onClick={goToDefinition} />
+    ));
 
   const editLink = hostVariable && (
-    <button
-      type={ButtonType.BUTTON}
-      className={PLAIN_TOOLTIP_LINK}
-      title={
-        readMode
-          ? t.command.editValueTitle(titleName(key))
-          : t.command.editVariableTitle(titleName(key))
-      }
-      onPointerEnter={preloadVariableTooltipEditor}
-      onFocus={preloadVariableTooltipEditor}
-      onClick={() => edit(hostVariable.id)}
-    >
-      {t.command.editVariable}
-    </button>
+    <EditVariableLink variableKey={key} onClick={() => edit(hostVariable.id)} />
   );
 
   // `link` with the operations it went through
@@ -439,10 +411,11 @@ export function VariableSourceTooltip({
   return (
     <>
       {editedId ? (
-        <LazyVariableTooltipEditor
+        <VariableTooltipEditor
           variableId={editedId}
-          actions={goToText}
+          goToDefinition={canGoTo ? goToVariable : undefined}
           onBack={() => setEditingId(undefined)}
+          onLeave={tip.hide}
         />
       ) : (
         <div
@@ -505,8 +478,6 @@ export function VariableSourceTooltip({
               type={ButtonType.BUTTON}
               className={PLAIN_TOOLTIP_LINK}
               title={t.tabs.defineVariableTitle(titleName(key))}
-              onPointerEnter={preloadVariableTooltipEditor}
-              onFocus={preloadVariableTooltipEditor}
               onClick={create}
             >
               {t.tabs.defineVariable}

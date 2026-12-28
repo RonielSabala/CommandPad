@@ -15,6 +15,8 @@ import EditorWorker from "monaco-editor/esm/vs/editor/editor.worker.js?worker";
 import JsonWorker from "monaco-editor/esm/vs/language/json/json.worker.js?worker";
 import "monaco-editor/esm/vs/language/json/monaco.contribution.js";
 
+import "./hoverPatches";
+
 declare global {
   var MonacoEnvironment: monaco.Environment | undefined;
 }

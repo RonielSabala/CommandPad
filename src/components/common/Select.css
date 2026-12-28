@@ -36,8 +36,8 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr);
   gap: var(--row-gap);
 }
 
@@ -120,6 +120,10 @@
   position: fixed;
   top: 0;
   z-index: var(--z-popover);
+}
+
+.select-menu-portal .select-list {
+  overflow-x: auto;
 }
 
 .select-menu.select-menu-above {

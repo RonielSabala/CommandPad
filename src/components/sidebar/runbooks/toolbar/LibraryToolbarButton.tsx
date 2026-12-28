@@ -1,5 +1,5 @@
-import { CssClass, TOOL_ICON_BUTTON_CLASS } from "@/common/constants/css";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { CssClass } from "@/common/constants/css";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
 import type { ReactNode } from "react";
@@ -22,17 +22,15 @@ export function LibraryToolbarButton({
   const t = useTranslation();
 
   return (
-    <button
-      className={classNames(
-        TOOL_ICON_BUTTON_CLASS,
-        pressed !== undefined && CssClass.TOGGLE_BUTTON,
-      )}
-      aria-label={label}
+    <IconButton
+      look={IconButtonLook.TOOL}
+      className={classNames(pressed !== undefined && CssClass.TOGGLE_BUTTON)}
+      label={label}
+      tip={shortcut ? t.common.withShortcut(label, shortcut) : label}
       aria-pressed={pressed}
-      {...tooltip(shortcut ? t.common.withShortcut(label, shortcut) : label)}
       onClick={onClick}
     >
       {icon}
-    </button>
+    </IconButton>
   );
 }

@@ -1,6 +1,6 @@
 import { CssClass } from "@/common/constants/css";
 import { AriaRole } from "@/common/constants/dom";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { CloseIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
@@ -53,18 +53,14 @@ export function Modal({
     >
       <div className={classNames("modal", className)} onMouseDown={onMouseDown}>
         {closeButton && (
-          <button
-            className={classNames(
-              "modal-close",
-              CssClass.BTN,
-              CssClass.BTN_SOFT_ICON,
-            )}
+          <IconButton
+            look={IconButtonLook.SOFT}
+            className="modal-close"
+            label={t.common.close}
             onClick={onClose}
-            {...tooltip(t.common.close)}
-            aria-label={t.common.close}
           >
             <CloseIcon className={CssClass.ICON_SEMIBOLD} />
-          </button>
+          </IconButton>
         )}
         {children}
       </div>

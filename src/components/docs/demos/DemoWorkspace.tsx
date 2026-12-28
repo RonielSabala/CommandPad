@@ -8,6 +8,7 @@ import { LibraryTopLevelDrop } from "@/components/sidebar/runbooks/rows/LibraryT
 import { LibraryTreeRow } from "@/components/sidebar/runbooks/rows/LibraryTreeRow";
 import "@/components/sidebar/shared/SidebarSectionList.css";
 import { VariableRow } from "@/components/sidebar/variables/VariableRow";
+import { EditVariableProvider } from "@/components/variables/EditVariableProvider";
 import { Notice } from "@/components/workspace/Notice";
 import { useSelectModeBodyClass } from "@/hooks/useBodyClasses";
 import { useLassoSelection } from "@/hooks/useLassoSelection";
@@ -124,11 +125,13 @@ export function DemoWorkspace({
       <DocsDemo onReset={reset} className={className}>
         <SelectionActionsContext.Provider value={selectable}>
           <div key={version} className="docs-demo-content">
-            {selectable ? (
-              <DemoSelectionArea>{children}</DemoSelectionArea>
-            ) : (
-              children
-            )}
+            <EditVariableProvider>
+              {selectable ? (
+                <DemoSelectionArea>{children}</DemoSelectionArea>
+              ) : (
+                children
+              )}
+            </EditVariableProvider>
           </div>
         </SelectionActionsContext.Provider>
       </DocsDemo>

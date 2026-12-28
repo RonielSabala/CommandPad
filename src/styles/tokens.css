@@ -41,12 +41,24 @@
   --cloud-row-border: color-mix(in srgb, var(--color-border) 55%, transparent);
 
   /* Text */
-  --accent-text: #a6c8ff;
-  --constant-text: #ae81ff;
-  --flag-text: #3ec457;
+
   --color-text-primary: #edeef0;
   --color-text-secondary: #b0b4ba;
   --color-text-muted: #777b84;
+
+  --accent-text: #a6c8ff;
+
+  --variable-text: var(--accent-text);
+  --constant-text: #ae81ff;
+  --param-text: #56d4dd;
+
+  --operation-text: #f778ba;
+  --argument-text: var(--color-text-secondary);
+  --modifier-text: var(--code-color);
+  --punctuation-text: var(--color-text-muted);
+
+  --flag-text: #3ec457;
+
   --selection-color: #0d3a8c;
 
   /* Scroll */
@@ -76,6 +88,9 @@
   --white-a10: rgba(255, 255, 255, 0.1);
   --black-a40: rgba(0, 0, 0, 0.4);
   --shadow-color-float: rgba(0, 0, 0, 0.55);
+  --shadow-float:
+    0 var(--space-1) var(--space-3) var(--shadow-color-float),
+    0 var(--space-2) var(--space-8) var(--shadow-color-float);
   --scroll-shadow-color: #000;
 
   /* --- SCALES --- */
@@ -189,6 +204,8 @@
   --tooltip-max-width: 18rem;
   --tooltip-padding-x: var(--space-5);
   --tooltip-editor-max-width: 40rem;
+  --tooltip-editor-max-height: 24rem;
+  --operation-hint-width: 22rem;
   --info-table-min-width: 16rem;
   --info-table-max-width: 28rem;
   --info-table-max-height: 20rem;
@@ -216,6 +233,10 @@
 
   --transition-fast: 0.15s;
   --transition-base: 0.2s;
+  --minimap-slider-fade: 0.5s;
+  --minimap-slider-transition:
+    --slider-hover var(--transition-fast),
+    --slider-scroll var(--minimap-slider-fade);
 
   --code-line-height-base: calc(
     var(--text-base) * var(--code-line-height-ratio)
@@ -230,6 +251,8 @@
   --sticky-inset: var(--space-4);
 
   --note-line-height: 1.65;
+  --popup-line-height: 1.45;
+
   --note-style-font-size: var(--text-sm);
   --note-style-line-height: calc(var(--note-style-font-size) * 1.2);
   --note-style-padding-block: var(--space-1);
@@ -282,12 +305,20 @@
   --color-border-focus: #0969da;
 
   /* Text */
-  --accent-text: #0550ae;
-  --constant-text: #6d28d9;
-  --flag-text: #1b6a28;
+
   --color-text-primary: #1f2328;
   --color-text-secondary: #59636e;
   --color-text-muted: #6e7781;
+
+  --accent-text: #0550ae;
+
+  --constant-text: #6d28d9;
+  --param-text: #006a80;
+
+  --operation-text: #99286e;
+
+  --flag-text: #1b6a28;
+
   --selection-color: #b6e3ff;
 
   /* Scroll */
@@ -316,4 +347,17 @@
   /* Misc & utilities */
   --shadow-color-float: rgba(22, 26, 34, 0.12);
   --scroll-shadow-color: rgba(22, 26, 34, 0.3);
+}
+
+/* How strongly pointing and scrolling each show a minimap's slider. */
+@property --slider-hover {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --slider-scroll {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }

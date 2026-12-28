@@ -21,20 +21,27 @@ import {
   completionModelKey,
   modelChoices,
   modelCompletions,
+  modelVariableLinks,
   type ChoiceSource,
   type CompletionSource,
+  type VariableLinks,
 } from "@/monaco/completions";
 import {
   bindContextMenuChord,
   isContextMenuOpen,
   whenContextMenuCloses,
 } from "@/monaco/contextMenu";
+import { bindDefinitionLink } from "@/monaco/definitionLink";
 import { bindDragScrolling } from "@/monaco/dragScroll";
 import { getFindController, isFindRevealed } from "@/monaco/findWidget";
+import { bindHintChord } from "@/monaco/hintChord";
 import { getCodeMetrics, lineNumberChars } from "@/monaco/metrics";
 import { modelPath } from "@/monaco/modelPath";
 import { boundedEditorOptions, flowingEditorOptions } from "@/monaco/options";
+import { bindPopupPlacement } from "@/monaco/popupPlacement";
+import { bindReferenceColors } from "@/monaco/referenceColors";
 import { bindRevealScrolling, revealCaret } from "@/monaco/revealScroll";
+import { bindScrollingMark } from "@/monaco/scrollingMark";
 import { bindStickyWidgets } from "@/monaco/stickyWidgets";
 import { hasFocusedSuggestion, triggerSuggest } from "@/monaco/suggest";
 import { ensureMonacoTheme, monacoThemeName } from "@/monaco/theme";
@@ -43,7 +50,7 @@ import { getAppliedTheme, useStore } from "@/store/store";
 import { getTextCaretAtPoint, toPx, whenElementSettles } from "@/utils/dom";
 import { classNames, countLines, joinLines } from "@/utils/string";
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
-import type { Selection, editor } from "monaco-editor";
+import type { editor } from "monaco-editor";
 import {
   forwardRef,
   useCallback,
@@ -92,6 +99,7 @@ interface Props {
   footer?: ReactNode;
   completions?: CompletionSource;
   choices?: ChoiceSource;
+  variableLinks?: VariableLinks;
   /** Enter commits instead of breaking the line. */
   singleLine?: boolean;
   actions?: EditorAction[];
@@ -215,6 +223,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
       footer,
       completions,
       choices,
+      variableLinks,
       singleLine = false,
       actions,
       autoFocus = false,
@@ -240,10 +249,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
     const pendingScrollTopRef = useRef<number | null>(null);
     const cancelSuggestRef = useRef<(() => void) | null>(null);
     const openingContextMenuRef = useRef(false);
-    const menuSelectionRef = useRef<{
-      selection: Selection;
-      version: number;
-    } | null>(null);
+    const awaitingMenuCloseRef = useRef(false);
 
     const overlayScrollTarget = useDomScrollTarget(overlayRef);
     const [scrollTarget, setScrollTarget] = useState<ScrollTarget | null>(null);
@@ -389,6 +395,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
 
     useModelEntries(modelCompletions, modelId, completions);
     useModelEntries(modelChoices, modelId, choices);
+    useModelEntries(modelVariableLinks, modelId, variableLinks);
 
     useEffect(() => {
       const model = mounted?.getModel();
@@ -396,6 +403,12 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         validateModel(model);
       }
     }, [mounted, value, language]);
+
+    useEffect(() => {
+      if (mounted && completions && language === CodeLanguage.COMMANDPAD) {
+        return bindReferenceColors(mounted, completions);
+      }
+    }, [mounted, completions, language]);
 
     // A label is fixed at registration and has to follow the UI language
     useEffect(() => {
@@ -422,8 +435,21 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
 
     const pinPrompt = (instance: editor.ICodeEditor) => {
       const prompt = instance.createDecorationsCollection();
-      const mark = () =>
-        prompt.set(promptRef.current ? [PROMPT_DECORATION] : []);
+      const mark = () => {
+        if (!promptRef.current) {
+          prompt.clear();
+          return;
+        }
+
+        // Setting it on every edit would nest a run of them until it overflows
+        const inPlace = prompt
+          .getRange(0)
+          ?.equalsRange(PROMPT_DECORATION.range);
+
+        if (!inPlace) {
+          prompt.set([PROMPT_DECORATION]);
+        }
+      };
 
       instance.onDidChangeModel(mark);
       instance.onDidChangeModelContent(mark);
@@ -468,7 +494,6 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         instance.onDidLayoutChange(applyHeight);
         setScrollTarget(monacoScrollTarget(instance));
 
-        // Bindings
         if (!singleLine) {
           bindDragScrolling(instance);
           bindRevealScrolling(instance);
@@ -478,6 +503,8 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         instance.onDidScrollChange((event) =>
           callbacks.current.onScrollChange?.(event.scrollTop),
         );
+
+        bindScrollingMark(instance);
       }
 
       instance.onKeyDown((event) => {
@@ -505,23 +532,21 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
       });
 
       bindContextMenuChord(instance);
+      bindHintChord(instance);
+      bindPopupPlacement(instance);
+      bindDefinitionLink(instance);
 
       instance.onMouseDown((event) => {
         openingContextMenuRef.current = event.event.rightButton;
       });
 
       const restoreAfterContextMenu = () => {
-        const before = menuSelectionRef.current;
-        const model = instance.getModel();
-        menuSelectionRef.current = null;
+        awaitingMenuCloseRef.current = false;
 
-        if (!before || !model || !focusIsAdrift()) {
-          return;
-        }
-
-        focus();
-        if (model.getVersionId() === before.version) {
-          instance.setSelection(before.selection);
+        if (focusIsAdrift()) {
+          focus();
+        } else {
+          maybeBlur();
         }
       };
 
@@ -532,27 +557,20 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
             return;
           }
 
-          const selection = instance.getSelection();
-          if (
-            selection &&
-            (openingContextMenuRef.current || isContextMenuOpen())
-          ) {
-            openingContextMenuRef.current = false;
-
-            // Closing fires a blur of its own
-            if (!menuSelectionRef.current) {
-              menuSelectionRef.current = {
-                selection,
-                version: model.getVersionId(),
-              };
-              whenContextMenuCloses(() =>
-                requestAnimationFrame(restoreAfterContextMenu),
-              );
-            }
-
+          if (awaitingMenuCloseRef.current) {
             return;
           }
 
+          if (openingContextMenuRef.current || isContextMenuOpen()) {
+            openingContextMenuRef.current = false;
+            awaitingMenuCloseRef.current = true;
+            whenContextMenuCloses(() =>
+              requestAnimationFrame(restoreAfterContextMenu),
+            );
+            return;
+          }
+
+          const selection = instance.getSelection();
           if (selection && !selection.isEmpty()) {
             instance.setPosition(selection.getStartPosition());
           }
@@ -635,7 +653,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
       () => ({
         ...(bounded
           ? boundedEditorOptions(folding, minimapSide)
-          : flowingEditorOptions(folding, singleLine)),
+          : flowingEditorOptions(folding, singleLine, masked)),
         placeholder: shownPlaceholder,
         readOnly,
         ...gutterOptions(gutter, promptPrefix),
@@ -644,6 +662,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         bounded,
         folding,
         singleLine,
+        masked,
         minimapSide,
         shownPlaceholder,
         readOnly,

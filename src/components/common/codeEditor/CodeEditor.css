@@ -185,6 +185,79 @@
   display: none;
 }
 
+/* An operation's signature. */
+
+.monaco-editor.monaco-overflow-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row:has(.codicon-symbol-function)
+  > .contents
+  > .main
+  :is(.signature-label, .details-label) {
+  opacity: 1;
+  font-feature-settings: normal;
+}
+
+/* The argument hint. */
+
+.monaco-overflow-widgets.monaco-editor .parameter-hints-widget {
+  background: none;
+  border: none;
+}
+
+.monaco-overflow-widgets.monaco-editor .parameter-hints-widget > .phwrapper {
+  display: none;
+}
+
+/* What an operation does. */
+
+.monaco-overflow-widgets .suggest-details {
+  box-sizing: content-box;
+}
+
+.monaco-overflow-widgets.monaco-editor
+  .suggest-details
+  > .monaco-scrollable-element
+  > .body
+  :is(.header > .type.auto-wrap, .docs) {
+  opacity: 1;
+  word-break: normal;
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-size: var(--text-sm);
+  line-height: var(--popup-line-height);
+}
+
+.monaco-overflow-widgets .suggest-details .body > .docs {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.signature-operation,
+::highlight(signature-operation) {
+  color: var(--operation-text);
+}
+
+.signature-parameter,
+::highlight(signature-parameter) {
+  color: var(--color-text-primary);
+}
+
+.signature-optional,
+::highlight(signature-optional) {
+  color: var(--modifier-text);
+}
+
+.signature-type,
+::highlight(signature-type) {
+  color: var(--accent-text);
+}
+
+.signature-punctuation,
+::highlight(signature-punctuation) {
+  color: var(--punctuation-text);
+}
+
 /* Unused variable */
 
 .monaco-editor.monaco-overflow-widgets
@@ -250,6 +323,32 @@
   translate: 0 var(--code-editor-widget-offset, 0px);
 }
 
+/* References */
+
+.monaco-editor .reference-variable {
+  color: var(--variable-text);
+}
+
+.monaco-editor .reference-constant {
+  color: var(--constant-text);
+}
+
+.monaco-editor .reference-param {
+  color: var(--param-text);
+}
+
+.monaco-editor .reference-operation {
+  color: var(--operation-text);
+}
+
+span.reference-argument {
+  color: var(--argument-text);
+}
+
+.monaco-editor .reference-punctuation {
+  color: var(--punctuation-text);
+}
+
 /* Blur suppressions */
 
 .monaco-editor:not(.focused)
@@ -291,6 +390,23 @@
 
 .code-editor-bounded.has-error {
   border-color: var(--danger);
+}
+
+/* Minimap slider shows and fades. */
+
+.code-editor-bounded .minimap-slider {
+  opacity: max(var(--slider-hover), var(--slider-scroll));
+  transition: var(--minimap-slider-transition);
+}
+
+.code-editor-bounded .minimap:hover .minimap-slider,
+.code-editor-bounded .minimap-slider.active {
+  --slider-hover: 1;
+}
+
+.code-editor-bounded [data-scrolling] .minimap-slider {
+  --slider-scroll: 1;
+  transition-duration: var(--transition-fast);
 }
 
 /* --- Static rendering --- */

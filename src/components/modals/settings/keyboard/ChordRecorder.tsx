@@ -6,8 +6,8 @@ import {
   formatBinding,
   type KeyBinding,
 } from "@/common/keybindings";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { KeyCap, KeyCapPlaceholder } from "@/components/common/Kbd";
-import { tooltip } from "@/components/common/tooltip/tooltip";
 import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -28,19 +28,15 @@ function RecorderButton({
   children: ReactNode;
 }) {
   return (
-    <button
-      className={classNames(
-        "chord-recorder-button",
-        CssClass.BTN,
-        CssClass.BTN_SOFT_ICON,
-      )}
-      aria-label={label}
-      {...tooltip(label)}
+    <IconButton
+      look={IconButtonLook.SOFT}
+      className="chord-recorder-button"
+      label={label}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
     >
       {children}
-    </button>
+    </IconButton>
   );
 }
 

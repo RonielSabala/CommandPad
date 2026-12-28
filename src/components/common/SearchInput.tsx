@@ -1,6 +1,6 @@
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
 import { AutoComplete, InputType } from "@/common/constants/dom";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton } from "@/components/common/IconButton";
 import { SearchIcon, XIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
@@ -49,16 +49,15 @@ export function SearchInput({
       />
       <div className="search-input-end">
         {value && (
-          <button
+          <IconButton
             className="search-input-clear-btn"
-            aria-label={t.common.clearSearch}
-            {...tooltip(t.common.clearSearch)}
+            label={t.common.clearSearch}
             onClick={() => onChange("")}
           >
             <XIcon
               className={classNames(CssClass.ICON_SM, CssClass.ICON_BOLD)}
             />
-          </button>
+          </IconButton>
         )}
         {actions}
       </div>

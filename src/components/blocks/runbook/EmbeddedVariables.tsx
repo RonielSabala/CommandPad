@@ -2,6 +2,7 @@ import { CssClass } from "@/common/constants/css";
 import { CodeModelScope } from "@/common/editorConfig";
 import { TooltipVariant, VariableEntryKind } from "@/common/enums";
 import type { RunbookBlock, Variable, VariableSection } from "@/common/types";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { clippedTooltip, tooltip } from "@/components/common/tooltip/tooltip";
 import { useScopedTab } from "@/components/tabs/tabScope";
 import { OptionScopeContext } from "@/components/variables/optionScopeContext";
@@ -98,11 +99,7 @@ export function EmbeddedVariables({ block, embed, host }: Props) {
 
   const listCompletions = useContext(CompletionsContext);
   const hostCompletions = useCallback(
-    () =>
-      withOrigin(readCompletions(listCompletions), {
-        name: hostName,
-        embedded: false,
-      }),
+    () => withOrigin(readCompletions(listCompletions), { name: hostName }),
     [listCompletions, hostName],
   );
 
@@ -116,9 +113,9 @@ export function EmbeddedVariables({ block, embed, host }: Props) {
     () =>
       withOrigin(
         allEmbeddedCompletions.filter((entry) => !(entry.key in variableMap)),
-        { name: embedName, embedded: true },
+        { name: embedName, embed: embed.source ?? undefined },
       ),
-    [allEmbeddedCompletions, variableMap, embedName],
+    [allEmbeddedCompletions, variableMap, embedName, embed.source],
   );
 
   const setOverride = useCallback(
@@ -300,18 +297,14 @@ function EmbeddedVariable({
           </div>
 
           {overridden && (
-            <button
-              className={classNames(
-                "embedded-variable-reset",
-                CssClass.BTN,
-                CssClass.BTN_FLAT_ICON,
-              )}
+            <IconButton
+              look={IconButtonLook.FLAT}
+              className="embedded-variable-reset"
+              label={t.runbookBlock.resetOverride}
               onClick={() => onChange(variable, variable.value)}
-              aria-label={t.runbookBlock.resetOverride}
-              {...tooltip(t.runbookBlock.resetOverride)}
             >
               <ArrowCounterclockwise className={CssClass.ICON_MD} />
-            </button>
+            </IconButton>
           )}
         </>
       }

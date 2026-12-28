@@ -1,5 +1,5 @@
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { SidebarSectionChevronIcon } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
@@ -24,25 +24,23 @@ export function SectionFoldToggle({
   const label = collapsed ? t.common.expandSection : t.common.collapseSection;
 
   return (
-    <button
+    <IconButton
+      look={IconButtonLook.SOFT}
       className={classNames(
         "section-fold-toggle",
         collapsed && CssClass.COLLAPSED,
-        CssClass.BTN,
-        CssClass.BTN_SOFT_ICON,
         CssClass.SELECT_KEY_INERT,
         className,
       )}
+      label={label}
       onClick={onToggle}
       tabIndex={tabIndex}
       aria-expanded={!collapsed}
-      aria-label={label}
-      {...tooltip(label)}
     >
       <SidebarSectionChevronIcon
         className={classNames("section-fold-chevron", STANDARD_ICON_CLASS)}
       />
-    </button>
+    </IconButton>
   );
 }
 

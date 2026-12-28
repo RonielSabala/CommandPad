@@ -1,5 +1,5 @@
 import { CssClass, STANDARD_ICON_CLASS } from "@/common/constants/css";
-import { ButtonType } from "@/common/constants/dom";
+import { IconButton } from "@/components/common/IconButton";
 import { useRichTooltip } from "@/components/common/tooltip/richTooltip";
 import { useTranslation } from "@/i18n";
 import { classNames } from "@/utils/string";
@@ -28,16 +28,16 @@ function AddRowTip({ title, info }: Pick<AddRowItem, "title" | "info">) {
       <div className="add-row-tip-header">
         <span className="add-row-tip-title">{title}</span>
 
-        <button
-          type={ButtonType.BUTTON}
+        <IconButton
           className="add-row-tip-toggle"
+          label={label}
+          tip={null}
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          aria-label={label}
           title={label}
         >
           <ToggleIcon className={CssClass.ICON_MD} />
-        </button>
+        </IconButton>
       </div>
 
       {open && <p className="add-row-tip-info">{info}</p>}

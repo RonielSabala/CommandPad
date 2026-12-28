@@ -1,9 +1,11 @@
 import { MinimapConfig } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
+import { DataAttr } from "@/common/constants/dom";
 import { EventType, MouseButton, PASSIVE } from "@/common/constants/events";
 import { CodeRendering } from "@/common/enums";
 import { CodeRenderingProvider } from "@/components/common/codeEditor/codeRendering";
 import { useViewScope } from "@/components/tabs/tabScope";
+import { useScrollActivity } from "@/hooks/useScrollActivity";
 import { toPx } from "@/utils/dom";
 import { classNames } from "@/utils/string";
 import {
@@ -191,6 +193,12 @@ export function Minimap({ scrollRef, listId, mirror: Mirror }: Props) {
     container.addEventListener(EventType.SCROLL, place, PASSIVE);
     return () => container.removeEventListener(EventType.SCROLL, place);
   }, [scrollRef, place]);
+
+  // Show the slider while scrolling
+  const markScrolling = useCallback((scrolling: boolean) => {
+    hostRef.current?.toggleAttribute(DataAttr.SCROLLING, scrolling);
+  }, []);
+  useScrollActivity(scrollRef, markScrolling, MinimapConfig.SLIDER_LINGER_MS);
 
   // Scroll wheel
   useLayoutEffect(() => {

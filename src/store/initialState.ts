@@ -52,6 +52,7 @@ export function createInitialState(): StoreData {
     minimapPosition: SettingDefault.MINIMAP_POSITION,
     maxPinnedHeadings: PinnedHeadingCount.DEFAULT,
     quickOpenRecents: QuickOpenRecents.DEFAULT,
+    operationHintCollapsed: SettingDefault.OPERATION_HINT_COLLAPSED,
     runbookSectionCollapsed: false,
     variablesSectionCollapsed: false,
     libraryView: LibraryView.RUNBOOKS,

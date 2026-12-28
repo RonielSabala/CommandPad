@@ -7,6 +7,8 @@ import type {
   EmbeddedRunbookStatus,
   NoteFormat,
   NoteStyle,
+  OperationArgument,
+  OperationValue,
   PaletteCommand,
   PanelId,
   PanelSide,
@@ -24,6 +26,7 @@ import type {
   VaultStatus,
 } from "@/common/enums";
 import type { KeyBinding } from "@/common/keybindings";
+import type { OperationName } from "@/common/variableSyntax";
 
 // Supported UI languages
 export const Language = {
@@ -43,6 +46,12 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   [Language.EN]: "English",
   [Language.ES]: "Español",
 };
+
+/** What an operation does, and what each of its arguments is for. */
+export interface OperationText {
+  description: string;
+  arguments: readonly string[];
+}
 
 interface LegalSectionMessage {
   heading: string;
@@ -186,6 +195,19 @@ export interface Messages {
     truncated: (limit: number) => string;
     matchCount: (count: number) => string;
   };
+  operations: {
+    values: Record<OperationValue, string>;
+    arguments: Record<OperationArgument, string>;
+    accepts: (value: string) => string;
+    acceptsNothing: string;
+    returns: (value: string) => string;
+    description: string;
+    example: string;
+    showDetails: string;
+    hideDetails: string;
+    moreAbout: (operation: string) => string;
+    help: Record<OperationName, OperationText>;
+  };
   variables: {
     title: string;
     searchPlaceholder: string;
@@ -196,6 +218,7 @@ export interface Messages {
     openEditorTitle: string;
     keyPlaceholder: string;
     valuePlaceholder: string;
+    emptyValue: string;
     reveal: (count: number) => string;
     mask: (count: number) => string;
     enumLabel: string;
@@ -438,6 +461,7 @@ export interface Messages {
   };
   command: {
     emptyPreview: string;
+    copy: string;
     changeLanguage: string;
     showEditor: string;
     hideEditor: string;
@@ -453,6 +477,7 @@ export interface Messages {
     escapeVariable: string;
     unescapeVariable: string;
     goToDefinition: string;
+    goToDefinitionBinding: (binding: string) => string;
     goToDefinitionTitle: (key: string) => string;
     goToEmbeddedDefinitionTitle: (key: string, runbook: string) => string;
     editVariable: string;
@@ -885,7 +910,7 @@ export interface Messages {
         firstTabShortcut: string,
         lastTabShortcut: string,
       ) => string;
-      variablesEditorNote: string;
+      variablesEditorNote: (commandPad: string) => string;
       variableSections: (
         newRowLabel: string,
         sectionLabel: string,
@@ -950,6 +975,7 @@ export interface Messages {
       why: string;
       intro: string;
       usage: string;
+      hover: (edit: string) => string;
       extract: (extractLabel: string) => string;
       inline: (inlineLabel: string) => string;
       inlineAll: (inlineAllLabel: string) => string;
@@ -1009,6 +1035,8 @@ export interface Messages {
       intro: string;
       demoHint: string;
       chaining: string;
+      signatures: string;
+      hover: string;
     };
     variableSlicing: {
       intro: string;
@@ -1164,7 +1192,7 @@ export interface Messages {
       parts: string;
       multiline: string;
       editorFeatures: string;
-      language: (languages: string) => string;
+      language: (languages: string, commandPad: string) => string;
       longCommands: (showMoreLines: string) => string;
       variablesTeaser: string;
     };

@@ -1,8 +1,5 @@
-import {
-  STANDARD_ICON_CLASS,
-  TOOL_ICON_BUTTON_CLASS,
-} from "@/common/constants/css";
-import { tooltip } from "@/components/common/tooltip/tooltip";
+import { STANDARD_ICON_CLASS } from "@/common/constants/css";
+import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { EditorToggleChevronIcon } from "@/components/icons";
 import { classNames } from "@/utils/string";
 
@@ -17,19 +14,18 @@ interface Props {
 /** The chevron that folds a block's body away. */
 export function EditorToggle({ collapsed, label, onToggle }: Props) {
   return (
-    <button
+    <IconButton
+      look={IconButtonLook.TOOL}
       className={classNames(
         "toggle-editor-btn",
         collapsed && "editor-collapsed",
-        TOOL_ICON_BUTTON_CLASS,
       )}
+      label={label}
       onClick={onToggle}
-      aria-label={label}
-      {...tooltip(label)}
     >
       <EditorToggleChevronIcon
         className={classNames("toggle-editor-icon", STANDARD_ICON_CLASS)}
       />
-    </button>
+    </IconButton>
   );
 }

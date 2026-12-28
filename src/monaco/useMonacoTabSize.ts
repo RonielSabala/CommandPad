@@ -1,11 +1,15 @@
 import { useStore } from "@/store/store";
 import { useLayoutEffect } from "react";
 
-import { applyTabSize } from "./tabSize";
+import { monaco } from "./setup";
 
-/** Keep every code surface's tab width in step with the setting. */
+/** Keep the tab width of the open editors in step with the setting. */
 export function useMonacoTabSize(): void {
-  const tabWidth = useStore((state) => state.tabWidth);
+  const tabSize = useStore((state) => state.tabWidth);
 
-  useLayoutEffect(() => applyTabSize(tabWidth), [tabWidth]);
+  useLayoutEffect(() => {
+    for (const model of monaco.editor.getModels()) {
+      model.updateOptions({ tabSize });
+    }
+  }, [tabSize]);
 }

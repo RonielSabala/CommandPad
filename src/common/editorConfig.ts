@@ -10,6 +10,7 @@ import {
 
 export const CODE_LANGUAGE_ORDER = [
   CodeLanguage.PLAIN,
+  CodeLanguage.COMMANDPAD,
   CodeLanguage.BASH,
   CodeLanguage.POWERSHELL,
   CodeLanguage.JSON,
@@ -20,6 +21,7 @@ export const CODE_LANGUAGE_ORDER = [
 
 export const CODE_LANGUAGE_LABEL: Record<CodeLanguage, string> = {
   [CodeLanguage.PLAIN]: "Plain text",
+  [CodeLanguage.COMMANDPAD]: "CommandPad",
   [CodeLanguage.BASH]: "Bash",
   [CodeLanguage.POWERSHELL]: "PowerShell",
   [CodeLanguage.JSON]: "JSON",
@@ -31,9 +33,9 @@ export const CODE_LANGUAGE_LABEL: Record<CodeLanguage, string> = {
 export const isCodeLanguage = (value: unknown): value is CodeLanguage =>
   CODE_LANGUAGE_ORDER.includes(value as CodeLanguage);
 
-export const DEFAULT_COMMAND_LANGUAGE = CodeLanguage.BASH;
+export const DEFAULT_COMMAND_LANGUAGE = CodeLanguage.COMMANDPAD;
 
-export const DEFAULT_VARIABLE_LANGUAGE = CodeLanguage.PLAIN;
+export const DEFAULT_VARIABLE_LANGUAGE = CodeLanguage.COMMANDPAD;
 
 export const EditorLanguage = {
   CHOICE: "commandpad-choice",
@@ -197,6 +199,7 @@ export const MonacoLayout = {
   FIRST_LINE: 1,
   FIRST_COLUMN: 1,
   LINE_NUMBER_MIN_CHARS: 1,
+  CARET_COLUMNS: 1,
   FULL_HEIGHT: "100%",
   UNMEASURED: { width: 0, height: 0 },
 } as const;
@@ -205,7 +208,7 @@ export const MonacoLayout = {
 export const LAZY_MOUNTS_PER_FRAME = 3;
 
 export const MonacoMinimap = {
-  showSlider: "mouseover",
+  showSlider: "always",
   renderCharacters: true,
 } as const;
 
@@ -259,8 +262,34 @@ export const XmlValidation = {
 // Completions and choices
 
 export const MonacoSuggest = {
+  HIDDEN_STATE: 0,
+  PROFILE_SCOPE: 0,
   CONTROLLER_ID: "editor.contrib.suggestController",
   TRIGGER_ACTION_ID: "editor.action.triggerSuggest",
+  DETAILS_KEY: "expandSuggestionDocs",
+} as const;
+
+export const MonacoParameterHints = {
+  CONTROLLER_ID: "editor.controller.parameterHints",
+  TRIGGER_ACTION_ID: "editor.action.triggerParameterHints",
+} as const;
+
+export const MonacoHover = {
+  SELECTOR: ".monaco-resizable-hover",
+  LINK_CLASS: "goto-definition-link",
+  /** After a language error's message. */
+  ORDINAL: 2,
+} as const;
+
+export const VariableHoverConfig = {
+  MAX_CHARS: 2000,
+} as const;
+
+export const OperationHintConfig = {
+  MIN_HEIGHT: 160,
+  MAX_WIDTH_PROPERTY: "--operation-hint-max-width",
+  MAX_HEIGHT_PROPERTY: "--operation-hint-max-height",
+  LENGTH_PROPERTY: "--signature-length",
 } as const;
 
 export const VariableCompletionConfig = {
@@ -306,7 +335,6 @@ export const MonacoDroppedContribution = {
   GOTO_DEFINITION: "editor.contrib.gotodefinitionatposition",
   INLAY_HINTS: "editor.contrib.InlayHints",
   LINKED_EDITING: "editor.contrib.linkedEditing",
-  PARAMETER_HINTS: "editor.controller.parameterHints",
   SEMANTIC_TOKENS: "editor.contrib.viewportSemanticTokens",
 } as const;
 

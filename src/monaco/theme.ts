@@ -6,6 +6,7 @@ import {
   MonacoTokenScope,
 } from "@/common/editorConfig";
 import { Theme } from "@/common/enums";
+
 import { monaco } from "./setup";
 
 const HEX_RADIX = 16;
@@ -178,6 +179,9 @@ function buildTheme(theme: Theme): monaco.editor.IStandaloneThemeData {
       "editorBracketPairGuide.activeBackground5": guideActive,
       "editorBracketPairGuide.activeBackground6": guideActive,
 
+      "editor.hoverHighlightBackground": c.accentDim,
+      "editorLink.activeForeground": c.accentText,
+
       "editorBracketMatch.background": MonacoTheme.TRANSPARENT,
       "editorBracketMatch.border": c.textMuted,
       "editorWhitespace.foreground": c.textMuted,
@@ -201,6 +205,7 @@ function buildTheme(theme: Theme): monaco.editor.IStandaloneThemeData {
       "editorWidget.border": c.border,
       "editorHoverWidget.background": c.surface,
       "editorHoverWidget.border": c.border,
+      "editorHoverWidget.highlightForeground": c.accentText,
       "editorSuggestWidget.background": c.surface,
       "editorSuggestWidget.border": c.border,
       "editorSuggestWidget.foreground": c.textPrimary,
@@ -234,19 +239,17 @@ export function monacoThemeName(theme: Theme): string {
 
 const defined = new Set<string>();
 
-function defineTheme(theme: Theme): string {
+export function ensureMonacoTheme(theme: Theme): string {
   const name = monacoThemeName(theme);
-  monaco.editor.defineTheme(name, buildTheme(theme));
 
-  defined.add(name);
+  if (!defined.has(name)) {
+    monaco.editor.defineTheme(name, buildTheme(theme));
+    defined.add(name);
+  }
+
   return name;
 }
 
-export function ensureMonacoTheme(theme: Theme): string {
-  const name = monacoThemeName(theme);
-  return defined.has(name) ? name : defineTheme(theme);
-}
-
 export function applyMonacoTheme(theme: Theme): void {
-  monaco.editor.setTheme(defineTheme(theme));
+  monaco.editor.setTheme(ensureMonacoTheme(theme));
 }
