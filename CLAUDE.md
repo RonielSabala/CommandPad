@@ -112,7 +112,7 @@ Previews are **derived, not pushed**: command previews recompute from `block.tex
 
 One mechanism for every side panel (the workspace **sidebar** and the `/docs` **contents** panel); a new panel costs a `PanelId` and a `<ResizablePanel>`.
 
-- `PanelId` + `PANEL_DEFINITIONS` (`defaultWidth`, `defaultSide`, `maxScreenFraction`, `collapseSnap`); `createDefaultPanels()` is the single source of resting geometry.
+- `PanelId` + `PANEL_DEFINITIONS` (`defaultWidth`, `defaultSide`, `minWidth`, where a drag stops, `maxScreenFraction`, `collapseSnap`, under which it collapses); `createDefaultPanels()` is the single source of resting geometry.
 - State: `panels: Record<PanelId, PanelState>` (`collapsed`, `side`, `width`) driven by `togglePanel`, `togglePanelSide`, `setPanelWidth`, `resetPanelWidth` through `withPanel`. Persisted in UI state; `restorePanels` starts from defaults.
 - Components: `ResizablePanel` (the `<aside>` + edge handle), `PanelShell` (the `header / panel / main` grid; owns `--panel-width`), `PanelActions` (collapse/move buttons). Both publish `data-panel-side` / `data-panel-collapsed`; **direction-dependent CSS keys off those attributes**, never an ancestor class.
 - `min-height: 0` on `.resizable-panel` is load-bearing (it keeps `overflow: visible` for its handle; without it the inner list never scrolls). The docs TOC scrolls on `#docs-toc-nav`, not the aside.

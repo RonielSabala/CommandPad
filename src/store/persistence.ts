@@ -99,7 +99,7 @@ function restorePanels(saved: unknown): Record<PanelId, PanelState> {
       collapsed: entry.state === SectionState.COLLAPSED,
       side: toPanelSide(entry.side, fallback.side),
       width: isNumber(entry.width)
-        ? Math.max(PANEL_DEFINITIONS[panelId].collapseSnap, entry.width)
+        ? Math.max(PANEL_DEFINITIONS[panelId].minWidth, entry.width)
         : fallback.width,
     };
   }

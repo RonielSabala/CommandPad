@@ -1803,7 +1803,7 @@ If something goes wrong, undo it in this order:
 * **Move left / right**: click the layout button to move the sidebar to the other side of the screen.
 * **Resize**: drag the sidebar's inner edge; double-click it to collapse.`,
       resizeDetails:
-        "Dragging the sidebar very narrow collapses it completely, and it can never grow wider than half of the screen. Double-clicking the edge of a sidebar you have widened snaps it back to its normal width. Expanding a collapsed sidebar also restores that normal width.",
+        "The sidebar stops shrinking while its rows still fit, and dragging well past that point collapses it completely. It can never grow wider than half of the screen. Double-clicking the edge of a sidebar you have widened snaps it back to its normal width. Expanding a collapsed sidebar also restores that normal width.",
     },
     runbookLibrary: {
       intro: (runbooksTitle) =>

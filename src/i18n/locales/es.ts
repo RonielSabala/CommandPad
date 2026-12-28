@@ -1835,7 +1835,7 @@ Si algo sale mal, deshazlo en este orden:
 * **Mover a izquierda / derecha**: haz clic en el botón de disposición para mover la barra lateral al otro lado de la pantalla.
 * **Redimensionar**: arrastra el borde interior de la barra lateral; doble clic para contraerla.`,
       resizeDetails:
-        "Arrastrar la barra lateral hasta dejarla muy estrecha la contrae por completo, y nunca puede crecer más allá de la mitad de la pantalla. Si la habías ensanchado, el doble clic en su borde la devuelve a su ancho normal. Al expandir una barra contraída también vuelve a ese ancho normal.",
+        "La barra lateral deja de estrecharse mientras sus filas aún caben, y arrastrar bastante más allá de ese punto la contrae por completo. Nunca puede crecer más allá de la mitad de la pantalla. Si la habías ensanchado, el doble clic en su borde la devuelve a su ancho normal. Al expandir una barra contraída también vuelve a ese ancho normal.",
     },
     runbookLibrary: {
       intro: (runbooksTitle) =>

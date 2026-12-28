@@ -207,7 +207,7 @@ export function createUiSlice(kit: StoreKit): UiActions {
           collapsed: shouldCollapse,
           width: shouldCollapse
             ? restoreWidth
-            : Math.min(max, Math.round(width)),
+            : clamp(Math.round(width), definition.minWidth, max),
         }),
       );
 

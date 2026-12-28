@@ -102,12 +102,16 @@ export const Utf8Config = {
 
 // Panels
 
+const MIN_WIDTH_RATIO = 3 / 4;
 const COLLAPSE_SNAP_RATIO = 1 / 3;
 
 export interface PanelDefinition {
   defaultWidth: number;
   defaultSide: PanelSide;
+  /** The narrowest its content still fits. */
+  minWidth: number;
   maxScreenFraction: number;
+  /** A drag narrower than this collapses the panel. */
   collapseSnap: number;
 }
 
@@ -118,6 +122,7 @@ function panelDefinition(
   return {
     defaultWidth,
     defaultSide,
+    minWidth: Math.round(defaultWidth * MIN_WIDTH_RATIO),
     maxScreenFraction: 0.5,
     collapseSnap: Math.round(defaultWidth * COLLAPSE_SNAP_RATIO),
   };
