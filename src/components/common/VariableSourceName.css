@@ -3,7 +3,7 @@
 }
 
 .variable-source-key {
-  color: var(--accent-text);
+  color: var(--variable-text);
 }
 
 .variable-source-key.is-constant {

@@ -326,7 +326,7 @@
 /* References */
 
 .monaco-editor .reference-variable {
-  color: var(--accent-text);
+  color: var(--variable-text);
 }
 
 .monaco-editor .reference-constant {

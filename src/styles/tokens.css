@@ -42,6 +42,7 @@
 
   /* Text */
   --accent-text: #a6c8ff;
+  --variable-text: var(--accent-text);
   --constant-text: #ae81ff;
   --param-text: #56d4dd;
   --operation-text: #f778ba;

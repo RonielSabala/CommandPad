@@ -61,7 +61,7 @@ body:not(.variable-split-resizing)
 
 .variable-key-input {
   font-weight: 500;
-  color: var(--accent-text);
+  color: var(--variable-text);
 }
 
 .variable-key-input.is-constant {
