@@ -235,7 +235,7 @@
 
 .signature-operation,
 ::highlight(signature-operation) {
-  color: var(--constant-text);
+  color: var(--operation-text);
 }
 
 .signature-parameter,

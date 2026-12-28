@@ -16,6 +16,7 @@ import { CodeEditor } from "@/components/common/codeEditor/CodeEditor";
 import { CodeLanguageSelect } from "@/components/common/codeEditor/CodeLanguageSelect";
 import { useClampSurface, useClampSurfaceStyle } from "@/hooks/useClampSurface";
 import { useEditorActions } from "@/hooks/useEditorActions";
+import { useVariableLinks } from "@/hooks/useVariableLinks";
 import { useTranslation } from "@/i18n";
 import type { CompletionSource } from "@/monaco/completions";
 import { useStore, useStoreActions } from "@/store/store";
@@ -60,6 +61,7 @@ export function VariableValueField({
   const editable = !onChange;
   const readMode = useStore((state) => state.mode === AppMode.READ);
   const actions = useEditorActions();
+  const variableLinks = useVariableLinks();
 
   const rootRef = useRef<HTMLDivElement>(null);
   const clampStyle = useClampSurfaceStyle();
@@ -112,6 +114,7 @@ export function VariableValueField({
           onBlur={clamp.onBlur}
           placeholder={t.variables.valuePlaceholder}
           completions={completions}
+          variableLinks={variableLinks}
           actions={editable ? actions : undefined}
           masked={isSecret}
           gutter={lines > MonacoLayout.FIRST_LINE}

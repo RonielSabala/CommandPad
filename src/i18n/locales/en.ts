@@ -534,6 +534,7 @@ export const en: Messages = {
     openEditorTitle: "Open variables editor",
     keyPlaceholder: "key",
     valuePlaceholder: "value",
+    emptyValue: "(empty)",
     reveal: (count) => (count === 1 ? "Reveal value" : "Reveal values"),
     mask: (count) => (count === 1 ? "Mask value" : "Mask values"),
     enumLabel: "Enum",
@@ -875,6 +876,7 @@ export const en: Messages = {
     escapeVariable: "Escape the reference",
     unescapeVariable: "Unescape the reference",
     goToDefinition: "Go to definition",
+    goToDefinitionBinding: (binding) => `(${binding})`,
     goToDefinitionTitle: (key) =>
       `Switch to this runbook's variables view and highlight '${key}'.`,
     goToEmbeddedDefinitionTitle: (key, runbook) =>
@@ -1281,6 +1283,8 @@ export const en: Messages = {
     [KeyBinding.DUPLICATE_BLOCK]: "Duplicate selected blocks",
     [KeyBinding.DELETE_BLOCK]: "Delete selected blocks",
     [KeyBinding.OPEN_LINK]: "Open note link in new tab",
+    [KeyBinding.GO_TO_DEFINITION]:
+      "Go to a variable's definition (code editor)",
     [KeyBinding.NOTE_BOLD]: "Bold selected text (note text)",
     [KeyBinding.NOTE_ITALIC]: "Italicize selected text (note text)",
     [KeyBinding.NOTE_STRIKETHROUGH]: "Strike through selected text (note text)",
@@ -1870,6 +1874,8 @@ If something goes wrong, undo it in this order:
         "Each variable has a **key** and a **value**. Keys are case-sensitive. If two variables share the same key, the one defined last wins.",
       usage:
         "Use a variable in any command by wrapping its key in curly braces, e.g. `{KEY}`. As you type, the suggestions list every variable with its value beside it, and the ones no command uses are dimmed. Renaming a key updates every command that uses it, and variables no command uses are dimmed so you can spot the ones you no longer need.",
+      hover: (edit) =>
+        `Hover over a variable in an editor to see its value without leaving the line. **${edit}** in that tooltip opens the variable's key and value right there.`,
       extract: (extractLabel) =>
         `You do not have to write a variable out by hand. Select any piece of a command in its editor, then right-click it (or press \`Ctrl+.\`) and pick **${extractLabel}**: the selected text becomes a new variable, and the command keeps a reference to it in its place. Its guessed name is selected right there in the editor, so just type over it to rename it. Try it on the demo above.`,
       inline: (inlineLabel) =>
@@ -1963,6 +1969,8 @@ If something goes wrong, undo it in this order:
         "A reference can carry several operations, one `|` each, and they run left to right. An operation only runs on a value that fully resolved: if the value still holds an unfilled blank or a reference that did not resolve, no operation runs: the reference shows the value as far as it resolved, followed by its operations as written, and is marked in red. When one operation fails after others applied, the reference shows what those produced and stays red from the one that failed. Hover over a result to see the variable it came from followed by the operations that produced it, as you wrote them. That is the whole idea; the sections that follow take the operations one by one.",
       signatures:
         "The suggestions show the kind of value every operation takes and the kind it gives back, such as `text -> number`. Beside the list you can read what the selected one does, with an example. A `?` marks an argument you can leave out, and `…` means you can add more of the same. The arrow in the card's corner folds it down to one line, and `Ctrl+Space` brings the card back if you closed it.",
+      hover:
+        "To look up an operation that is already written, hover over its name in the editor: the same card shows up, with its example and what each argument is for.",
     },
     variableSlicing: {
       intro:

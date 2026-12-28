@@ -43,6 +43,7 @@
   /* Text */
   --accent-text: #a6c8ff;
   --constant-text: #ae81ff;
+  --operation-text: #f778ba;
   --flag-text: #3ec457;
   --color-text-primary: #edeef0;
   --color-text-secondary: #b0b4ba;
@@ -189,6 +190,7 @@
   --tooltip-max-width: 18rem;
   --tooltip-padding-x: var(--space-5);
   --tooltip-editor-max-width: 40rem;
+  --tooltip-editor-max-height: 24rem;
   --operation-hint-width: 22rem;
   --info-table-min-width: 16rem;
   --info-table-max-width: 28rem;
@@ -291,6 +293,7 @@
   /* Text */
   --accent-text: #0550ae;
   --constant-text: #6d28d9;
+  --operation-text: #99286e;
   --flag-text: #1b6a28;
   --color-text-primary: #1f2328;
   --color-text-secondary: #59636e;

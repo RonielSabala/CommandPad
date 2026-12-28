@@ -1,0 +1,51 @@
+/* Monaco's frame */
+
+.monaco-overflow-widgets.monaco-editor .monaco-resizable-hover {
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 var(--space-1) var(--space-3) var(--shadow-color-float),
+    0 var(--space-2) var(--space-8) var(--shadow-color-float);
+}
+
+.monaco-overflow-widgets .monaco-resizable-hover > .monaco-hover {
+  border-radius: inherit;
+}
+
+/* A bridge for the pointer on its way to it */
+.monaco-overflow-widgets .monaco-resizable-hover::before {
+  content: "";
+  position: absolute;
+  z-index: var(--z-behind);
+  inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-8));
+}
+
+.monaco-overflow-widgets.monaco-editor .monaco-hover:focus,
+.monaco-overflow-widgets.monaco-editor .editor-hover:focus {
+  outline: none;
+}
+
+/* It is as wide as its content. */
+.monaco-overflow-widgets
+  .monaco-resizable-hover:has(.editor-hover)
+  > .monaco-sash {
+  display: none;
+}
+
+.editor-hover {
+  --operation-hint-padding: var(--space-8);
+
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--popup-line-height);
+}
+
+.editor-hover:has(.operation-hint-body) {
+  width: var(--operation-hint-width);
+}
+
+.editor-hover-anchor {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}

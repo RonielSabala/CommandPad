@@ -1,16 +1,18 @@
-import { SourceClass } from "@/common/constants/css";
+import { CssClass, SourceClass } from "@/common/constants/css";
 import { ReferenceSurface } from "@/common/enums";
 import { CallSyntax, VariableSyntax } from "@/common/variableSyntax";
 import { useTranslation } from "@/i18n";
 import { describeOperation } from "@/utils/operationSignature";
 import {
   chainOperations,
+  isConstantVariableKey,
   operationCall,
   scanReferences,
   sourceKey,
   sourceParam,
   splitReferenceBody,
 } from "@/utils/resolution";
+import { classNames } from "@/utils/string";
 import { Fragment, memo, type ReactNode } from "react";
 
 import "./VariableSourceName.css";
@@ -24,6 +26,20 @@ export function SourceSeparator({ text, decorative }: SeparatorProps) {
   return (
     <span className="variable-source-separator" aria-hidden={decorative}>
       {text}
+    </span>
+  );
+}
+
+/** A variable's name. */
+export function SourceKey({ name }: { name: string }) {
+  return (
+    <span
+      className={classNames(
+        "variable-source-key",
+        isConstantVariableKey(name) && CssClass.IS_CONSTANT,
+      )}
+    >
+      {name}
     </span>
   );
 }
@@ -97,7 +113,7 @@ export function ReferenceName({ body, activeArgument }: ReferenceProps) {
   return (
     <>
       <SourceSeparator text={VariableSyntax.BRACE_OPEN} />
-      {key.text}
+      <SourceKey name={key.text} />
 
       {chunks.map(({ separator, text }, i) => (
         <Fragment key={i}>
@@ -185,11 +201,10 @@ export const VariableSourceName = memo(function VariableSourceName({
 
   return (
     <>
-      {param === undefined ? (
-        source
-      ) : (
+      <SourceKey name={sourceKey(source)} />
+
+      {param !== undefined && (
         <>
-          {sourceKey(source)}
           <SourceSeparator text={VariableSyntax.PARAM_SEPARATOR} />
           <span className={SourceClass.PARAM}>{param}</span>
         </>

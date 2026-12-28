@@ -534,6 +534,7 @@ export const es: Messages = {
     openEditorTitle: "Abrir editor de variables",
     keyPlaceholder: "clave",
     valuePlaceholder: "valor",
+    emptyValue: "(vacía)",
     reveal: (count) => (count === 1 ? "Mostrar valor" : "Mostrar valores"),
     mask: (count) => (count === 1 ? "Ocultar valor" : "Ocultar valores"),
     enumLabel: "Enum",
@@ -889,6 +890,7 @@ export const es: Messages = {
     escapeVariable: "Escapar la referencia",
     unescapeVariable: "Quitar el escape de la referencia",
     goToDefinition: "Ir a la definición",
+    goToDefinitionBinding: (binding) => `(${binding})`,
     goToDefinitionTitle: (key) =>
       `Cambia a la vista de variables de este runbook y resalta '${key}'.`,
     goToEmbeddedDefinitionTitle: (key, runbook) =>
@@ -1303,6 +1305,8 @@ export const es: Messages = {
     [KeyBinding.DUPLICATE_BLOCK]: "Duplicar bloques seleccionados",
     [KeyBinding.DELETE_BLOCK]: "Eliminar bloques seleccionados",
     [KeyBinding.OPEN_LINK]: "Abrir enlace de nota en una pestaña nueva",
+    [KeyBinding.GO_TO_DEFINITION]:
+      "Ir a la definición de una variable (editor de código)",
     [KeyBinding.NOTE_BOLD]:
       "Poner en negrita el texto seleccionado (texto de nota)",
     [KeyBinding.NOTE_ITALIC]:
@@ -1902,6 +1906,8 @@ Si algo sale mal, deshazlo en este orden:
         "Cada variable tiene una **clave** y un **valor**. Las claves distinguen mayúsculas de minúsculas. Si dos variables comparten la misma clave, gana la definida en último lugar.",
       usage:
         "Usa una variable en cualquier comando envolviendo su clave en llaves, p. ej. `{CLAVE}`. Mientras escribes, las sugerencias muestran cada variable con su valor al lado, y las que ningún comando usa aparecen atenuadas. Renombrar una clave actualiza todos los comandos que la usan, y las variables que ningún comando usa se atenúan para que detectes las que ya no necesitas.",
+      hover: (edit) =>
+        `Pasa el cursor sobre una variable en un editor para ver su valor sin salir de la línea. **${edit}**, en ese tooltip, abre ahí mismo la clave y el valor de la variable.`,
       extract: (extractLabel) =>
         `No hace falta escribir una variable a mano. Selecciona cualquier parte de un comando en su editor, haz clic derecho (o pulsa \`Ctrl+.\`) y elige **${extractLabel}**: el texto seleccionado se convierte en una variable nueva, y el comando conserva en su lugar una referencia a ella. Su nombre propuesto queda seleccionado ahí mismo en el editor, así que basta con escribir encima para renombrarla. Pruébalo en la demo de arriba.`,
       inline: (inlineLabel) =>
@@ -1995,6 +2001,8 @@ Si algo sale mal, deshazlo en este orden:
         "Una referencia puede llevar varias operaciones, con un `|` cada una, y se aplican de izquierda a derecha. Una operación solo se aplica a un valor que se resolvió por completo: si el valor todavía tiene un hueco sin rellenar o una referencia que no se resolvió, no se aplica ninguna operación: la referencia muestra el valor hasta donde se resolvió, seguido de sus operaciones tal como las escribiste, y se marca en rojo. Cuando una operación falla después de que otras se aplicaron, la referencia muestra lo que estas produjeron y sigue en rojo desde la que falló. Pasa el cursor sobre un resultado para ver la variable de la que salió seguida de las operaciones que lo produjeron, tal como las escribiste. Esa es toda la idea; las secciones que siguen ven las operaciones una por una.",
       signatures:
         "Las sugerencias muestran qué tipo de valor toma cada operación y qué tipo devuelve, por ejemplo `texto -> número`. Junto a la lista puedes leer qué hace la seleccionada, con un ejemplo. Un `?` marca un argumento que puedes omitir, y `…` indica que puedes añadir más del mismo tipo. La flecha de la esquina de la tarjeta la reduce a una línea, y `Ctrl+Space` la recupera si la cerraste.",
+      hover:
+        "Para consultar una operación que ya está escrita, pasa el cursor sobre su nombre en el editor: aparece la misma tarjeta, con su ejemplo y para qué sirve cada argumento.",
     },
     variableSlicing: {
       intro:

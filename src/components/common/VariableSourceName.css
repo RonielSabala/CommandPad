@@ -2,12 +2,20 @@
   color: var(--color-text-muted);
 }
 
-.variable-source-param {
+.variable-source-key {
   color: var(--accent-text);
 }
 
-.variable-source-operation {
+.variable-source-key.is-constant {
   color: var(--constant-text);
+}
+
+.variable-source-param {
+  color: var(--color-text-primary);
+}
+
+.variable-source-operation {
+  color: var(--operation-text);
 }
 
 .variable-source-negation {

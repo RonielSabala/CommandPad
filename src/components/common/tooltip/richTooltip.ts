@@ -1,5 +1,6 @@
 import { DataAttr } from "@/common/constants/dom";
 import {
+  useCallback,
   useId,
   useLayoutEffect,
   useReducer,
@@ -87,10 +88,15 @@ export function useRichTooltip() {
     slot?.id === id ? slot : null,
   );
 
+  const open = useCallback(
+    (anchor: HTMLElement) => requestListener?.(anchor, id),
+    [id],
+  );
+
   return {
     props: { [DataAttr.TOOLTIP_RICH]: id },
     pinned: shown?.pinned ?? false,
-    open: (anchor: HTMLElement) => requestListener?.(anchor, id),
+    open,
     render: (content: (tip: RichTooltipControls) => ReactNode) =>
       shown ? createPortal(content(shown), shown.element) : null,
   };

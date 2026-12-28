@@ -10,7 +10,6 @@ import {
 import type { Block, Tab } from "@/common/types";
 import { VariableSyntax } from "@/common/variableSyntax";
 import { FramedSection } from "@/components/common/FramedSection";
-import { IconButton, IconButtonLook } from "@/components/common/IconButton";
 import { BlockLinks } from "@/components/common/tooltip/BlockLinks";
 import type { RichTooltipControls } from "@/components/common/tooltip/richTooltip";
 import {
@@ -20,6 +19,10 @@ import {
 import { VariableSourceName } from "@/components/common/VariableSourceName";
 import { VariablesViewContext } from "@/components/variables/variablesViewContext";
 import { VariableTooltipEditor } from "@/components/variables/VariableTooltipEditor";
+import {
+  EditVariableLink,
+  GoToDefinitionButton,
+} from "@/components/variables/VariableTooltipLinks";
 import { getBlockUnresolvedParts } from "@/hooks/useTabUnresolved";
 import { MessageSlot, splitAtSlots, useTranslation } from "@/i18n";
 import { getActiveTab, useStore, useStoreActions } from "@/store/store";
@@ -35,7 +38,6 @@ import {
 import { abbreviate, classNames } from "@/utils/string";
 import { isString } from "@/utils/typeGuards";
 import { useContext, useMemo, useState } from "react";
-import { BoxArrowUpRight } from "react-bootstrap-icons";
 
 import "./TabUnresolvedTooltip.css";
 
@@ -220,8 +222,8 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
   );
 
   // Pinned while editing
-  const [editing, setEditing] = useState<{ id: string; key: string }>();
-  const edited = tip.pinned ? editing : undefined;
+  const [editingId, setEditingId] = useState<string>();
+  const editedId = tip.pinned ? editingId : undefined;
 
   const goToVariable = (variableId: string) => {
     hide();
@@ -229,9 +231,9 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
     revealVariable(variableId, RevealTone.UNRESOLVED);
   };
 
-  const edit = (id: string, key: string) => {
+  const edit = (variableId: string) => {
     tip.pin();
-    setEditing({ id, key });
+    setEditingId(variableId);
   };
 
   const action = ({ cause, key }: Problem) => {
@@ -253,7 +255,7 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
               }
 
               if (isActive) {
-                edit(variableId, key);
+                edit(variableId);
               } else {
                 goToVariable(variableId);
               }
@@ -270,30 +272,17 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
       variableId && (
         <>
           {isActive && EDITABLE_CAUSES.has(cause) && (
-            <button
-              type={ButtonType.BUTTON}
-              className={PLAIN_TOOLTIP_LINK}
-              title={
-                readMode
-                  ? t.command.editValueTitle(titleName(key))
-                  : t.command.editVariableTitle(titleName(key))
-              }
-              onClick={() => edit(variableId, key)}
-            >
-              {t.command.editVariable}
-            </button>
+            <EditVariableLink
+              variableKey={key}
+              onClick={() => edit(variableId)}
+            />
           )}
 
           {canGoTo && (
-            <IconButton
-              look={IconButtonLook.FLAT}
-              label={t.command.goToDefinition}
-              tip={null}
-              title={t.command.goToDefinitionTitle(titleName(key))}
+            <GoToDefinitionButton
+              variableKey={key}
               onClick={() => goToVariable(variableId)}
-            >
-              <BoxArrowUpRight className={CssClass.ICON_SM} />
-            </IconButton>
+            />
           )}
         </>
       )
@@ -307,24 +296,13 @@ export function TabUnresolvedTooltip({ tab, tip, blockId }: Props) {
     );
   };
 
-  if (edited) {
+  if (editedId) {
     return (
       <VariableTooltipEditor
-        variableId={edited.id}
-        onBack={() => setEditing(undefined)}
-        actions={
-          canGoTo && (
-            <button
-              type={ButtonType.BUTTON}
-              className={PLAIN_TOOLTIP_LINK}
-              title={t.command.goToDefinitionTitle(titleName(edited.key))}
-              onClick={() => goToVariable(edited.id)}
-            >
-              {t.command.goToDefinition}
-              <BoxArrowUpRight className={CssClass.ICON_SM} />
-            </button>
-          )
-        }
+        variableId={editedId}
+        onBack={() => setEditingId(undefined)}
+        onLeave={tip.hide}
+        goToDefinition={canGoTo ? goToVariable : undefined}
       />
     );
   }

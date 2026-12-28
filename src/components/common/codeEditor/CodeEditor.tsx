@@ -21,14 +21,17 @@ import {
   completionModelKey,
   modelChoices,
   modelCompletions,
+  modelVariableLinks,
   type ChoiceSource,
   type CompletionSource,
+  type VariableLinks,
 } from "@/monaco/completions";
 import {
   bindContextMenuChord,
   isContextMenuOpen,
   whenContextMenuCloses,
 } from "@/monaco/contextMenu";
+import { bindDefinitionLink } from "@/monaco/definitionLink";
 import { bindDragScrolling } from "@/monaco/dragScroll";
 import { getFindController, isFindRevealed } from "@/monaco/findWidget";
 import { bindHintChord } from "@/monaco/hintChord";
@@ -95,6 +98,7 @@ interface Props {
   footer?: ReactNode;
   completions?: CompletionSource;
   choices?: ChoiceSource;
+  variableLinks?: VariableLinks;
   /** Enter commits instead of breaking the line. */
   singleLine?: boolean;
   actions?: EditorAction[];
@@ -218,6 +222,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
       footer,
       completions,
       choices,
+      variableLinks,
       singleLine = false,
       actions,
       autoFocus = false,
@@ -389,6 +394,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
 
     useModelEntries(modelCompletions, modelId, completions);
     useModelEntries(modelChoices, modelId, choices);
+    useModelEntries(modelVariableLinks, modelId, variableLinks);
 
     useEffect(() => {
       const model = mounted?.getModel();
@@ -521,6 +527,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
       bindContextMenuChord(instance);
       bindHintChord(instance);
       bindPopupPlacement(instance);
+      bindDefinitionLink(instance);
 
       instance.onMouseDown((event) => {
         openingContextMenuRef.current = event.event.rightButton;
@@ -639,7 +646,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
       () => ({
         ...(bounded
           ? boundedEditorOptions(folding, minimapSide)
-          : flowingEditorOptions(folding, singleLine)),
+          : flowingEditorOptions(folding, singleLine, masked)),
         placeholder: shownPlaceholder,
         readOnly,
         ...gutterOptions(gutter, promptPrefix),
@@ -648,6 +655,7 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         bounded,
         folding,
         singleLine,
+        masked,
         minimapSide,
         shownPlaceholder,
         readOnly,

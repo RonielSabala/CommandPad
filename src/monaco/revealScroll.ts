@@ -59,13 +59,20 @@ export function revealCaret(instance: editor.IStandaloneCodeEditor): void {
 export function bindRevealScrolling(
   instance: editor.IStandaloneCodeEditor,
 ): void {
-  instance.onDidChangeCursorPosition((event) => {
-    if (event.source !== MonacoCursorSource.MOUSE) {
-      scrollToPosition(
-        instance,
-        event.position,
-        event.source === MonacoCursorSource.API,
-      );
+  let frame = 0;
+
+  instance.onDidChangeCursorPosition(({ position, source }) => {
+    if (source === MonacoCursorSource.MOUSE) {
+      return;
     }
+
+    const reveal = () =>
+      scrollToPosition(instance, position, source === MonacoCursorSource.API);
+
+    reveal();
+
+    // A new line is out of reach until the editor grows to it
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(reveal);
   });
 }

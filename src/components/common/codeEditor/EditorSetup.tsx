@@ -1,3 +1,4 @@
+import { EditorHoverLayer } from "@/components/common/editorHover/EditorHoverLayer";
 import { OperationHintLayer } from "@/components/common/operationHint/OperationHintLayer";
 import { useMonacoBootstrap } from "@/monaco/useMonacoBootstrap";
 import { useMonacoMessages } from "@/monaco/useMonacoMessages";
@@ -11,5 +12,10 @@ export function EditorSetup() {
   useMonacoTabSize();
   useMonacoMessages();
 
-  return <OperationHintLayer />;
+  return (
+    <>
+      <OperationHintLayer />
+      <EditorHoverLayer />
+    </>
+  );
 }

@@ -20,6 +20,7 @@ import { SettingsModal } from "../modals/settings/SettingsModal";
 import { VaultModal } from "../modals/vault/VaultModal";
 import { RunbookImportInput } from "../sidebar/runbooks/import/RunbookImportInput";
 import { Sidebar } from "../sidebar/Sidebar";
+import { EditVariableProvider } from "../variables/EditVariableProvider";
 import { VariablesViewContext } from "../variables/variablesViewContext";
 
 import { MainPanel } from "./MainPanel";
@@ -41,12 +42,17 @@ export function WorkspacePage() {
 
       <PanelShell panelId={PanelId.SIDEBAR} id="app-shell">
         <Header />
+
         <VariablesViewContext.Provider value>
           <Sidebar />
         </VariablesViewContext.Provider>
 
         <RunbookImportInput />
-        <MainPanel />
+
+        <EditVariableProvider>
+          <MainPanel />
+        </EditVariableProvider>
+
         <SelectionCount />
       </PanelShell>
 

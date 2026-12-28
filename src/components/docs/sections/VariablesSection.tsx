@@ -30,6 +30,7 @@ export function VariablesDocs() {
         <DemoVariableRows />
         <BlocksList />
       </DemoWorkspace>
+      <Prose text={t.docs.variables.hover(t.command.editVariable)} />
       <Prose text={t.docs.variables.extract(t.command.extractVariable)} />
       <Prose text={t.docs.variables.inline(t.command.inlineVariable)} />
       <Prose
@@ -314,6 +315,7 @@ export function VariableOperationsDocs() {
         <BlocksList />
       </DemoWorkspace>
       <Prose text={t.docs.variableOperations.signatures} />
+      <Prose text={t.docs.variableOperations.hover} />
       <Prose text={t.docs.variableOperations.chaining} />
     </>
   );

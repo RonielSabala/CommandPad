@@ -132,8 +132,8 @@ export function StickyScrollbar({ target, deps }: Props) {
         return;
       }
 
-      writtenToProxy = left;
       proxy.scrollLeft = left;
+      writtenToProxy = proxy.scrollLeft;
     };
 
     const onProxyScroll = () => {
@@ -149,11 +149,6 @@ export function StickyScrollbar({ target, deps }: Props) {
       target.setScrollLeft(left);
     };
 
-    const left = target.getScrollLeft();
-    if (left !== 0) {
-      proxy.scrollLeft = left;
-    }
-
     const unsubscribe = target.onScroll(onTargetScroll);
     proxy.addEventListener(EventType.SCROLL, onProxyScroll, PASSIVE);
 
@@ -162,6 +157,14 @@ export function StickyScrollbar({ target, deps }: Props) {
       proxy.removeEventListener(EventType.SCROLL, onProxyScroll);
     };
   }, [target, overflowing]);
+
+  // The surface scrolled past the range before it grew
+  useLayoutEffect(() => {
+    const left = target?.getScrollLeft() ?? 0;
+    if (left !== 0 && proxyRef.current) {
+      proxyRef.current.scrollLeft = left;
+    }
+  }, [target, scrollRange]);
 
   if (!overflowing) {
     return null;

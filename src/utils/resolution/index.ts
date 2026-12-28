@@ -12,6 +12,7 @@ export { blankFill } from "./fill";
 export type { BlankFill } from "./fill";
 export { inlineKeyReferences, inlineReferences } from "./inline";
 export { extractedVariableKey, uniqueVariableKey } from "./keys";
+export { referenceNameAt } from "./names";
 export {
   applyOperations,
   getCaseOperationKeywords,

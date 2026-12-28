@@ -79,6 +79,7 @@
 
 .tooltip.is-pinned {
   z-index: var(--z-dropdown);
+  visibility: visible;
 }
 
 .tooltip.is-interactive {
@@ -131,8 +132,9 @@
 
 .tooltip-scroll {
   overflow-y: auto;
+  scrollbar-gutter: stable;
   margin-right: calc(-1 * var(--tooltip-padding-x));
-  padding-right: var(--tooltip-padding-x);
+  padding-right: calc(var(--tooltip-padding-x) - var(--scrollbar-size));
 }
 
 /* Tooltip link */

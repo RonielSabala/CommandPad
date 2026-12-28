@@ -3,6 +3,7 @@ import type { OpenCall } from "@/utils/resolution";
 import type { editor, languages } from "monaco-editor";
 import { ParameterHintsWidget } from "monaco-editor/esm/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.js";
 
+import { createPopupStore } from "./popupStore";
 import { getOpenSuggestions } from "./suggest";
 
 /** What the signature provider hands its widget. */
@@ -18,29 +19,15 @@ export interface OperationHint extends OpenCall {
   close: () => void;
 }
 
-let shown: OperationHint | null = null;
-const listeners = new Set<() => void>();
-
-function show(hint: OperationHint | null): void {
-  shown = hint;
-  listeners.forEach((listener) => listener());
-}
-
-export function getOperationHint(): OperationHint | null {
-  return shown;
-}
-
-export function subscribeOperationHint(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+export const operationHint = createPopupStore<OperationHint>();
 
 /** Shrinks the hint of `instance` while its suggestions are open. */
 export function fitHintToSuggestions(instance: editor.ICodeEditor): void {
   const compact = getOpenSuggestions(instance) !== null;
+  const shown = operationHint.get();
 
   if (shown?.editor === instance && shown.compact !== compact) {
-    show({ ...shown, compact });
+    operationHint.show({ ...shown, compact });
   }
 }
 
@@ -65,7 +52,7 @@ const { render, hide } = ParameterHintsWidget.prototype;
 ParameterHintsWidget.prototype.render = function (hints) {
   render.call(this, hints);
 
-  show({
+  operationHint.show({
     ...(hints as OperationSignatureHelp).call,
     editor: this.editor,
     container: hintContainer(this),
@@ -78,7 +65,7 @@ ParameterHintsWidget.prototype.render = function (hints) {
 ParameterHintsWidget.prototype.hide = function () {
   hide.call(this);
 
-  if (shown?.editor === this.editor) {
-    show(null);
+  if (operationHint.get()?.editor === this.editor) {
+    operationHint.show(null);
   }
 };

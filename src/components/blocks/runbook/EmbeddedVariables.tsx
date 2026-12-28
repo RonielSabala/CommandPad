@@ -99,11 +99,7 @@ export function EmbeddedVariables({ block, embed, host }: Props) {
 
   const listCompletions = useContext(CompletionsContext);
   const hostCompletions = useCallback(
-    () =>
-      withOrigin(readCompletions(listCompletions), {
-        name: hostName,
-        embedded: false,
-      }),
+    () => withOrigin(readCompletions(listCompletions), { name: hostName }),
     [listCompletions, hostName],
   );
 
@@ -117,9 +113,9 @@ export function EmbeddedVariables({ block, embed, host }: Props) {
     () =>
       withOrigin(
         allEmbeddedCompletions.filter((entry) => !(entry.key in variableMap)),
-        { name: embedName, embedded: true },
+        { name: embedName, embed: embed.source ?? undefined },
       ),
-    [allEmbeddedCompletions, variableMap, embedName],
+    [allEmbeddedCompletions, variableMap, embedName, embed.source],
   );
 
   const setOverride = useCallback(

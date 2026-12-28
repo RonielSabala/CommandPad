@@ -197,6 +197,7 @@ export const MonacoLayout = {
   FIRST_LINE: 1,
   FIRST_COLUMN: 1,
   LINE_NUMBER_MIN_CHARS: 1,
+  CARET_COLUMNS: 1,
   FULL_HEIGHT: "100%",
   UNMEASURED: { width: 0, height: 0 },
 } as const;
@@ -269,6 +270,17 @@ export const MonacoSuggest = {
 export const MonacoParameterHints = {
   CONTROLLER_ID: "editor.controller.parameterHints",
   TRIGGER_ACTION_ID: "editor.action.triggerParameterHints",
+} as const;
+
+export const MonacoHover = {
+  SELECTOR: ".monaco-resizable-hover",
+  LINK_CLASS: "goto-definition-link",
+  /** After a language error's message. */
+  ORDINAL: 2,
+} as const;
+
+export const VariableHoverConfig = {
+  MAX_CHARS: 2000,
 } as const;
 
 export const OperationHintConfig = {

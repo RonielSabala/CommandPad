@@ -10,7 +10,7 @@ import type { editor, IDisposable } from "monaco-editor";
 import { ParameterHintsWidget } from "monaco-editor/esm/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.js";
 import { SuggestContentWidget } from "monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestWidget.js";
 
-import { fitHintToSuggestions, getOperationHint } from "./operationHint";
+import { fitHintToSuggestions, operationHint } from "./operationHint";
 import { monaco } from "./setup";
 import { getOpenSuggestions } from "./suggest";
 
@@ -103,7 +103,7 @@ ParameterHintsWidget.prototype.getPosition = function () {
   hintHeight = node.offsetHeight || hintHeight;
 
   // The suggestions open below
-  const showsAbove = getOperationHint()?.compact
+  const showsAbove = operationHint.get()?.compact
     ? hintHeight <= above || above > below
     : hintHeight > below && above > below;
 

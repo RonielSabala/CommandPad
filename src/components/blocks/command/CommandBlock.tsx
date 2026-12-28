@@ -17,6 +17,7 @@ import { useScopedTab } from "@/components/tabs/tabScope";
 import { TabUnresolvedTooltip } from "@/components/tabs/TabUnresolvedTooltip";
 import { useClampSurface, useClampSurfaceStyle } from "@/hooks/useClampSurface";
 import { useEditorActions } from "@/hooks/useEditorActions";
+import { useVariableLinks } from "@/hooks/useVariableLinks";
 import { useTranslation } from "@/i18n";
 import { useStore, useStoreActions } from "@/store/store";
 import type { BlankFill, VariableMap } from "@/utils/resolution";
@@ -66,6 +67,7 @@ export function CommandBlock({ block, variableMap, secretKeys }: Props) {
   const editorRef = useRef<CodeEditorHandle>(null);
   const completions = useContext(CompletionsContext);
   const actions = useEditorActions();
+  const variableLinks = useVariableLinks();
   const editorLines = useMemo(() => countLines(blockText), [blockText]);
   const editor = useClampSurface(
     blockId,
@@ -164,6 +166,7 @@ export function CommandBlock({ block, variableMap, secretKeys }: Props) {
         onBlur={editor.onBlur}
         placeholder={t.command.placeholder}
         completions={completions}
+        variableLinks={variableLinks}
         actions={actions}
         promptPrefix={promptEnabled ? COMMAND_PROMPT_PREFIX : undefined}
         clamped={editor.clamped}

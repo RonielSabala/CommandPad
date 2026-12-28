@@ -6,6 +6,7 @@ import {
   MonacoTokenScope,
 } from "@/common/editorConfig";
 import { Theme } from "@/common/enums";
+
 import { monaco } from "./setup";
 
 const HEX_RADIX = 16;
@@ -177,6 +178,9 @@ function buildTheme(theme: Theme): monaco.editor.IStandaloneThemeData {
       "editorBracketPairGuide.activeBackground4": guideActive,
       "editorBracketPairGuide.activeBackground5": guideActive,
       "editorBracketPairGuide.activeBackground6": guideActive,
+
+      "editor.hoverHighlightBackground": c.accentDim,
+      "editorLink.activeForeground": c.accentText,
 
       "editorBracketMatch.background": MonacoTheme.TRANSPARENT,
       "editorBracketMatch.border": c.textMuted,

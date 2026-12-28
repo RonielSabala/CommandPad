@@ -53,10 +53,10 @@ const BUILDERS: Record<ReferenceChunk, SuggestionBuilder> = {
       detail,
       unused,
       aside: origin?.name,
-      group: origin?.embedded
+      group: origin?.embed
         ? VariableCompletionConfig.EMBEDDED_GROUP
         : VariableCompletionConfig.HOST_GROUP,
-      kind: origin?.embedded
+      kind: origin?.embed
         ? monaco.languages.CompletionItemKind.Module
         : monaco.languages.CompletionItemKind.Variable,
       insertText: key,

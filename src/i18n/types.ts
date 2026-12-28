@@ -218,6 +218,7 @@ export interface Messages {
     openEditorTitle: string;
     keyPlaceholder: string;
     valuePlaceholder: string;
+    emptyValue: string;
     reveal: (count: number) => string;
     mask: (count: number) => string;
     enumLabel: string;
@@ -476,6 +477,7 @@ export interface Messages {
     escapeVariable: string;
     unescapeVariable: string;
     goToDefinition: string;
+    goToDefinitionBinding: (binding: string) => string;
     goToDefinitionTitle: (key: string) => string;
     goToEmbeddedDefinitionTitle: (key: string, runbook: string) => string;
     editVariable: string;
@@ -973,6 +975,7 @@ export interface Messages {
       why: string;
       intro: string;
       usage: string;
+      hover: (edit: string) => string;
       extract: (extractLabel: string) => string;
       inline: (inlineLabel: string) => string;
       inlineAll: (inlineAllLabel: string) => string;
@@ -1033,6 +1036,7 @@ export interface Messages {
       demoHint: string;
       chaining: string;
       signatures: string;
+      hover: string;
     };
     variableSlicing: {
       intro: string;

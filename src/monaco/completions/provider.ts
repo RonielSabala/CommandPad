@@ -1,6 +1,5 @@
 import {
   CODE_LANGUAGE_ORDER,
-  MonacoLayout,
   VariableCompletionConfig,
 } from "@/common/editorConfig";
 import { CallSyntax, VariableSyntax } from "@/common/variableSyntax";
@@ -21,43 +20,9 @@ import { monaco } from "../setup";
 import { readCompletionContext } from "./context";
 import { modelCompletions, readCompletions } from "./registry";
 import { buildSuggestions } from "./suggestions";
+import { textAround } from "./textAround";
 
 const UNUSED_TAGS = [monaco.languages.CompletionItemTag.Deprecated];
-
-interface CaretText {
-  text: string;
-  index: number;
-  lineStart: number;
-}
-
-/** The text around `position`. */
-function textAround(model: editor.ITextModel, position: Position): CaretText {
-  const firstLine = Math.max(
-    MonacoLayout.FIRST_LINE,
-    position.lineNumber - VariableCompletionConfig.MAX_REFERENCE_LINES,
-  );
-  const lastLine = Math.min(
-    model.getLineCount(),
-    position.lineNumber + VariableCompletionConfig.MAX_REFERENCE_LINES,
-  );
-  const text = model.getValueInRange(
-    new monaco.Range(
-      firstLine,
-      MonacoLayout.FIRST_COLUMN,
-      lastLine,
-      model.getLineMaxColumn(lastLine),
-    ),
-  );
-
-  const index =
-    model.getOffsetAt(position) -
-    model.getOffsetAt({
-      lineNumber: firstLine,
-      column: MonacoLayout.FIRST_COLUMN,
-    });
-
-  return { text, index, lineStart: index - (position.column - 1) };
-}
 
 function provideCompletionItems(
   model: editor.ITextModel,
