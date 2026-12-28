@@ -41,16 +41,22 @@
   --cloud-row-border: color-mix(in srgb, var(--color-border) 55%, transparent);
 
   /* Text */
-  --accent-text: #a6c8ff;
-  --variable-text: var(--accent-text);
-  --constant-text: #ae81ff;
-  --param-text: #56d4dd;
-  --operation-text: #f778ba;
-  --argument-text: var(--color-text-secondary);
-  --flag-text: #3ec457;
+
   --color-text-primary: #edeef0;
   --color-text-secondary: #b0b4ba;
   --color-text-muted: #777b84;
+
+  --accent-text: #a6c8ff;
+
+  --variable-text: var(--accent-text);
+  --constant-text: #ae81ff;
+  --param-text: #56d4dd;
+
+  --operation-text: #f778ba;
+  --argument-text: var(--color-text-secondary);
+
+  --flag-text: #3ec457;
+
   --selection-color: #0d3a8c;
 
   /* Scroll */
@@ -294,14 +300,20 @@
   --color-border-focus: #0969da;
 
   /* Text */
-  --accent-text: #0550ae;
-  --constant-text: #6d28d9;
-  --param-text: #006a80;
-  --operation-text: #99286e;
-  --flag-text: #1b6a28;
+
   --color-text-primary: #1f2328;
   --color-text-secondary: #59636e;
   --color-text-muted: #6e7781;
+
+  --accent-text: #0550ae;
+
+  --constant-text: #6d28d9;
+  --param-text: #006a80;
+
+  --operation-text: #99286e;
+
+  --flag-text: #1b6a28;
+
   --selection-color: #b6e3ff;
 
   /* Scroll */
