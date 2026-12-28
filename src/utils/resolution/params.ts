@@ -112,6 +112,13 @@ function parseBlank(body: string): TemplateBlank | null {
   return { ...declaration, operations, operationsAt: nameChunk.text.length };
 }
 
+/** The blank the text between two braces spells. */
+export function readBlank(raw: string): TemplateBlank | null {
+  return raw.startsWith(VariableSyntax.PARAM_SEPARATOR)
+    ? parseBlank(raw.slice(VariableSyntax.PARAM_SEPARATOR.length))
+    : null;
+}
+
 /** How a blank names itself, `key` being the variable whose value declares it. */
 function blankSource(key: string, name: string): string | undefined {
   return key ? `${key}${VariableSyntax.PARAM_SEPARATOR}${name}` : undefined;
@@ -339,10 +346,7 @@ function collectBlanks(
   }
 
   for (const match of scanBraces(text, false)) {
-    const blank = match.raw.startsWith(VariableSyntax.PARAM_SEPARATOR)
-      ? parseBlank(match.raw.slice(1))
-      : null;
-
+    const blank = readBlank(match.raw);
     if (blank) {
       const escaped = text[match.start - 1] === ESCAPE_CHAR;
       blanks.push({

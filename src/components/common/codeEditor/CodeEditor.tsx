@@ -39,6 +39,7 @@ import { getCodeMetrics, lineNumberChars } from "@/monaco/metrics";
 import { modelPath } from "@/monaco/modelPath";
 import { boundedEditorOptions, flowingEditorOptions } from "@/monaco/options";
 import { bindPopupPlacement } from "@/monaco/popupPlacement";
+import { bindReferenceColors } from "@/monaco/referenceColors";
 import { bindRevealScrolling, revealCaret } from "@/monaco/revealScroll";
 import { bindScrollingMark } from "@/monaco/scrollingMark";
 import { bindStickyWidgets } from "@/monaco/stickyWidgets";
@@ -402,6 +403,12 @@ const MonacoCodeEditor = forwardRef<CodeEditorHandle, Props>(
         validateModel(model);
       }
     }, [mounted, value, language]);
+
+    useEffect(() => {
+      if (mounted && completions && language === CodeLanguage.COMMANDPAD) {
+        return bindReferenceColors(mounted, completions);
+      }
+    }, [mounted, completions, language]);
 
     // A label is fixed at registration and has to follow the UI language
     useEffect(() => {

@@ -3,7 +3,7 @@ import {
   CODE_LANGUAGE_LABEL,
   CODE_LANGUAGE_ORDER,
 } from "@/common/editorConfig";
-import { NoteStyle } from "@/common/enums";
+import { CodeLanguage, NoteStyle } from "@/common/enums";
 import { BlocksList } from "@/components/blocks/BlocksList";
 import { useLanguage, useTranslation } from "@/i18n";
 import { formatFileSize } from "@/utils/format";
@@ -92,7 +92,12 @@ export function CommandBlockDocs() {
       </DemoWorkspace>
       <Prose text={t.docs.commandBlock.multiline} />
       <Prose text={t.docs.commandBlock.editorFeatures} />
-      <Prose text={t.docs.commandBlock.language(COMMAND_LANGUAGE_NAMES)} />
+      <Prose
+        text={t.docs.commandBlock.language(
+          COMMAND_LANGUAGE_NAMES,
+          CODE_LANGUAGE_LABEL[CodeLanguage.COMMANDPAD],
+        )}
+      />
       <Prose text={t.docs.commandBlock.longCommands(t.command.showMoreLines)} />
       <DemoWorkspace
         selectable={false}

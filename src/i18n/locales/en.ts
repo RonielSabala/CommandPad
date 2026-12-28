@@ -2293,8 +2293,8 @@ Each step below shows one piece with a small example of its own. Hover the highl
         "Commands can span several lines, and the editor can scroll sideways when a line gets very long. The left margin marks the first line with `$` and numbers the rest.",
       editorFeatures:
         "The editor is a full code editor. `Ctrl+F` finds text, `Alt+Up` and `Alt+Down` move a line, `Ctrl+Shift+K` deletes one, `Alt+Click` adds another cursor, etc.",
-      language: (languages) =>
-        `The selector between the preview and the editor picks the language the editor highlights the command as: ${languages}. The choice never changes what the command *is*: it is copied and resolved exactly the same way in every language.`,
+      language: (languages, commandPad) =>
+        `The selector between the preview and the editor picks the language the editor highlights the command as: ${languages}. The choice never changes what the command *is*: it is copied and resolved exactly the same way in every language.\n\n**${commandPad}** is the only one that colors the variables and operations you reference. The rest of the text stays plain, except for matching brackets.`,
       longCommands: (showMoreLines) =>
         `A very long command does not stretch the block forever. Once a part passes its height limit it stops there and fades out, with a **${showMoreLines}** control underneath. Click it to reveal the rest, and click it again to fold it back. The preview and the editor are capped separately, so you can open one without opening the other.`,
       variablesTeaser:

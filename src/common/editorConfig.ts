@@ -10,6 +10,7 @@ import {
 
 export const CODE_LANGUAGE_ORDER = [
   CodeLanguage.PLAIN,
+  CodeLanguage.COMMANDPAD,
   CodeLanguage.BASH,
   CodeLanguage.POWERSHELL,
   CodeLanguage.JSON,
@@ -20,6 +21,7 @@ export const CODE_LANGUAGE_ORDER = [
 
 export const CODE_LANGUAGE_LABEL: Record<CodeLanguage, string> = {
   [CodeLanguage.PLAIN]: "Plain text",
+  [CodeLanguage.COMMANDPAD]: "CommandPad",
   [CodeLanguage.BASH]: "Bash",
   [CodeLanguage.POWERSHELL]: "PowerShell",
   [CodeLanguage.JSON]: "JSON",

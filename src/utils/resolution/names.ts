@@ -7,43 +7,96 @@ import {
 import { trimmedStart } from "@/utils/string";
 
 import { operationSignature, readNegation } from "./operations";
-import { openReferenceAt, referenceEndAt, splitReferenceBody } from "./token";
+import {
+  type ReferenceBodyChunk,
+  scanReferences,
+  splitReferenceBody,
+} from "./token";
 
-interface ReferenceName {
+export interface ReferenceChunkMatch extends ReferenceBodyChunk {
+  start: number;
+  raw: string;
+  key: string;
+}
+
+export interface ReferenceName {
   chunk: typeof ReferenceChunk.KEY | typeof ReferenceChunk.OPERATION;
   text: string;
   start: number;
   end: number;
 }
 
-type ChunkName = Pick<ReferenceName, "chunk" | "text" | "start">;
+/** The key or keyword a chunk writes. */
+export function chunkName({
+  separator,
+  text,
+  start,
+}: ReferenceChunkMatch): ReferenceName | null {
+  if (separator === "") {
+    const key = text.trim();
+    const at = start + trimmedStart(text);
 
-function operationName(text: string): ChunkName | null {
+    return key
+      ? {
+          chunk: ReferenceChunk.KEY,
+          text: key,
+          start: at,
+          end: at + key.length,
+        }
+      : null;
+  }
+
+  if (separator !== VariableSyntax.OPERATION_SEPARATOR) {
+    return null;
+  }
+
   const negation = readNegation(text)?.length ?? 0;
   const rest = text.slice(negation);
   const keyword = OperationKeywordRegex.exec(rest)?.groups?.[CallGroup.KEYWORD];
 
-  return keyword && operationSignature(keyword)
-    ? {
-        chunk: ReferenceChunk.OPERATION,
-        text: keyword,
-        start: negation + trimmedStart(rest),
-      }
-    : null;
-}
-
-function chunkName(separator: string, text: string): ChunkName | null {
-  if (separator === VariableSyntax.OPERATION_SEPARATOR) {
-    return operationName(text);
+  if (!keyword || !operationSignature(keyword)) {
+    return null;
   }
 
-  return separator === ""
-    ? {
-        chunk: ReferenceChunk.KEY,
-        text: text.trim(),
-        start: trimmedStart(text),
-      }
-    : null;
+  const at = start + negation + trimmedStart(rest);
+  return {
+    chunk: ReferenceChunk.OPERATION,
+    text: keyword,
+    start: at,
+    end: at + keyword.length,
+  };
+}
+
+/** Every chunk of the references in `text`. */
+export function* referenceChunks(
+  text: string,
+  offset = 0,
+): Generator<ReferenceChunkMatch> {
+  for (const { raw, start } of scanReferences(text, ReferenceSurface.COMMAND)) {
+    let at = offset + start + VariableSyntax.BRACE_OPEN.length;
+
+    const chunks = splitReferenceBody(raw);
+    const key = chunks[0].text.trim();
+
+    for (const { separator, text: written } of chunks) {
+      at += separator.length;
+
+      yield* referenceChunks(written, at);
+      yield { separator, text: written, start: at, raw, key };
+
+      at += written.length;
+    }
+  }
+}
+
+/** Every key and keyword `text` writes in a reference. */
+export function* referenceNames(text: string): Generator<ReferenceName> {
+  for (const chunk of referenceChunks(text)) {
+    const name = chunkName(chunk);
+    if (name) {
+      yield name;
+    }
+  }
 }
 
 /** The key or keyword the character at `index` belongs to. */
@@ -51,32 +104,10 @@ export function referenceNameAt(
   text: string,
   index: number,
 ): ReferenceName | null {
-  const reference = openReferenceAt(text, index, ReferenceSurface.COMMAND);
-  const referenceEnd = reference && referenceEndAt(text, reference.start);
-
-  if (!reference || referenceEnd === null) {
-    return null;
-  }
-
-  let at = reference.start + VariableSyntax.BRACE_OPEN.length;
-  const body = text.slice(at, referenceEnd - VariableSyntax.BRACE_CLOSE.length);
-
-  for (const { separator, text: written } of splitReferenceBody(body)) {
-    at += separator.length;
-
-    if (index < at + written.length) {
-      const name = chunkName(separator, written);
-      if (!name) {
-        return null;
-      }
-
-      const start = at + name.start;
-      const end = start + name.text.length;
-
-      return start <= index && index < end ? { ...name, start, end } : null;
+  for (const name of referenceNames(text)) {
+    if (name.start <= index && index < name.end) {
+      return name;
     }
-
-    at += written.length;
   }
 
   return null;

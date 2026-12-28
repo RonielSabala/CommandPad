@@ -323,6 +323,28 @@
   translate: 0 var(--code-editor-widget-offset, 0px);
 }
 
+/* References */
+
+.monaco-editor .reference-variable {
+  color: var(--accent-text);
+}
+
+.monaco-editor .reference-constant {
+  color: var(--constant-text);
+}
+
+.monaco-editor .reference-operation {
+  color: var(--operation-text);
+}
+
+span.reference-argument {
+  color: var(--color-text-secondary);
+}
+
+.monaco-editor .reference-punctuation {
+  color: var(--color-text-muted);
+}
+
 /* Blur suppressions */
 
 .monaco-editor:not(.focused)

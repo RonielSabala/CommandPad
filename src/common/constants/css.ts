@@ -1,4 +1,4 @@
-import { RevealTone } from "@/common/enums";
+import { ReferenceHighlight, RevealTone } from "@/common/enums";
 
 // Classes
 
@@ -195,6 +195,15 @@ export const SourceClass = {
   ROWS: "variable-source-rows",
   STACKED: "is-stacked",
 } as const;
+
+/** What a reference writes in the code editor. */
+export const REFERENCE_CLASS: Record<ReferenceHighlight, string> = {
+  [ReferenceHighlight.VARIABLE]: "reference-variable",
+  [ReferenceHighlight.CONSTANT]: "reference-constant",
+  [ReferenceHighlight.OPERATION]: "reference-operation",
+  [ReferenceHighlight.ARGUMENT]: "reference-argument",
+  [ReferenceHighlight.PUNCTUATION]: "reference-punctuation",
+};
 
 // Animations
 

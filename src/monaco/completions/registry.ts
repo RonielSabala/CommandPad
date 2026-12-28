@@ -15,7 +15,7 @@ export interface VariableCompletion {
   unused?: boolean;
 }
 
-/** An editor's completions, or a function listing them as a suggestion opens. */
+/** An editor's completions, or a function listing them once they are read. */
 export type CompletionSource =
   | VariableCompletion[]
   | (() => VariableCompletion[]);

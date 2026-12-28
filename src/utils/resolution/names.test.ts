@@ -1,7 +1,7 @@
 import { ReferenceChunk } from "@/common/enums";
 import { describe, expect, it } from "vitest";
 
-import { referenceNameAt } from "./names";
+import { referenceNameAt, referenceNames } from "./names";
 
 const { KEY, OPERATION } = ReferenceChunk;
 
@@ -49,5 +49,28 @@ describe("referenceNameAt", () => {
   ])("reads nothing in %s", (marked) => {
     const index = marked.indexOf("^");
     expect(referenceNameAt(marked.replace("^", ""), index)).toBeNull();
+  });
+});
+
+describe("referenceNames", () => {
+  it.each([
+    ["ssh {USER}@{HOST}", ["USER", "HOST"]],
+    ["{ A | uppercase | !isempty }", ["A", "uppercase", "isempty"]],
+    ["{A;x={B|len}}", ["A", "B", "len"]],
+    ["{|IF({A|contains(x)}; b)}", ["A", "contains", "IF"]],
+    ["{\n  A\n  |len\n}", ["A", "len"]],
+    ["{A|nope}", ["A"]],
+    ["{A} {B", ["A"]],
+    [String.raw`\{A} {B}`, ["B"]],
+    ["{;name|len}", ["len"]],
+    ["{}", []],
+    ["ls", []],
+  ])("reads %j", (text, expected) => {
+    const names = [...referenceNames(text)];
+
+    expect(names.map((name) => name.text)).toEqual(expected);
+    expect(names.map(({ start, end }) => text.slice(start, end))).toEqual(
+      expected,
+    );
   });
 });

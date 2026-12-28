@@ -1192,7 +1192,7 @@ export interface Messages {
       parts: string;
       multiline: string;
       editorFeatures: string;
-      language: (languages: string) => string;
+      language: (languages: string, commandPad: string) => string;
       longCommands: (showMoreLines: string) => string;
       variablesTeaser: string;
     };

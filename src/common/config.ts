@@ -68,10 +68,14 @@ export const PATH_SEPARATOR = "/";
 export const SECRET_MASK = "•".repeat(8);
 export const PREVIEW_SECRET_MASK = "*".repeat(6);
 
-export const WrapPairs = {
+export const BracketPairs = {
   "(": ")",
   "[": "]",
   "{": "}",
+} as const;
+
+export const WrapPairs = {
+  ...BracketPairs,
   '"': '"',
   "'": "'",
 } as const;

@@ -256,6 +256,7 @@ export type RunbookEmbedView =
 
 export const CodeLanguage = {
   PLAIN: "plaintext",
+  COMMANDPAD: "commandpad",
   BASH: "shell",
   POWERSHELL: "powershell",
   JSON: "json",
@@ -364,6 +365,17 @@ export const ReferenceChunk = {
 } as const;
 export type ReferenceChunk =
   (typeof ReferenceChunk)[keyof typeof ReferenceChunk];
+
+/** What the editor colors in a reference. */
+export const ReferenceHighlight = {
+  VARIABLE: "variable",
+  CONSTANT: "constant",
+  OPERATION: "operation",
+  ARGUMENT: "argument",
+  PUNCTUATION: "punctuation",
+} as const;
+export type ReferenceHighlight =
+  (typeof ReferenceHighlight)[keyof typeof ReferenceHighlight];
 
 /** What a value given to an operation holds. */
 export const OperationValue = {

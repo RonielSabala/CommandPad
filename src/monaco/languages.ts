@@ -1,4 +1,4 @@
-import { WrapPairs } from "@/common/config";
+import { BracketPairs, WrapPairs } from "@/common/config";
 import { RunbookSchemaConfig } from "@/common/editorConfig";
 import { CodeLanguage } from "@/common/enums";
 import { jsonDefaults } from "monaco-editor/esm/vs/language/json/monaco.contribution.js";
@@ -25,6 +25,13 @@ export function configureLanguages(): void {
   configured = true;
 
   monaco.languages.setLanguageConfiguration(CodeLanguage.PLAIN, {
+    surroundingPairs: PAIRS,
+    autoClosingPairs: PAIRS,
+  });
+
+  monaco.languages.register({ id: CodeLanguage.COMMANDPAD });
+  monaco.languages.setLanguageConfiguration(CodeLanguage.COMMANDPAD, {
+    brackets: Object.entries(BracketPairs),
     surroundingPairs: PAIRS,
     autoClosingPairs: PAIRS,
   });
