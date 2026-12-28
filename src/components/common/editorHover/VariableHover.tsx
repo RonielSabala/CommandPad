@@ -6,13 +6,17 @@ import {
   KeyBinding,
   SPACED_BINDING_SEPARATOR,
 } from "@/common/keybindings";
-import { SourceKey } from "@/components/common/VariableSourceName";
+import {
+  ReferenceText,
+  SourceKey,
+} from "@/components/common/VariableSourceName";
 import {
   EditVariableLink,
   GoToDefinitionLink,
 } from "@/components/variables/VariableTooltipLinks";
 import { useTranslation } from "@/i18n";
 import type { VariableCompletion } from "@/monaco/completions";
+import { openBlanks } from "@/utils/resolution";
 
 import "./VariableHover.css";
 
@@ -25,15 +29,16 @@ interface Props {
 export function VariableHover({ variable, edit, goToDefinition }: Props) {
   const t = useTranslation();
   const { key, detail, origin } = variable;
+  const value = detail.slice(0, VariableHoverConfig.MAX_CHARS);
 
   return (
     <div className="variable-hover">
       <div className="variable-hover-value">
         <SourceKey name={key} />{" "}
         <span className="variable-hover-muted">
-          {detail ? SignatureText.ASSIGN : t.variables.emptyValue}
+          {value ? SignatureText.ASSIGN : t.variables.emptyValue}
         </span>{" "}
-        {detail.slice(0, VariableHoverConfig.MAX_CHARS)}
+        <ReferenceText text={value} references={openBlanks(value)} />
       </div>
 
       {(edit || goToDefinition) && (

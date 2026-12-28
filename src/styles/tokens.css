@@ -43,6 +43,7 @@
   /* Text */
   --accent-text: #a6c8ff;
   --constant-text: #ae81ff;
+  --param-text: #56d4dd;
   --operation-text: #f778ba;
   --flag-text: #3ec457;
   --color-text-primary: #edeef0;
@@ -293,6 +294,7 @@
   /* Text */
   --accent-text: #0550ae;
   --constant-text: #6d28d9;
+  --param-text: #006a80;
   --operation-text: #99286e;
   --flag-text: #1b6a28;
   --color-text-primary: #1f2328;

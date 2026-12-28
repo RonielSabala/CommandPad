@@ -44,29 +44,56 @@ export function SourceKey({ name }: { name: string }) {
   );
 }
 
-/** Text as written, each reference in it told apart from the rest. */
-function WrittenText({ text }: { text: string }) {
+interface ReferenceTextProps {
+  text: string;
+  /** Where the references to tell apart sit. */
+  references: readonly { start: number; end: number }[];
+  className?: string;
+}
+
+/** `text`, each of its `references` told apart from the rest. */
+export function ReferenceText({
+  text,
+  references,
+  className,
+}: ReferenceTextProps) {
   const parts: ReactNode[] = [];
   let at = 0;
 
   const literal = (end: number) => {
     if (end > at) {
       parts.push(
-        <span key={parts.length} className="variable-source-argument">
+        <span key={parts.length} className={className}>
           {text.slice(at, end)}
         </span>,
       );
     }
   };
 
-  for (const reference of scanReferences(text, ReferenceSurface.COMMAND)) {
-    literal(reference.start);
-    parts.push(<ReferenceName key={parts.length} body={reference.raw} />);
-    at = reference.end;
+  for (const { start, end } of references) {
+    literal(start);
+    const body = text.slice(
+      start + VariableSyntax.BRACE_OPEN.length,
+      end - VariableSyntax.BRACE_CLOSE.length,
+    );
+
+    parts.push(<ReferenceName key={parts.length} body={body} />);
+    at = end;
   }
 
   literal(text.length);
   return parts;
+}
+
+/** What an argument or a param writes. */
+function WrittenText({ text }: { text: string }) {
+  return (
+    <ReferenceText
+      text={text}
+      references={scanReferences(text, ReferenceSurface.COMMAND)}
+      className="variable-source-argument"
+    />
+  );
 }
 
 function ActiveArgument({ text }: { text: string }) {

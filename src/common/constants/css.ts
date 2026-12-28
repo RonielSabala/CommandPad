@@ -200,6 +200,7 @@ export const SourceClass = {
 export const REFERENCE_CLASS: Record<ReferenceHighlight, string> = {
   [ReferenceHighlight.VARIABLE]: "reference-variable",
   [ReferenceHighlight.CONSTANT]: "reference-constant",
+  [ReferenceHighlight.PARAM]: "reference-param",
   [ReferenceHighlight.OPERATION]: "reference-operation",
   [ReferenceHighlight.ARGUMENT]: "reference-argument",
   [ReferenceHighlight.PUNCTUATION]: "reference-punctuation",

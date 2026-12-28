@@ -414,7 +414,7 @@ function addBlankNames(template: string, names: Set<string>): void {
 }
 
 /** The blanks in `template` nothing filled. */
-function openBlanks(template: string): BlankMatch[] {
+export function openBlanks(template: string): BlankMatch[] {
   return readBlanks(template).filter(({ escaped }) => !escaped);
 }
 

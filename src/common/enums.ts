@@ -370,6 +370,7 @@ export type ReferenceChunk =
 export const ReferenceHighlight = {
   VARIABLE: "variable",
   CONSTANT: "constant",
+  PARAM: "param",
   OPERATION: "operation",
   ARGUMENT: "argument",
   PUNCTUATION: "punctuation",

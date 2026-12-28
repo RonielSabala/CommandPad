@@ -11,7 +11,7 @@
 }
 
 .variable-source-param {
-  color: var(--color-text-primary);
+  color: var(--param-text);
 }
 
 .variable-source-operation {

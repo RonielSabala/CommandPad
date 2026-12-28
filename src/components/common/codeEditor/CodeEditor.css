@@ -333,6 +333,10 @@
   color: var(--constant-text);
 }
 
+.monaco-editor .reference-param {
+  color: var(--param-text);
+}
+
 .monaco-editor .reference-operation {
   color: var(--operation-text);
 }

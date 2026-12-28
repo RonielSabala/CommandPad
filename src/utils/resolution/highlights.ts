@@ -9,7 +9,7 @@ import { trimmedStart } from "@/utils/string";
 
 import { chunkName, referenceChunks } from "./names";
 import { operationCall } from "./operations";
-import { readBlank } from "./params";
+import { paramChunkName, readBlank } from "./params";
 import { isConstantVariableKey } from "./variables";
 
 interface HighlightedRange {
@@ -42,6 +42,12 @@ export function referenceHighlights(
     if (separator === VariableSyntax.PARAM_SEPARATOR) {
       if (defined.has(chunk.key) || readBlank(chunk.raw)) {
         addPunctuation(start - separator.length, separator);
+
+        const param = paramChunkName(written);
+        if (param) {
+          const at = start + trimmedStart(written);
+          add(ReferenceHighlight.PARAM, at, at + param.length);
+        }
 
         const assignment = written.indexOf(VariableSyntax.PARAM_ASSIGNMENT);
         if (assignment !== -1) {

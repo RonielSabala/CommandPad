@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { referenceHighlights } from "./highlights";
 
-const { VARIABLE, CONSTANT, OPERATION, ARGUMENT, PUNCTUATION } =
+const { VARIABLE, CONSTANT, PARAM, OPERATION, ARGUMENT, PUNCTUATION } =
   ReferenceHighlight;
 
 const DEFINED = new Set(["A", "B", "name"]);
@@ -31,6 +31,7 @@ describe("referenceHighlights", () => {
       [CONSTANT, "A"],
       [VARIABLE, "name"],
       [OPERATION, "len"],
+      [PARAM, "x"],
     ],
     [
       "{A|slice(0; 2)}",
@@ -51,7 +52,12 @@ describe("referenceHighlights", () => {
     ["{A|nope(x)}", [CONSTANT, "A"]],
     ["{NOPE|len}", [OPERATION, "len"]],
     ["{A|nope}", [CONSTANT, "A"]],
-    ["{;name|len}", [OPERATION, "len"]],
+    ["{A; x = 1 ;y}", [CONSTANT, "A"], [PARAM, "x"], [PARAM, "y"]],
+    ["{A;=1}", [CONSTANT, "A"]],
+    ["{;name|len}", [PARAM, "name"], [OPERATION, "len"]],
+    ["{;a={;b=c}}", [PARAM, "b"], [PARAM, "a"]],
+    ["{NOPE;x=1}"],
+    ["awk '{;a;b}'"],
     ["{NOPE}"],
     [String.raw`\{A}`],
     ["A|len"],

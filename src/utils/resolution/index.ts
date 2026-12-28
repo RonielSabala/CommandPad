@@ -41,6 +41,7 @@ export {
   chainOperations,
   getTemplateParamNames,
   namedParams,
+  openBlanks,
   sourcePath
 } from "./params";
 export {
