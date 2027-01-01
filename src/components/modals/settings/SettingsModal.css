@@ -73,6 +73,13 @@
   background: var(--accent);
 }
 
+.settings-version {
+  margin: auto 0 0;
+  padding: var(--space-4) var(--space-4) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
 /* Content */
 
 .settings-content {

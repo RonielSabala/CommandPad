@@ -1,3 +1,4 @@
+import { version } from "../../package.json";
 import {
   ExportFormat,
   PanelId,
@@ -6,6 +7,10 @@ import {
   ThemeSetting,
 } from "./enums";
 import type { PanelState } from "./types";
+
+// App
+
+export const APP_VERSION_LABEL = `CommandPad v${version}`;
 
 // Links
 

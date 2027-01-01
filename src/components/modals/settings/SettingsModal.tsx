@@ -1,3 +1,4 @@
+import { APP_VERSION_LABEL } from "@/common/config";
 import { CssClass } from "@/common/constants/css";
 import { AriaCurrent } from "@/common/constants/dom";
 import { SettingsCategory } from "@/common/enums";
@@ -85,6 +86,8 @@ export function SettingsModal() {
             );
           })}
         </ul>
+
+        <p className="settings-version">{APP_VERSION_LABEL}</p>
       </nav>
 
       <section className="settings-content">
